@@ -2,11 +2,15 @@ name: Build APK
 
 on:
   push:
+    branches:
+      - '**'
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout code
@@ -29,3 +33,17 @@ jobs:
         with:
           name: sexytopo-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Publish the APK as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-$(echo "$GITHUB_REF_NAME" | tr '/' '-')"
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          cp "$APK" "sexswisstopo-$TAG.apk"
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          gh release create "$TAG" "sexswisstopo-$TAG.apk" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Test APK ($GITHUB_REF_NAME)" \
+            --notes "Debug APK built from $GITHUB_SHA on branch $GITHUB_REF_NAME."

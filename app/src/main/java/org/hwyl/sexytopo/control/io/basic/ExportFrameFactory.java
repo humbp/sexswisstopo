@@ -5,6 +5,7 @@ import org.hwyl.sexytopo.model.common.Frame;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Projection2D;
 import org.hwyl.sexytopo.model.geometry.Space;
+import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.survey.Survey;
 
@@ -14,7 +15,8 @@ public class ExportFrameFactory {
 
         // Basic bounds are the union of the sketch and the survey data
         Sketch sketch = survey.getSketch(projectionType);
-        Space<Coord2D> projection = projectionType.project(survey);
+        Space<Coord2D> projection =
+                GalleryLayout.apply(survey, projectionType.project(survey), sketch);
         Frame sketchBox = Frame.from(sketch);
         Frame surveyDataBox = Space2DUtils.toFrame(projection);
         Frame export = sketchBox.union(surveyDataBox);

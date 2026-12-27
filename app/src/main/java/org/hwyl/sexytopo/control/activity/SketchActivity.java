@@ -45,6 +45,7 @@ import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.sketch.CompassView;
+import org.hwyl.sexytopo.control.sketch.EraseOptionsDialog;
 import org.hwyl.sexytopo.control.sketch.SketchView;
 import org.hwyl.sexytopo.control.survey.SurveyStats;
 import org.hwyl.sexytopo.control.table.LegDialogs;
@@ -57,6 +58,7 @@ import org.hwyl.sexytopo.model.sketch.BrushColour;
 import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
+import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
@@ -107,9 +109,17 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 R.id.modeCreate,
                 R.id.modeModify,
                 R.id.modeDelete,
+                R.id.modeManage,
                 R.id.modeSettings,
                 R.id.buttonNextMode,
-                R.id.buttonFoldBar
+                R.id.buttonFoldBar,
+                R.id.buttonText,
+                R.id.buttonEdit,
+                R.id.buttonCrossSection,
+                R.id.buttonDeleteInstance,
+                R.id.buttonDeleteDrawing,
+                R.id.buttonGalleryMove,
+                R.id.buttonGalleryReset
             };
 
     private SketchView sketchView;
@@ -371,7 +381,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
     }
 
     public Space<Coord2D> getProjection(Survey survey) {
-        return getProjectionType().project(survey);
+        return GalleryLayout.apply(survey, getProjectionType().project(survey), getSketch(survey));
     }
 
     public abstract Projection2D getProjectionType();
@@ -574,6 +584,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
             SketchPreferences.setToolbarFolded(toolbarFolded);
             updateToolbarForMode();
             return true;
+        } else if (itemId == R.id.buttonDeleteDrawing) {
+            confirmDeleteDrawing();
+            return true;
         } else if (itemId == R.id.buttonCentreView) {
             sketchView.centreViewOnActiveStation();
             sketchView.invalidate();
@@ -676,6 +689,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
         for (SketchTool sketchTool : SketchTool.values()) {
             if (sketchTool.getId() == itemId) {
                 selectSketchTool(sketchTool);
+                // tapping the eraser again opens its size and filters, as the pickers toggle
+                boolean isEraser =
+                        sketchTool == SketchTool.ERASE || sketchTool == SketchTool.DELETE_INSTANCE;
+                if (isEraser && sketchTool == alreadySelectedTool) {
+                    EraseOptionsDialog.show(this, sketchTool == SketchTool.ERASE);
+                }
                 return true;
             }
         }
@@ -1041,6 +1060,20 @@ public abstract class SketchActivity extends SurveyEditorActivity
         for (SketchMode mode : SketchMode.values()) {
             findViewById(mode.getButtonId()).setSelected(mode == currentMode);
         }
+    }
+
+    private void confirmDeleteDrawing() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.sketch_delete_drawing_title)
+                .setMessage(R.string.sketch_delete_drawing_message)
+                .setPositiveButton(
+                        R.string.delete,
+                        (dialog, which) -> {
+                            getSketch().deleteAllDrawing();
+                            invalidateView();
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void closePopUpToolbars() {

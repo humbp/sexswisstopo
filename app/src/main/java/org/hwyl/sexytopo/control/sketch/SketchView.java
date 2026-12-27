@@ -15,6 +15,7 @@ import android.view.View;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Map;
+import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.SurveyManager;
 import org.hwyl.sexytopo.control.activity.SketchActivity;
@@ -91,10 +92,16 @@ public class SketchView extends View {
     private final MoveTool moveTool = new MoveTool(viewport, host);
     private final LineTool lineTool = new LineTool(viewport, state, host);
     private final AreaTool areaTool = new AreaTool(viewport, state, host);
-    private final EraseTool eraseTool = new EraseTool(viewport, state, crossSections, host);
+    private final EraseTool eraseTool = new EraseTool(viewport, state, crossSections, host, false);
+    private final EraseTool deleteInstanceTool =
+            new EraseTool(viewport, state, crossSections, host, true);
     private final TextTool textTool = new TextTool(viewport, state, host);
     private final SymbolTool symbolTool = new SymbolTool(viewport, state, host, textTool);
     private final SelectTool selectTool = new SelectTool(state, selector, host);
+    private final GalleryTool galleryMoveTool =
+            new GalleryTool(viewport, state, selector, host, moveTool, false);
+    private final GalleryTool galleryResetTool =
+            new GalleryTool(viewport, state, selector, host, moveTool, true);
     private final MoveDetailTool moveDetailTool =
             new MoveDetailTool(viewport, state, sketchRenderer, host);
     private final ResizeDetailTool resizeDetailTool =
@@ -112,6 +119,12 @@ public class SketchView extends View {
         handlers.put(SketchTool.LINE, lineTool);
         handlers.put(SketchTool.AREA, areaTool);
         handlers.put(SketchTool.ERASE, eraseTool);
+        handlers.put(SketchTool.DELETE_INSTANCE, deleteInstanceTool);
+        // these pan like the move tool, and act on a tap
+        handlers.put(SketchTool.EDIT, moveTool);
+        handlers.put(SketchTool.CROSS_SECTION, moveTool);
+        handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
+        handlers.put(SketchTool.GALLERY_RESET, galleryResetTool);
         handlers.put(SketchTool.SYMBOL, symbolTool);
         handlers.put(SketchTool.TEXT, textTool);
         handlers.put(SketchTool.SELECT, selectTool);
@@ -322,6 +335,8 @@ public class SketchView extends View {
         if (scaleGestureDetector.isInProgress()) {
             // a pinch interrupts an erasing drag: don't erase a line from where it left off
             eraseTool.cancel();
+            deleteInstanceTool.cancel();
+            galleryMoveTool.cancel();
             return true;
         }
 
@@ -627,6 +642,14 @@ public class SketchView extends View {
          */
         @Override
         public boolean onSingleTapUp(MotionEvent motionEvent) {
+            if (state.getSketchTool() == SketchTool.EDIT) {
+                openMenuAt(motionEvent);
+                return true;
+            }
+            if (state.getSketchTool() == SketchTool.CROSS_SECTION) {
+                startCrossSectionAt(motionEvent);
+                return true;
+            }
             if (!state.getSketchTool().opensLinkedSurveys() || !areConnectedSurveysShown()) {
                 return false;
             }
@@ -652,79 +675,115 @@ public class SketchView extends View {
 
         @Override
         public void onLongPress(MotionEvent motionEvent) {
-            if (menuShownInThisTouch) {
-                return;
-            }
-
-            Coord2D touchPointOnView = new Coord2D(motionEvent.getX(), motionEvent.getY());
-            Station matchedStation = selector.findStationAt(touchPointOnView);
-            if (matchedStation != null) {
-                if (state.getSketchTool().drawsPath()) {
-                    state.getSketch().abandonActivePath();
-                }
-                host.openStationMenu(motionEvent, matchedStation);
-                return;
-            }
-
-            if (!state.getSketchTool().offersDetailMenu()) {
-                return;
-            }
-            SketchDetail matchedDetail = selector.findDetailAt(touchPointOnView);
-
-            // a leg is only taken if there is no sketch detail on it, as walls are drawn close
-            if ((matchedDetail == null || matchedDetail instanceof CrossSectionDetail)
-                    && showLegMenu(motionEvent, touchPointOnView)) {
-                return;
-            }
-            if (matchedDetail == null
-                    && !crossSections.isBodyShownAt(viewport.toSurvey(touchPointOnView))) {
-                // nothing's edge is near, but the finger may be in the middle of an area
-                matchedDetail = selector.findAreaUnder(touchPointOnView);
-            }
-
-            // a cross-section has no menu of its own here
-            if (matchedDetail == null || matchedDetail instanceof CrossSectionDetail) {
-                return;
-            }
-            Sketch sketch = state.getSketch();
-            sketch.abandonActivePath();
-            int x = (int) motionEvent.getX();
-            int y = (int) motionEvent.getY();
-            Runnable onChanged = SketchView.this::invalidate;
-            if (matchedDetail instanceof LineDetail) {
-                LineContextMenu.show(
-                        SketchView.this,
-                        x,
-                        y,
-                        sketch,
-                        (LineDetail) matchedDetail,
-                        onChanged,
-                        reshapeLineTool::start);
-            } else if (matchedDetail instanceof AreaDetail) {
-                AreaContextMenu.show(
-                        SketchView.this, x, y, sketch, (AreaDetail) matchedDetail, onChanged);
-            } else if (matchedDetail instanceof SymbolDetail) {
-                SymbolContextMenu.show(
-                        SketchView.this,
-                        x,
-                        y,
-                        sketch,
-                        (SymbolDetail) matchedDetail,
-                        onChanged,
-                        moveDetailTool::start,
-                        resizeDetailTool::start);
-            } else if (matchedDetail instanceof TextDetail) {
-                TextContextMenu.show(
-                        SketchView.this,
-                        x,
-                        y,
-                        sketch,
-                        (TextDetail) matchedDetail,
-                        onChanged,
-                        moveDetailTool::start,
-                        resizeDetailTool::start);
-            }
-            menuShownInThisTouch = true;
+            openMenuAt(motionEvent);
         }
+    }
+
+    /**
+     * Open the context menu of the station, leg or detail under the finger, if there is one. A long
+     * press does this with most tools, and a tap does with the edit tool.
+     */
+    private void openMenuAt(MotionEvent motionEvent) {
+        if (menuShownInThisTouch) {
+            return;
+        }
+
+        Coord2D touchPointOnView = new Coord2D(motionEvent.getX(), motionEvent.getY());
+        Station matchedStation = selector.findStationAt(touchPointOnView);
+        if (matchedStation != null) {
+            if (state.getSketchTool().drawsPath()) {
+                state.getSketch().abandonActivePath();
+            }
+            host.openStationMenu(motionEvent, matchedStation);
+            return;
+        }
+
+        if (!state.getSketchTool().offersDetailMenu()) {
+            return;
+        }
+        SketchDetail matchedDetail = selector.findDetailAt(touchPointOnView);
+
+        // a leg is only taken if there is no sketch detail on it, as walls are drawn close
+        if ((matchedDetail == null || matchedDetail instanceof CrossSectionDetail)
+                && showLegMenu(motionEvent, touchPointOnView)) {
+            return;
+        }
+        if (matchedDetail == null
+                && !crossSections.isBodyShownAt(viewport.toSurvey(touchPointOnView))) {
+            // nothing's edge is near, but the finger may be in the middle of an area
+            matchedDetail = selector.findAreaUnder(touchPointOnView);
+        }
+
+        // a cross-section has no menu of its own here
+        if (matchedDetail == null || matchedDetail instanceof CrossSectionDetail) {
+            return;
+        }
+        Sketch sketch = state.getSketch();
+        sketch.abandonActivePath();
+        int x = (int) motionEvent.getX();
+        int y = (int) motionEvent.getY();
+        Runnable onChanged = SketchView.this::invalidate;
+        if (matchedDetail instanceof LineDetail) {
+            LineContextMenu.show(
+                    SketchView.this,
+                    x,
+                    y,
+                    sketch,
+                    (LineDetail) matchedDetail,
+                    onChanged,
+                    reshapeLineTool::start);
+        } else if (matchedDetail instanceof AreaDetail) {
+            AreaContextMenu.show(
+                    SketchView.this, x, y, sketch, (AreaDetail) matchedDetail, onChanged);
+        } else if (matchedDetail instanceof SymbolDetail) {
+            SymbolContextMenu.show(
+                    SketchView.this,
+                    x,
+                    y,
+                    sketch,
+                    (SymbolDetail) matchedDetail,
+                    onChanged,
+                    moveDetailTool::start,
+                    resizeDetailTool::start);
+        } else if (matchedDetail instanceof TextDetail) {
+            TextContextMenu.show(
+                    SketchView.this,
+                    x,
+                    y,
+                    sketch,
+                    (TextDetail) matchedDetail,
+                    onChanged,
+                    moveDetailTool::start,
+                    resizeDetailTool::start);
+        }
+        menuShownInThisTouch = true;
+    }
+
+    /**
+     * Start putting a cross-section on the station or leg under the finger, if there is one and
+     * this view can have one.
+     */
+    private void startCrossSectionAt(MotionEvent motionEvent) {
+        if (!getViewContext().canHaveLegCrossSections()) {
+            host.showToast(R.string.sketch_cross_section_not_here);
+            return;
+        }
+        Coord2D touchPointOnView = new Coord2D(motionEvent.getX(), motionEvent.getY());
+        if (crossSections.isBodyShownAt(viewport.toSurvey(touchPointOnView))) {
+            return; // the cross-section is drawn over everything, and the tap opens it
+        }
+        Station station = selector.findStationAt(touchPointOnView);
+        if (station != null) {
+            state.getSketch().abandonActivePath();
+            handleNewCrossSection(station);
+            return;
+        }
+        Leg leg = selector.findLegAt(touchPointOnView);
+        Station from = leg == null ? null : state.getSurvey().getOriginatingStation(leg);
+        if (from != null) {
+            handleNewLegCrossSection(from, leg.getDestination());
+            return;
+        }
+        host.showToast(R.string.sketch_cross_section_tap_hint);
     }
 }

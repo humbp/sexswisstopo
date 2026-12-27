@@ -3,7 +3,9 @@ package org.hwyl.sexytopo.model.sketch;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -22,6 +24,9 @@ public class Sketch extends Shape {
     // How near a wall must come to an area to clip it: a fraction of the area's size, with a floor
     private static final float WALL_CLIP_MARGIN_FACTOR = 0.25f;
     private static final float MINIMUM_WALL_CLIP_MARGIN = 0.5f;
+
+    // a gallery moved back to within this many metres of where it was is no longer moved
+    private static final float MINIMUM_GALLERY_OFFSET = 0.0001f;
 
     // How far past its ends a wall cuts, in metres, so one stopping just short still cuts across
     private static final float WALL_CLIP_EXTENSION = 0.25f;
@@ -43,6 +48,9 @@ public class Sketch extends Shape {
     private LineDetail startJoin;
     private LineDetail endJoin;
 
+    // how far each moved gallery is shifted in this drawing, by the name of its first station
+    private final Map<String, Coord2D> galleryOffsets = new LinkedHashMap<>();
+
     private float crossSectionScale = DEFAULT_XSECTION_SCALE;
 
     private boolean isSaved = true;
@@ -53,6 +61,7 @@ public class Sketch extends Shape {
     public Sketch(Sketch sketch) {
         // shallow copies are OK here because lines are immutable
         this.crossSectionScale = sketch.crossSectionScale;
+        this.galleryOffsets.putAll(sketch.galleryOffsets);
         setLineDetails(new ArrayList<>(sketch.getLineDetails()));
         setAreaDetails(new ArrayList<>(sketch.getAreaDetails()));
         setSymbolDetails(new ArrayList<>(sketch.getSymbolDetails()));
@@ -607,7 +616,9 @@ public class Sketch extends Shape {
         if (!sketchHistory.isEmpty()) {
             SketchDetail toUndo = sketchHistory.remove(sketchHistory.size() - 1);
 
-            if (toUndo instanceof DeletedDetail) {
+            if (toUndo instanceof GalleryMove) {
+                applyGalleryMove((GalleryMove) toUndo, false);
+            } else if (toUndo instanceof DeletedDetail) {
                 DeletedDetail deletedDetail = (DeletedDetail) toUndo;
                 for (SketchDetail sketchDetail : deletedDetail.getDeletedDetails()) {
                     restoreDetailToSketch(sketchDetail);
@@ -628,7 +639,9 @@ public class Sketch extends Shape {
         if (!undoneHistory.isEmpty()) {
             SketchDetail toRedo = undoneHistory.remove(undoneHistory.size() - 1);
 
-            if (toRedo instanceof DeletedDetail) {
+            if (toRedo instanceof GalleryMove) {
+                applyGalleryMove((GalleryMove) toRedo, true);
+            } else if (toRedo instanceof DeletedDetail) {
                 DeletedDetail deletedDetail = (DeletedDetail) toRedo;
                 for (SketchDetail sketchDetail : deletedDetail.getDeletedDetails()) {
                     removeDetailFromSketch(sketchDetail);
@@ -676,6 +689,73 @@ public class Sketch extends Shape {
         for (SketchDetail replacementDetail : replacementDetails) {
             restoreDetailToSketch(replacementDetail);
         }
+    }
+
+    /** How far each moved gallery is shifted, by the name of its first station. */
+    public Map<String, Coord2D> getGalleryOffsets() {
+        return Collections.unmodifiableMap(galleryOffsets);
+    }
+
+    public void setGalleryOffsets(Map<String, Coord2D> offsets) {
+        galleryOffsets.clear();
+        galleryOffsets.putAll(offsets);
+    }
+
+    /**
+     * Move the gallery that starts at a station by an offset, in one undoable step, and take the
+     * given details with it. This only changes how the survey is drawn.
+     */
+    public void moveGallery(String rootStationName, Coord2D delta, List<SketchDetail> attached) {
+        List<SketchDetail> moved = new ArrayList<>();
+        for (SketchDetail detail : attached) {
+            moved.add(detail.translate(delta));
+        }
+        DeletedDetail details = new DeletedDetail(new ArrayList<>(attached), moved);
+        GalleryMove galleryMove = new GalleryMove(rootStationName, delta, details);
+        applyGalleryMove(galleryMove, true);
+        addSketchDetail(galleryMove);
+    }
+
+    private void applyGalleryMove(GalleryMove galleryMove, boolean forwards) {
+        Coord2D delta = forwards ? galleryMove.getDelta() : galleryMove.getDelta().scale(-1);
+        String name = galleryMove.getRootStationName();
+        Coord2D current = galleryOffsets.get(name);
+        Coord2D updated = current == null ? delta : current.plus(delta);
+        if (Math.abs(updated.x) < MINIMUM_GALLERY_OFFSET
+                && Math.abs(updated.y) < MINIMUM_GALLERY_OFFSET) {
+            galleryOffsets.remove(name);
+        } else {
+            galleryOffsets.put(name, updated);
+        }
+
+        DeletedDetail details = galleryMove.getMovedDetails();
+        List<SketchDetail> toRemove =
+                forwards ? details.getDeletedDetails() : details.getReplacementDetails();
+        List<SketchDetail> toRestore =
+                forwards ? details.getReplacementDetails() : details.getDeletedDetails();
+        for (SketchDetail detail : toRemove) {
+            removeDetailFromSketch(detail);
+        }
+        for (SketchDetail detail : toRestore) {
+            restoreDetailToSketch(detail);
+        }
+    }
+
+    /**
+     * Delete all the lines, areas, symbols and text in one undoable step. The cross-sections are
+     * left, as they are part of the survey as much as of the drawing.
+     */
+    public void deleteAllDrawing() {
+        List<SketchDetail> all = new ArrayList<>();
+        all.addAll(lineDetails);
+        all.addAll(areaDetails);
+        all.addAll(symbolDetails);
+        all.addAll(textDetails);
+        if (all.isEmpty()) {
+            return;
+        }
+        abandonActivePath();
+        deleteDetails(all, new ArrayList<>());
     }
 
     /**
@@ -965,6 +1045,7 @@ public class Sketch extends Shape {
             newCrossSectionDetails.add(crossSectionDetail.translate(translation));
         }
         sketch.setCrossSectionDetails(newCrossSectionDetails);
+        sketch.setGalleryOffsets(galleryOffsets);
 
         return sketch;
     }
@@ -1003,6 +1084,12 @@ public class Sketch extends Shape {
             newCrossSectionDetails.add((CrossSectionDetail) scaled);
         }
         sketch.setCrossSectionDetails(newCrossSectionDetails);
+
+        Map<String, Coord2D> scaledOffsets = new LinkedHashMap<>();
+        for (Map.Entry<String, Coord2D> entry : galleryOffsets.entrySet()) {
+            scaledOffsets.put(entry.getKey(), entry.getValue().scale(scale));
+        }
+        sketch.setGalleryOffsets(scaledOffsets);
 
         return sketch;
     }

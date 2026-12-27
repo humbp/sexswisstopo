@@ -13,12 +13,16 @@ import org.hwyl.sexytopo.model.sketch.GeometryType;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.sketch.SketchDetail;
+import org.hwyl.sexytopo.model.sketch.SymbolDetail;
+import org.hwyl.sexytopo.model.sketch.TextDetail;
 
 /**
  * Erases what the finger touches or passes over. Everything erased in one drag is undone together.
  * With "delete line fragments" on, lines and areas are cut into rather than removed whole.
  *
  * <p>Each drag only erases one type of detail: areas, lines or points.
+ *
+ * <p>Used for deleting whole instances, it only acts on a tap and always removes the detail whole.
  */
 class EraseTool implements ToolHandler {
 
@@ -26,6 +30,7 @@ class EraseTool implements ToolHandler {
     private final SketchState state;
     private final CrossSectionLayer crossSections;
     private final ToolHost host;
+    private final boolean wholeDetailsOnTapOnly;
 
     // where the eraser last was during a drag, or null if it isn't being dragged
     private Coord2D lastErasePointOnSurvey;
@@ -34,11 +39,16 @@ class EraseTool implements ToolHandler {
     private GeometryType typeBeingErased;
 
     EraseTool(
-            Viewport viewport, SketchState state, CrossSectionLayer crossSections, ToolHost host) {
+            Viewport viewport,
+            SketchState state,
+            CrossSectionLayer crossSections,
+            ToolHost host,
+            boolean wholeDetailsOnTapOnly) {
         this.viewport = viewport;
         this.state = state;
         this.crossSections = crossSections;
         this.host = host;
+        this.wholeDetailsOnTapOnly = wholeDetailsOnTapOnly;
     }
 
     @Override
@@ -47,9 +57,12 @@ class EraseTool implements ToolHandler {
         Coord2D touchPointOnView = new Coord2D(event.getX(), event.getY());
         Coord2D touchPointOnSurvey = viewport.toSurvey(touchPointOnView);
 
-        boolean deleteLineFragments = GeneralPreferences.isDeletePathFragmentsModeOn();
+        boolean deleteLineFragments =
+                !wholeDetailsOnTapOnly && GeneralPreferences.isDeletePathFragmentsModeOn();
 
-        float deleteToleranceInMetres = TouchTolerances.getEraseRadius(viewport);
+        float deleteToleranceInMetres =
+                TouchTolerances.getEraseRadius(viewport)
+                        * (wholeDetailsOnTapOnly ? 1f : SketchPreferences.getEraserScale());
 
         switch (event.getAction()) {
             case MotionEvent.ACTION_DOWN:
@@ -70,7 +83,7 @@ class EraseTool implements ToolHandler {
                 break;
 
             case MotionEvent.ACTION_MOVE:
-                if (lastErasePointOnSurvey == null) {
+                if (wholeDetailsOnTapOnly || lastErasePointOnSurvey == null) {
                     break;
                 }
                 eraseAlong(
@@ -127,6 +140,7 @@ class EraseTool implements ToolHandler {
             // a whole one by accident
             if (detail == null
                     && deleteLineFragments
+                    && SketchPreferences.EraseFilter.AREAS.isOn()
                     && (typeBeingErased == null || typeBeingErased == GeometryType.AREA)) {
                 detail = sketch.findAreaContaining(point);
             }
@@ -139,7 +153,7 @@ class EraseTool implements ToolHandler {
 
     /** Whether a drag may erase this detail, given what it has already been erasing. */
     private boolean isErasableInThisDrag(SketchDetail detail) {
-        if (detail instanceof CrossSectionDetail) {
+        if (detail instanceof CrossSectionDetail || !isAllowedByFilters(detail)) {
             return false;
         }
         return typeBeingErased == null || typeBeingErased == detail.getGeometryType();
@@ -161,19 +175,42 @@ class EraseTool implements ToolHandler {
         SketchDetail nearest =
                 state.getSketch()
                         .findNearestVisibleDetailWithin(
-                                touchPointOnSurvey, toleranceInMetres, viewport.getScale());
+                                touchPointOnSurvey,
+                                toleranceInMetres,
+                                viewport.getScale(),
+                                this::isAllowedByFilters);
         if (nearest != null) {
             return nearest;
         }
 
-        if (SketchPreferences.Toggle.SHOW_X_SECTIONS.isOn()) {
+        if (SketchPreferences.Toggle.SHOW_X_SECTIONS.isOn()
+                && SketchPreferences.EraseFilter.CROSS_SECTIONS.isOn()) {
             CrossSectionDetail crossSection = crossSections.findBodyAt(touchPointOnSurvey);
             if (crossSection != null) {
                 return crossSection;
             }
         }
 
+        if (!SketchPreferences.EraseFilter.AREAS.isOn()) {
+            return null;
+        }
         return state.getSketch().findAreaContaining(touchPointOnSurvey);
+    }
+
+    /** Whether the user has left this kind of detail switched on in the eraser's filters. */
+    private boolean isAllowedByFilters(SketchDetail detail) {
+        if (detail instanceof LineDetail) {
+            return SketchPreferences.EraseFilter.LINES.isOn();
+        } else if (detail instanceof AreaDetail) {
+            return SketchPreferences.EraseFilter.AREAS.isOn();
+        } else if (detail instanceof SymbolDetail) {
+            return SketchPreferences.EraseFilter.SYMBOLS.isOn();
+        } else if (detail instanceof TextDetail) {
+            return SketchPreferences.EraseFilter.TEXT.isOn();
+        } else if (detail instanceof CrossSectionDetail) {
+            return SketchPreferences.EraseFilter.CROSS_SECTIONS.isOn();
+        }
+        return true;
     }
 
     /**

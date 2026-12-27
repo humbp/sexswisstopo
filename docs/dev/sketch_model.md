@@ -230,7 +230,7 @@ It then passes the event to the current tool's `ToolHandler`, looked up in a map
 | `control/sketch/PointRenderer.java` | Text and symbols, the details placed at a point |
 | `control/sketch/SurveyDataRenderer.java` | Legs, splays and stations, with their paints, labels, icons and the active station's highlight |
 | `control/sketch/OverlayRenderer.java` | Grid, legend and scale bar, compass, debugging info |
-| `control/sketch/HotCorners.java` | Hot corners (top left, bottom left, bottom right): hit-testing for the modal pan, and drawing |
+| `control/sketch/HotCorners.java` | Hot corners (top right, bottom left, bottom right): hit-testing for the modal pan, and drawing |
 | `model/sketch/SketchMode.java` | The toolbar menus (create, modify, delete, settings): each mode's tool buttons, default tool and next mode |
 | `control/sketch/LineContextMenu.java` | The long-press menu on a line: flip it or change its type |
 | `control/sketch/CrossSectionLayer.java` | Cross-sections on the sketch: drawing, hit-testing, and the place/move/rotate/open gestures |
@@ -241,4 +241,20 @@ It then passes the event to the current tool's `ToolHandler`, looked up in a map
 
 ## Toolbar modes (portrait)
 
-In portrait the bottom bar shows the tools of one `SketchMode` at a time. A chevron button over the top left of the sketch opens the main menu (`modeMenuPanel`), the next-menu pill in the bar header steps through the modes, and the fold button at the right end of the tools row hides the colour row, the pop-up pickers and every tool but the one in use. Its place on the bar does not change when folded. `SketchActivity.updateToolbarForMode` applies all of this, and runs whenever a tool or mode is selected; a tool chosen some other way moves the bar to its mode. The folded state is kept in `SketchPreferences`. Landscape still uses the older side toolbars, so `updateToolbarForMode` returns at once there. Not built yet: the manage mode, text and cross-section tools in the create mode, and the reshape, resize and rotate tools in the modify mode.
+In portrait the bottom bar shows the tools of one `SketchMode` at a time. A chevron button over the top left of the sketch opens the main menu (`modeMenuPanel`), the next-menu pill in the bar header steps through the modes, and the fold button at the right end of the tools row hides the colour row, the pop-up pickers and every tool but the one in use. Its place on the bar does not change when folded. `SketchActivity.updateToolbarForMode` applies all of this, and runs whenever a tool or mode is selected; a tool chosen some other way moves the bar to its mode. The folded state is kept in `SketchPreferences`. Landscape still uses the older side toolbars, so `updateToolbarForMode` returns at once there.
+
+The modes offer these tools:
+
+- Create: line, symbol, area, text, and cross-section. The cross-section tool pans like the move tool, and a tap on a station or a leg starts positioning a cross-section there, as the long-press menus do (plan and extended elevation only).
+- Modify: move (pan) and edit. The edit tool also pans, and a tap opens the same context menu as a long press on a station, leg or detail, which is where reshape, move and resize live. `SketchView.openMenuAt` is shared by both.
+- Delete: the eraser, delete instance, and delete drawing. Delete instance is `EraseTool` built for taps only, which always removes the detail whole. Tapping the eraser or delete instance again opens `EraseOptionsDialog`: the eraser size (`SketchPreferences.getEraserScale`, from half to five times the standard reach, not used by delete instance) and the filters (`SketchPreferences.EraseFilter`) that say which kinds of detail may be erased, which both tools respect. Delete drawing is an action, not a tool: after a confirmation it calls `Sketch.deleteAllDrawing`, one undo step that leaves cross-sections alone.
+- Manage: move a gallery and put it back. See "Moving galleries" below.
+- Settings: the existing quick settings menu.
+
+Not built yet: personal symbols, the rotate tool, and the landscape layout.
+
+## Moving galleries
+
+A gallery is the branch of the survey from a station onward. The drawing can move one for readability without touching the survey data. `Sketch` keeps a map from the name of a gallery's first station to an offset, saved in the sketch file under `galleries`. `GalleryLayout.apply` takes a projection and returns it with those offsets added to every station after the first one, and stretches the leg that joins the gallery to the rest. It is used where the sketch view gets its projection (`SketchActivity.getProjection`) and by the SVG, Therion and export-frame code, so drawings and exports line up. Offsets add up when galleries are nested. Renaming a station that starts a moved gallery drops its offset.
+
+`GalleryTool` does the dragging, on the first station of the branch: a ghost of the branch follows the finger and, on release, `Sketch.moveGallery` records one undo step (`GalleryMove`) that changes the offset and replaces the details attached to the gallery with moved copies. `GalleryLayout.findAttachedDetails` decides what is attached: a line, area, symbol or text is attached if it is nearer to the gallery's legs and splays than to any other, and a cross-section if its anchor is. The reset flavour of the tool moves the gallery back by its offset. A touch that does not start on a station pans.

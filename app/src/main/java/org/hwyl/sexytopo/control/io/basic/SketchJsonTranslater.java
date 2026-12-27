@@ -1,7 +1,9 @@
 package org.hwyl.sexytopo.control.io.basic;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.Log;
@@ -50,6 +52,7 @@ public class SketchJsonTranslater {
     public static final String ORIENTATION_HORIZONTAL = "horizontal";
     public static final String SETTINGS_TAG = "settings";
     public static final String CROSS_SECTION_SCALE_TAG = "cross-section-scale";
+    public static final String GALLERIES_TAG = "galleries";
     public static final String X_TAG = "x";
     public static final String Y_TAG = "y";
 
@@ -103,6 +106,16 @@ public class SketchJsonTranslater {
             crossSectionDetailArray.put(toJson(crossSectionDetail));
         }
         json.put(CROSS_SECTIONS_TAG, crossSectionDetailArray);
+
+        JSONArray galleryArray = new JSONArray();
+        for (Map.Entry<String, Coord2D> entry : sketch.getGalleryOffsets().entrySet()) {
+            JSONObject gallery = new JSONObject();
+            gallery.put(STATION_ID_TAG, entry.getKey());
+            gallery.put(X_TAG, entry.getValue().x);
+            gallery.put(Y_TAG, entry.getValue().y);
+            galleryArray.put(gallery);
+        }
+        json.put(GALLERIES_TAG, galleryArray);
 
         JSONObject settings = new JSONObject();
         settings.put(CROSS_SECTION_SCALE_TAG, sketch.getCrossSectionScale());
@@ -175,6 +188,23 @@ public class SketchJsonTranslater {
             sketch.setCrossSectionDetails(crossSectionDetails);
         } catch (Exception e) {
             Log.e(R.string.file_load_cross_sections_error, e);
+        }
+
+        try {
+            // older sketch files predate moved galleries
+            if (json.has(GALLERIES_TAG)) {
+                Map<String, Coord2D> offsets = new LinkedHashMap<>();
+                for (JSONObject object : IoUtils.toList(json.getJSONArray(GALLERIES_TAG))) {
+                    offsets.put(
+                            object.getString(STATION_ID_TAG),
+                            new Coord2D(
+                                    (float) object.getDouble(X_TAG),
+                                    (float) object.getDouble(Y_TAG)));
+                }
+                sketch.setGalleryOffsets(offsets);
+            }
+        } catch (Exception e) {
+            Log.e(R.string.file_load_sketch_paths_error, e);
         }
 
         if (json.has(SETTINGS_TAG)) {

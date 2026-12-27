@@ -1,0 +1,78 @@
+package org.hwyl.sexytopo.model.sketch;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import org.hwyl.sexytopo.control.io.basic.SketchJsonTranslater;
+import org.hwyl.sexytopo.model.geometry.Coord2D;
+import org.hwyl.sexytopo.model.survey.Survey;
+import org.junit.Assert;
+import org.junit.Test;
+
+public class GalleryMoveTest {
+
+    private static Sketch sketchWithOneLine() {
+        Sketch sketch = new Sketch();
+        LineDetail line = new LineDetail(Coord2D.ORIGIN, Colour.BLACK);
+        line.lineTo(new Coord2D(1, 2));
+        List<LineDetail> lines = new ArrayList<>();
+        lines.add(line);
+        sketch.setLineDetails(lines);
+        return sketch;
+    }
+
+    @Test
+    public void testMovingAGalleryOffsetsItAndMovesItsDetails() {
+        Sketch sketch = sketchWithOneLine();
+        LineDetail line = sketch.getLineDetails().get(0);
+
+        sketch.moveGallery("B", new Coord2D(10, 5), Collections.singletonList(line));
+
+        Assert.assertEquals(new Coord2D(10, 5), sketch.getGalleryOffsets().get("B"));
+        Assert.assertEquals(1, sketch.getLineDetails().size());
+        Assert.assertEquals(
+                0f, sketch.getLineDetails().get(0).getDistanceFrom(new Coord2D(10, 5)), 0.01f);
+    }
+
+    @Test
+    public void testUndoAndRedoOfAGalleryMove() {
+        Sketch sketch = sketchWithOneLine();
+        LineDetail line = sketch.getLineDetails().get(0);
+        sketch.moveGallery("B", new Coord2D(10, 5), Collections.singletonList(line));
+
+        sketch.undo();
+        Assert.assertTrue(sketch.getGalleryOffsets().isEmpty());
+        Assert.assertEquals(1, sketch.getLineDetails().size());
+        Assert.assertSame(line, sketch.getLineDetails().get(0));
+
+        sketch.redo();
+        Assert.assertEquals(new Coord2D(10, 5), sketch.getGalleryOffsets().get("B"));
+        Assert.assertEquals(1, sketch.getLineDetails().size());
+    }
+
+    @Test
+    public void testPuttingAGalleryBackClearsItsOffset() {
+        Sketch sketch = sketchWithOneLine();
+        LineDetail line = sketch.getLineDetails().get(0);
+        sketch.moveGallery("B", new Coord2D(10, 5), Collections.singletonList(line));
+
+        sketch.moveGallery(
+                "B",
+                new Coord2D(-10, -5),
+                Collections.singletonList(sketch.getLineDetails().get(0)));
+
+        Assert.assertTrue(sketch.getGalleryOffsets().isEmpty());
+    }
+
+    @Test
+    public void testGalleryOffsetsSurviveAJsonRoundTrip() throws Exception {
+        Survey survey = new Survey();
+        Sketch sketch = sketchWithOneLine();
+        sketch.moveGallery("B", new Coord2D(10, 5), Collections.emptyList());
+
+        String json = SketchJsonTranslater.translate(sketch, survey, "test", 1);
+        Sketch restored = SketchJsonTranslater.translate(survey, json);
+
+        Assert.assertEquals(new Coord2D(10, 5), restored.getGalleryOffsets().get("B"));
+    }
+}

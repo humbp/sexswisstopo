@@ -12,19 +12,31 @@ public enum SketchMode {
             R.string.sketch_mode_create,
             R.drawable.add,
             SketchTool.LINE,
-            new int[] {R.id.buttonLine, R.id.buttonSymbol, R.id.buttonArea}),
+            new int[] {
+                R.id.buttonLine,
+                R.id.buttonSymbol,
+                R.id.buttonArea,
+                R.id.buttonText,
+                R.id.buttonCrossSection
+            }),
     MODIFY(
             R.id.modeModify,
             R.string.sketch_mode_modify,
             R.drawable.select,
             SketchTool.MOVE,
-            new int[] {R.id.buttonMove}),
+            new int[] {R.id.buttonMove, R.id.buttonEdit}),
     DELETE(
             R.id.modeDelete,
             R.string.sketch_mode_delete,
             R.drawable.bin,
             SketchTool.ERASE,
-            new int[] {R.id.buttonErase}),
+            new int[] {R.id.buttonErase, R.id.buttonDeleteInstance, R.id.buttonDeleteDrawing}),
+    MANAGE(
+            R.id.modeManage,
+            R.string.sketch_mode_manage,
+            R.drawable.manage,
+            SketchTool.GALLERY_MOVE,
+            new int[] {R.id.buttonGalleryMove, R.id.buttonGalleryReset}),
     SETTINGS(
             R.id.modeSettings,
             R.string.sketch_mode_settings,
@@ -99,12 +111,18 @@ public enum SketchMode {
             case SYMBOL:
             case AREA:
             case TEXT:
+            case CROSS_SECTION:
                 return CREATE;
             case MOVE:
+            case EDIT:
             case SELECT:
                 return MODIFY;
             case ERASE:
+            case DELETE_INSTANCE:
                 return DELETE;
+            case GALLERY_MOVE:
+            case GALLERY_RESET:
+                return MANAGE;
             default:
                 return null;
         }

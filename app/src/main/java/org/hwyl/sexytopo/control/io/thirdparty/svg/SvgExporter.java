@@ -45,6 +45,7 @@ import org.hwyl.sexytopo.model.sketch.AreaDetail;
 import org.hwyl.sexytopo.model.sketch.AreaType;
 import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
+import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
@@ -98,7 +99,8 @@ public class SvgExporter extends DoubleSketchFileExporter {
         SvgExportOptions options = getOrLoadOptions();
 
         Sketch sketch = survey.getSketch(projectionType);
-        Space<Coord2D> projection = projectionType.project(survey);
+        Space<Coord2D> projection =
+                GalleryLayout.apply(survey, projectionType.project(survey), sketch);
 
         Frame contentFrame = ExportFrameFactory.getExportFrame(survey, projectionType).scale(SCALE);
         Frame frame =

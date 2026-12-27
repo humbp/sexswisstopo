@@ -13,8 +13,8 @@ import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 
 /**
  * The hot corners: touching one pans the view, whatever tool is selected. There are three, at the
- * top left, bottom left and bottom right. They are drawn as faint squares, highlighted while a pan
- * from one is in progress.
+ * top right, bottom left and bottom right. The top left is left free for the main menu. They are
+ * drawn as faint squares, highlighted while a pan from one is in progress.
  */
 class HotCorners {
 
@@ -52,7 +52,7 @@ class HotCorners {
         boolean hitTopEdge = y < cornerDelta;
         boolean hitBottomEdge = y > height - cornerDelta;
 
-        return (hitLeftEdge && (hitBottomEdge || hitTopEdge)) || (hitRightEdge && hitBottomEdge);
+        return (hitLeftEdge && hitBottomEdge) || (hitRightEdge && (hitBottomEdge || hitTopEdge));
     }
 
     /** Draw the corners, highlighted if a pan from one is in progress. */
@@ -66,7 +66,7 @@ class HotCorners {
         paint.setAlpha(FADED_ALPHA);
 
         final int side = (int) (DISTANCE_PROPORTION * Math.min(width, height));
-        canvas.drawRect(new Rect(0, 0, side, side), paint);
+        canvas.drawRect(new Rect(width - side, 0, width, side), paint);
         canvas.drawRect(new Rect(0, height - side, side, height), paint);
         canvas.drawRect(new Rect(width - side, height - side, width, height), paint);
     }

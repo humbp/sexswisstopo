@@ -26,6 +26,7 @@ import org.hwyl.sexytopo.model.common.Frame;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Projection2D;
 import org.hwyl.sexytopo.model.geometry.Space;
+import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.survey.Survey;
 
@@ -178,9 +179,9 @@ public class TherionExporter extends Exporter {
         float scale = getScale();
 
         // Survey-frame coords throughout — the Th2 / XVI exporters flip y at their emit sites.
-        Space<Coord2D> space = projectionType.project(survey);
-
         Sketch sketch = survey.getSketch(projectionType);
+
+        Space<Coord2D> space = GalleryLayout.apply(survey, projectionType.project(survey), sketch);
 
         Frame baseFrame = ExportFrameFactory.getExportFrame(survey, projectionType);
         Frame gridFrame = ExportFrameFactory.addBorder(baseFrame);

@@ -19,6 +19,7 @@ public class SketchPreferences {
     private static final String LINE_TYPE_PREFERENCE_KEY = "pref_sketch_line_type";
     private static final String AREA_TYPE_PREFERENCE_KEY = "pref_sketch_area_type";
     private static final String TOOLBAR_FOLDED_PREFERENCE_KEY = "pref_sketch_toolbar_folded";
+    private static final String ERASER_SIZE_PREFERENCE_KEY = "pref_sketch_eraser_size";
 
     /**
      * Toggle-able display options set throught the sketch pop-up menu. We have a lot of these, so
@@ -60,6 +61,29 @@ public class SketchPreferences {
 
         public int getControlId() {
             return controlId;
+        }
+    }
+
+    /** The kinds of detail the eraser and the delete-one-item tool are allowed to remove. */
+    public enum EraseFilter {
+        LINES("pref_erase_filter_lines"),
+        AREAS("pref_erase_filter_areas"),
+        SYMBOLS("pref_erase_filter_symbols"),
+        TEXT("pref_erase_filter_text"),
+        CROSS_SECTIONS("pref_erase_filter_cross_sections");
+
+        private final String key;
+
+        EraseFilter(String key) {
+            this.key = key;
+        }
+
+        public void set(boolean value) {
+            setBoolean(key, value);
+        }
+
+        public boolean isOn() {
+            return prefs == null || prefs.getBoolean(key, true);
         }
     }
 
@@ -131,6 +155,30 @@ public class SketchPreferences {
         String selected = prefs.getString(AREA_TYPE_PREFERENCE_KEY, null);
         AreaType areaType = AreaType.fromString(selected);
         return areaType;
+    }
+
+    /** How many steps the eraser size has, from the smallest to the largest. */
+    public static final int ERASER_SIZE_STEPS = 10;
+
+    public static final int DEFAULT_ERASER_SIZE_STEP = 1;
+
+    public static void setEraserSizeStep(int step) {
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putInt(ERASER_SIZE_PREFERENCE_KEY, step);
+        editor.apply();
+    }
+
+    public static int getEraserSizeStep() {
+        if (prefs == null) {
+            return DEFAULT_ERASER_SIZE_STEP;
+        }
+        int step = prefs.getInt(ERASER_SIZE_PREFERENCE_KEY, DEFAULT_ERASER_SIZE_STEP);
+        return Math.max(0, Math.min(ERASER_SIZE_STEPS - 1, step));
+    }
+
+    /** How much bigger than the standard size the eraser is, from half to five times. */
+    public static float getEraserScale() {
+        return 0.5f + 0.5f * getEraserSizeStep();
     }
 
     public static void setToolbarFolded(boolean folded) {

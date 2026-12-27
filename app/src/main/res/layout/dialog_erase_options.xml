@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp">
+
+    <LinearLayout
+        android:id="@+id/eraseSizeGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sketch_erase_size"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/eraseSizeSeekBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/sketch_erase_filters"
+        android:textStyle="bold" />
+
+    <CheckBox
+        android:id="@+id/eraseFilterLines"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sketch_erase_filter_lines" />
+
+    <CheckBox
+        android:id="@+id/eraseFilterAreas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sketch_erase_filter_areas" />
+
+    <CheckBox
+        android:id="@+id/eraseFilterSymbols"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sketch_erase_filter_symbols" />
+
+    <CheckBox
+        android:id="@+id/eraseFilterText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sketch_erase_filter_text" />
+
+    <CheckBox
+        android:id="@+id/eraseFilterCrossSections"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sketch_erase_filter_cross_sections" />
+</LinearLayout>

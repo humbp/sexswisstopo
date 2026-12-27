@@ -834,6 +834,7 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Elevation</string>
     <string name="menu_xsection">Cross-Section</string>
+    <string name="menu_xsection_leg">Cross-Section on Leg</string>
     <string name="menu_xsection_create">New Cross-Section</string>
     <string name="menu_xsection_create_horizontal">New Horizontal Section</string>
     <string name="menu_xsection_create_vertical">New Vertical Section</string>

@@ -42,6 +42,8 @@ public class SketchJsonTranslater {
     public static final String TEXT_TAG = "text";
     public static final String SIZE_TAG = "size";
     public static final String STATION_ID_TAG = "station-id";
+    public static final String TO_STATION_ID_TAG = "to-station-id";
+    public static final String FRACTION_TAG = "fraction";
     public static final String POSITION_TAG = "location";
     public static final String ANGLE_TAG = "angle";
     public static final String ORIENTATION_TAG = "orientation";
@@ -334,6 +336,15 @@ public class SketchJsonTranslater {
             json.put(ORIENTATION_TAG, ORIENTATION_HORIZONTAL);
         }
 
+        if (crossSectionDetail.getCrossSection().isOnLeg()) {
+            // Only written for a section on a leg, so other files are unchanged and older versions
+            // read the section as one at its first station.
+            json.put(
+                    TO_STATION_ID_TAG,
+                    crossSectionDetail.getCrossSection().getToStation().getName());
+            json.put(FRACTION_TAG, crossSectionDetail.getCrossSection().getFraction());
+        }
+
         Sketch subSketch = crossSectionDetail.getSketch();
         if (!isSketchEmpty(subSketch)) {
             json.put(SKETCH_TAG, toSubSketchJson(subSketch));
@@ -358,10 +369,19 @@ public class SketchJsonTranslater {
 
         // Anything other than horizontal (including no orientation at all, as in files from before
         // horizontal cross-sections existed) is a vertical cross-section.
-        CrossSection crossSection =
-                ORIENTATION_HORIZONTAL.equals(json.optString(ORIENTATION_TAG))
-                        ? CrossSection.horizontal(station)
-                        : new CrossSection(station, angle);
+        CrossSection crossSection;
+        Station toStation =
+                json.has(TO_STATION_ID_TAG)
+                        ? survey.getStationByName(json.getString(TO_STATION_ID_TAG))
+                        : null;
+        if (toStation != null) {
+            float fraction = (float) json.optDouble(FRACTION_TAG, CrossSection.DEFAULT_FRACTION);
+            crossSection = CrossSection.onLeg(station, toStation, fraction, angle);
+        } else if (ORIENTATION_HORIZONTAL.equals(json.optString(ORIENTATION_TAG))) {
+            crossSection = CrossSection.horizontal(station);
+        } else {
+            crossSection = new CrossSection(station, angle);
+        }
 
         CrossSectionDetail crossSectionDetail =
                 new CrossSectionDetail(crossSection, position, subSketch);

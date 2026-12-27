@@ -915,7 +915,17 @@ public class Sketch extends Shape {
         // there'll probably be max a couple of dozen x-sections per survey chunk
         for (CrossSectionDetail detail : crossSectionDetails) {
             CrossSection crossSection = detail.getCrossSection();
-            if (crossSection.getStation() == station) {
+            if (!crossSection.isOnLeg() && crossSection.getStation() == station) {
+                return detail;
+            }
+        }
+        return null;
+    }
+
+    /** The cross-section on the leg from one station to another, or null if there isn't one. */
+    public CrossSectionDetail getCrossSectionDetail(Station from, Station to) {
+        for (CrossSectionDetail detail : crossSectionDetails) {
+            if (detail.getCrossSection().isOnLeg(from, to)) {
                 return detail;
             }
         }

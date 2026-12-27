@@ -48,6 +48,30 @@
             android:id="@+id/action_comment_leg"
             android:title="@string/menu_comment_leg"/>
 
+        <!-- Cross-section cutting this leg between its two stations (PLAN and EXTENDED_ELEVATION) -->
+        <item
+            android:id="@+id/menu_xsection_leg"
+            android:title="@string/menu_xsection_leg"
+            android:visible="false">
+            <menu>
+                <item
+                    android:id="@+id/action_xsection_leg_create"
+                    android:title="@string/menu_xsection_create"/>
+
+                <item
+                    android:id="@+id/action_xsection_leg_edit"
+                    android:title="@string/menu_xsection_edit"/>
+
+                <item
+                    android:id="@+id/action_xsection_leg_set_direction"
+                    android:title="@string/menu_xsection_set_direction"/>
+
+                <item
+                    android:id="@+id/action_xsection_leg_delete"
+                    android:title="@string/menu_xsection_delete"/>
+            </menu>
+        </item>
+
     </group>
 
     <!-- Delete leg separated by divider -->

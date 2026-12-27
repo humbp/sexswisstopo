@@ -105,8 +105,19 @@ public class CrossSectionDetail extends PointDetail {
         if (!crossSection.isRotatable()) {
             return this;
         }
-        CrossSection rotated = new CrossSection(crossSection.getStation(), newAngle);
-        return new CrossSectionDetail(rotated, getPosition(), sketch);
+        return new CrossSectionDetail(crossSection.withAngle(newAngle), getPosition(), sketch);
+    }
+
+    /**
+     * Return a new detail at the same position and with the same sub-sketch, but cutting its leg at
+     * another point along its length. A cross-section at a station is left as it is.
+     */
+    public CrossSectionDetail withFraction(float newFraction) {
+        if (!crossSection.isOnLeg()) {
+            return this;
+        }
+        return new CrossSectionDetail(
+                crossSection.withFraction(newFraction), getPosition(), sketch);
     }
 
     @Override

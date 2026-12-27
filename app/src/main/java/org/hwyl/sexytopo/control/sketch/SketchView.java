@@ -232,6 +232,14 @@ public class SketchView extends View {
         crossSections.startRotating(station);
     }
 
+    public void handleRotateCrossSection(CrossSectionDetail detail) {
+        crossSections.startRotating(detail);
+    }
+
+    public void handleNewLegCrossSection(Station from, Station to) {
+        crossSections.startPositioningOnLeg(from, to);
+    }
+
     public void launchCrossSectionEditor(CrossSectionDetail detail) {
         crossSections.launchEditor(detail);
     }

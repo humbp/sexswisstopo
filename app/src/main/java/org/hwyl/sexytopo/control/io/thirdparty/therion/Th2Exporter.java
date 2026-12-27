@@ -109,8 +109,8 @@ public class Th2Exporter {
         Map<String, String> map = new LinkedHashMap<>();
         String xsSuffix = getXsSuffix(projection);
         for (CrossSectionDetail xsDetail : sketch.getCrossSectionDetails()) {
-            Station station = xsDetail.getCrossSection().getStation();
-            map.put(station.getName(), formatXsScrapName(baseName, xsSuffix, station.getName()));
+            String name = xsDetail.getCrossSection().getName();
+            map.put(name, formatXsScrapName(baseName, xsSuffix, name));
         }
         return map;
     }
@@ -133,8 +133,7 @@ public class Th2Exporter {
 
         float xsScale = sketch.getCrossSectionScale();
         for (CrossSectionDetail xsDetail : crossSections) {
-            Station station = xsDetail.getCrossSection().getStation();
-            String scrapName = stationNameToXsScrapName.get(station.getName());
+            String scrapName = stationNameToXsScrapName.get(xsDetail.getCrossSection().getName());
             if (scrapName != null) {
                 scraps.add(getCrossSectionScrap(survey, scrapName, xsDetail, scale, xsScale));
             }
@@ -415,6 +414,16 @@ public class Th2Exporter {
                 String xsScrapName = stationNameToXsScrapName.get(station.getName());
                 if (xsScrapName != null) {
                     CrossSectionDetail xsDetail = sketch.getCrossSectionDetail(station);
+                    Coord2D xsCoord = xsDetail.getPosition().flipVertically().scale(scale);
+                    commands.add(getPoint(xsCoord.x, xsCoord.y, "section", "-scrap", xsScrapName));
+                }
+            }
+
+            // A cross-section on a leg belongs to no single station, so it has its own point
+            for (CrossSectionDetail xsDetail : sketch.getCrossSectionDetails()) {
+                String xsScrapName =
+                        stationNameToXsScrapName.get(xsDetail.getCrossSection().getName());
+                if (xsDetail.getCrossSection().isOnLeg() && xsScrapName != null) {
                     Coord2D xsCoord = xsDetail.getPosition().flipVertically().scale(scale);
                     commands.add(getPoint(xsCoord.x, xsCoord.y, "section", "-scrap", xsScrapName));
                 }

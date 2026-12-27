@@ -130,8 +130,7 @@ public class XviExporter {
 
     private static String getCrossSectionConnectorText(
             CrossSectionDetail xsDetail, Space<Coord2D> space, double scale) {
-        Station station = xsDetail.getCrossSection().getStation();
-        Coord2D surveyStationPos = space.getStationMap().get(station);
+        Coord2D surveyStationPos = xsDetail.getCrossSection().getAnchor(space.getStationMap());
         if (surveyStationPos == null) {
             return "";
         }

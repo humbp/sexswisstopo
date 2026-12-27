@@ -788,6 +788,7 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Grundriss</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Seitenriss</string>
     <string name="menu_xsection">Querschnitt</string>
+    <string name="menu_xsection_leg">Querschnitt auf Messzug</string>
     <string name="menu_xsection_create">Neuer Querschnitt</string>
     <string name="menu_xsection_create_horizontal">Neuer horizontaler Querschnitt</string>
     <string name="menu_xsection_create_vertical">Neuer vertikaler Querschnitt</string>

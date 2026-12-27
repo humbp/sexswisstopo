@@ -19,10 +19,10 @@
     <color name="md_silver">#C0C0C0</color>
     <color name="md_grey">#808080</color>
 
-    <!-- Brand Colors -->
-    <color name="md_sexy_green">#7FAF7F</color>
-    <color name="md_sexy_dark_green">#3A5738</color>
-    <color name="md_sexy_pale_green">#D5E5D5</color>
+    <!-- Brand Colors. The "green" names are kept to stay close to upstream, but this fork is red -->
+    <color name="md_sexy_green">#D9534F</color>
+    <color name="md_sexy_dark_green">#7A1F1F</color>
+    <color name="md_sexy_pale_green">#F5D9D8</color>
     <color name="md_sexy_purple">#AF7FAF</color>
     <color name="md_sexy_dark_purple">#383A57</color>
     <color name="md_navy">#000080</color>

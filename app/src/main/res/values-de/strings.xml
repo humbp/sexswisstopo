@@ -190,6 +190,13 @@
     <string name="sketch_toolbar_zoom_out">Verkleinern</string>
     <string name="sketch_toolbar_fold">Werkzeugleiste einklappen</string>
     <string name="sketch_toolbar_unfold">Werkzeugleiste ausklappen</string>
+    <string name="sketch_standard">Standard</string>
+    <string name="sketch_toolbar_save_standard">Aktuelle Optionen als Standard festlegen</string>
+    <string name="sketch_toolbar_factory_reset">Werkseinstellungen</string>
+    <string name="sketch_standard_saved">Standardoptionen gespeichert</string>
+    <string name="sketch_factory_reset_title">Auf Werkseinstellungen zurücksetzen?</string>
+    <string name="sketch_factory_reset_message">Die Zeichenoptionen (Farbe, Symbol, Linien- und Flächentypen, Radierer) kehren zu den Werkswerten zurück, dein Standard geht verloren. Deine Zeichnungen bleiben unverändert.</string>
+    <string name="sketch_factory_reset_done">Werkseinstellungen wiederhergestellt</string>
     <string name="sketch_toolbar_edit">Bearbeiten-Werkzeug</string>
     <string name="sketch_toolbar_cross_section">Querschnitt-Werkzeug</string>
     <string name="sketch_toolbar_delete_instance">Ein Element löschen</string>
@@ -211,9 +218,10 @@
     <string name="sketch_mode_modify">Ändern</string>
     <string name="sketch_mode_delete">Löschen</string>
     <string name="sketch_mode_manage">Verwalten</string>
-    <string name="sketch_toolbar_gallery_move">Zweig verschieben</string>
-    <string name="sketch_toolbar_gallery_reset">Zweig zurücksetzen</string>
-    <string name="sketch_gallery_nothing_to_put_back">Tippe auf die erste Station eines verschobenen Zweigs</string>
+    <string name="sketch_toolbar_gallery_move">Galerie verschieben</string>
+    <string name="sketch_toolbar_gallery_reset">Galerie zurücksetzen</string>
+    <string name="sketch_gallery_nothing_to_put_back">Tippe auf eine verschobene Galerie</string>
+    <string name="sketch_gallery_no_fork">Hier gibt es keinen Zweig: eine Galerie beginnt an einer Gabelung</string>
     <string name="sketch_mode_settings">Einstellungen</string>
     <string name="sketch_toolbar_colour_main">Standard</string>
     <string name="sketch_toolbar_colour_brown">Braun</string>
@@ -788,6 +796,9 @@
     <string name="symbol_air_draught">Luftzug</string>
     <string name="symbol_guano">Guano</string>
     <string name="symbol_debris">Versturz</string>
+    <string name="symbol_moonmilk">Mondmilch</string>
+    <string name="symbol_pit">Schacht</string>
+    <string name="symbol_chimney">Kamin</string>
 
     <!--  Context menu(s)  -->
     <string name="menu_context_title">Messpunkt</string>
@@ -816,6 +827,8 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Grundriss</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Seitenriss</string>
     <string name="menu_xsection">Querschnitt</string>
+    <string name="menu_move_gallery">Galerie verschieben</string>
+    <string name="sketch_gallery_drag_hint">Beliebig ziehen, um die Galerie zu verschieben</string>
     <string name="menu_xsection_create">Neuer Querschnitt</string>
     <string name="menu_xsection_create_horizontal">Neuer horizontaler Querschnitt</string>
     <string name="menu_xsection_create_vertical">Neuer vertikaler Querschnitt</string>

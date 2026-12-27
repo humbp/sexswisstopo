@@ -190,6 +190,13 @@
     <string name="sketch_toolbar_zoom_out">Pomniejsz</string>
     <string name="sketch_toolbar_fold">Zwiń pasek narzędzi</string>
     <string name="sketch_toolbar_unfold">Rozwiń pasek narzędzi</string>
+    <string name="sketch_standard">Domyślne</string>
+    <string name="sketch_toolbar_save_standard">Ustaw bieżące opcje jako domyślne</string>
+    <string name="sketch_toolbar_factory_reset">Przywróć ustawienia fabryczne</string>
+    <string name="sketch_standard_saved">Zapisano opcje domyślne</string>
+    <string name="sketch_factory_reset_title">Przywrócić ustawienia fabryczne?</string>
+    <string name="sketch_factory_reset_message">Opcje rysowania (kolor, symbol, typy linii i obszarów, gumka) wracają do wartości fabrycznych, a Twoje ustawienia domyślne zostają zapomniane. Rysunki pozostają bez zmian.</string>
+    <string name="sketch_factory_reset_done">Przywrócono ustawienia fabryczne</string>
     <string name="sketch_toolbar_edit">Narzędzie edycji</string>
     <string name="sketch_toolbar_cross_section">Narzędzie przekroju</string>
     <string name="sketch_toolbar_delete_instance">Usuń jeden element</string>
@@ -211,9 +218,10 @@
     <string name="sketch_mode_modify">Edytuj</string>
     <string name="sketch_mode_delete">Usuń</string>
     <string name="sketch_mode_manage">Zarządzaj</string>
-    <string name="sketch_toolbar_gallery_move">Przesuń odgałęzienie</string>
-    <string name="sketch_toolbar_gallery_reset">Przywróć odgałęzienie</string>
-    <string name="sketch_gallery_nothing_to_put_back">Dotknij pierwszego stanowiska przesuniętego odgałęzienia</string>
+    <string name="sketch_toolbar_gallery_move">Przesuń galerię</string>
+    <string name="sketch_toolbar_gallery_reset">Przywróć galerię</string>
+    <string name="sketch_gallery_nothing_to_put_back">Dotknij przesuniętej galerii</string>
+    <string name="sketch_gallery_no_fork">Brak odgałęzienia: galeria zaczyna się w rozwidleniu</string>
     <string name="sketch_mode_settings">Ustawienia</string>
     <string name="sketch_toolbar_colour_main">Domyślny</string>
     <string name="sketch_toolbar_colour_brown">Brązowy</string>
@@ -788,6 +796,9 @@
     <string name="symbol_air_draught">Przeciąg powietrza</string>
     <string name="symbol_guano">Guano</string>
     <string name="symbol_debris">Rumowisko</string>
+    <string name="symbol_moonmilk">Mleko księżycowe</string>
+    <string name="symbol_pit">Studnia</string>
+    <string name="symbol_chimney">Komin</string>
 
     <!-- Context menu(s) -->
     <string name="menu_context_title">Stanowisko</string>
@@ -816,6 +827,8 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Przekrój</string>
     <string name="menu_xsection">Przekrój</string>
+    <string name="menu_move_gallery">Przesuń galerię</string>
+    <string name="sketch_gallery_drag_hint">Przeciągnij w dowolnym miejscu, by przesunąć galerię</string>
     <string name="menu_xsection_create">Nowy przekrój</string>
     <string name="menu_xsection_create_horizontal">Nowy przekrój poziomy</string>
     <string name="menu_xsection_create_vertical">Nowy przekrój pionowy</string>

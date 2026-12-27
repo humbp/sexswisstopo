@@ -190,6 +190,13 @@
     <string name="sketch_toolbar_zoom_out">Riduci</string>
     <string name="sketch_toolbar_fold">Comprimi la barra degli strumenti</string>
     <string name="sketch_toolbar_unfold">Espandi la barra degli strumenti</string>
+    <string name="sketch_standard">Standard</string>
+    <string name="sketch_toolbar_save_standard">Usa le opzioni attuali come standard</string>
+    <string name="sketch_toolbar_factory_reset">Ripristino di fabbrica</string>
+    <string name="sketch_standard_saved">Opzioni standard salvate</string>
+    <string name="sketch_factory_reset_title">Tornare alle impostazioni di fabbrica?</string>
+    <string name="sketch_factory_reset_message">Le opzioni di disegno (colore, simbolo, tipi di linea e di area, gomma) tornano ai valori di fabbrica e il tuo standard viene dimenticato. I disegni non vengono toccati.</string>
+    <string name="sketch_factory_reset_done">Impostazioni di fabbrica ripristinate</string>
     <string name="sketch_toolbar_edit">Strumento di modifica</string>
     <string name="sketch_toolbar_cross_section">Strumento sezione</string>
     <string name="sketch_toolbar_delete_instance">Elimina un elemento</string>
@@ -211,9 +218,10 @@
     <string name="sketch_mode_modify">Modifica</string>
     <string name="sketch_mode_delete">Elimina</string>
     <string name="sketch_mode_manage">Gestisci</string>
-    <string name="sketch_toolbar_gallery_move">Sposta un ramo</string>
-    <string name="sketch_toolbar_gallery_reset">Rimetti a posto un ramo</string>
-    <string name="sketch_gallery_nothing_to_put_back">Tocca la prima stazione di un ramo spostato</string>
+    <string name="sketch_toolbar_gallery_move">Sposta una galleria</string>
+    <string name="sketch_toolbar_gallery_reset">Rimetti a posto una galleria</string>
+    <string name="sketch_gallery_nothing_to_put_back">Tocca una galleria spostata</string>
+    <string name="sketch_gallery_no_fork">Nessuna galleria qui: una galleria inizia a una biforcazione</string>
     <string name="sketch_mode_settings">Impostazioni</string>
     <string name="sketch_toolbar_colour_main">Predefinito</string>
     <string name="sketch_toolbar_colour_brown">Marrone</string>
@@ -788,6 +796,9 @@
     <string name="symbol_air_draught">Corrente d\'aria</string>
     <string name="symbol_guano">Guano</string>
     <string name="symbol_debris">Detriti</string>
+    <string name="symbol_moonmilk">Latte di monte</string>
+    <string name="symbol_pit">Pozzo</string>
+    <string name="symbol_chimney">Camino</string>
 
     <!-- Context menu(s) -->
     <string name="menu_context_title">Stazione</string>
@@ -816,6 +827,8 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Pianta</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Elevazione</string>
     <string name="menu_xsection">Sezione</string>
+    <string name="menu_move_gallery">Sposta la galleria</string>
+    <string name="sketch_gallery_drag_hint">Trascina ovunque per spostare la galleria</string>
     <string name="menu_xsection_create">Nuova sezione</string>
     <string name="menu_xsection_create_horizontal">Nuova sezione orizzontale</string>
     <string name="menu_xsection_create_vertical">Nuova sezione verticale</string>

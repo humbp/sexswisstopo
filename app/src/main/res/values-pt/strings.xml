@@ -190,6 +190,13 @@
     <string name="sketch_toolbar_zoom_out">Reduzir</string>
     <string name="sketch_toolbar_fold">Recolher a barra de ferramentas</string>
     <string name="sketch_toolbar_unfold">Expandir a barra de ferramentas</string>
+    <string name="sketch_standard">Padrão</string>
+    <string name="sketch_toolbar_save_standard">Usar as opções atuais como padrão</string>
+    <string name="sketch_toolbar_factory_reset">Repor definições de fábrica</string>
+    <string name="sketch_standard_saved">Opções padrão guardadas</string>
+    <string name="sketch_factory_reset_title">Repor as definições de fábrica?</string>
+    <string name="sketch_factory_reset_message">As opções de desenho (cor, símbolo, tipos de linha e de área, borracha) voltam aos valores de fábrica e o seu padrão é esquecido. Os desenhos não são alterados.</string>
+    <string name="sketch_factory_reset_done">Definições de fábrica repostas</string>
     <string name="sketch_toolbar_edit">Ferramenta de edição</string>
     <string name="sketch_toolbar_cross_section">Ferramenta de secção</string>
     <string name="sketch_toolbar_delete_instance">Eliminar um elemento</string>
@@ -213,7 +220,8 @@
     <string name="sketch_mode_manage">Gerir</string>
     <string name="sketch_toolbar_gallery_move">Mover uma galeria</string>
     <string name="sketch_toolbar_gallery_reset">Repor uma galeria</string>
-    <string name="sketch_gallery_nothing_to_put_back">Toque na primeira estação de uma galeria movida</string>
+    <string name="sketch_gallery_nothing_to_put_back">Toque numa galeria movida</string>
+    <string name="sketch_gallery_no_fork">Sem galeria aqui: uma galeria começa numa bifurcação</string>
     <string name="sketch_mode_settings">Definições</string>
     <string name="sketch_toolbar_colour_main">Padrão</string>
     <string name="sketch_toolbar_colour_brown">Castanho</string>
@@ -788,6 +796,9 @@
     <string name="symbol_air_draught">Corrente de ar</string>
     <string name="symbol_guano">Guano</string>
     <string name="symbol_debris">Detritos</string>
+    <string name="symbol_moonmilk">Leite de lua</string>
+    <string name="symbol_pit">Poço</string>
+    <string name="symbol_chimney">Chaminé</string>
 
     <!-- Context menu(s) -->
     <string name="menu_context_title">Estação</string>
@@ -816,6 +827,8 @@
     <string name="menu_jump_to_station_in_plan">→ Planta</string>
     <string name="menu_jump_to_station_in_elevation">→ Elevação</string>
     <string name="menu_xsection">Secção transversal</string>
+    <string name="menu_move_gallery">Mover a galeria</string>
+    <string name="sketch_gallery_drag_hint">Arraste em qualquer lugar para mover a galeria</string>
     <string name="menu_xsection_create">Nova secção</string>
     <string name="menu_xsection_create_horizontal">Nova secção horizontal</string>
     <string name="menu_xsection_create_vertical">Nova secção vertical</string>

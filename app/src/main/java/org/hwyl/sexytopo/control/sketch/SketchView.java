@@ -29,6 +29,7 @@ import org.hwyl.sexytopo.model.sketch.AreaType;
 import org.hwyl.sexytopo.model.sketch.BrushColour;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
+import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
@@ -209,6 +210,9 @@ public class SketchView extends View {
     // ********** Tools **********
 
     public void setSketchTool(SketchTool sketchTool) {
+        if (sketchTool != SketchTool.GALLERY_MOVE) {
+            galleryMoveTool.disarm();
+        }
         state.setSketchTool(sketchTool);
     }
 
@@ -233,6 +237,19 @@ public class SketchView extends View {
     }
 
     // ********** Cross-sections **********
+
+    /** Whether a gallery, a branch from a fork, holds the station. */
+    public boolean hasGallery(Station station) {
+        return GalleryLayout.findGalleryStart(state.getSurvey(), station) != null;
+    }
+
+    /** The next drag moves the gallery that holds the station. The tool must be selected first. */
+    public void armGalleryMove(Station station) {
+        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), station);
+        if (first != null) {
+            galleryMoveTool.arm(first);
+        }
+    }
 
     public void handleNewCrossSection(Station station) {
         handleNewCrossSection(station, CrossSection.Orientation.VERTICAL);

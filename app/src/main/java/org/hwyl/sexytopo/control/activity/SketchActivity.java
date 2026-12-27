@@ -43,6 +43,7 @@ import java.util.Locale;
 import org.apache.commons.lang3.ArrayUtils;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
+import org.hwyl.sexytopo.control.components.SwipeModeBar;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.sketch.CompassView;
 import org.hwyl.sexytopo.control.sketch.EraseOptionsDialog;
@@ -119,7 +120,10 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 R.id.buttonDeleteInstance,
                 R.id.buttonDeleteDrawing,
                 R.id.buttonGalleryMove,
-                R.id.buttonGalleryReset
+                R.id.buttonGalleryReset,
+                R.id.buttonStandard,
+                R.id.buttonSaveStandard,
+                R.id.buttonFactoryReset
             };
 
     private SketchView sketchView;
@@ -186,6 +190,13 @@ public abstract class SketchActivity extends SurveyEditorActivity
             if (button != null) {
                 button.setOnClickListener(this);
             }
+        }
+
+        SwipeModeBar modeBar = findViewById(R.id.modeBar);
+        if (modeBar != null) {
+            modeBar.setSwipeListener(
+                    towardsNext ->
+                            selectMode(towardsNext ? currentMode.next() : currentMode.previous()));
         }
 
         sketchView = findViewById(R.id.sketchView);
@@ -583,6 +594,17 @@ public abstract class SketchActivity extends SurveyEditorActivity
             toolbarFolded = !toolbarFolded;
             SketchPreferences.setToolbarFolded(toolbarFolded);
             updateToolbarForMode();
+            return true;
+        } else if (itemId == R.id.buttonStandard) {
+            SketchPreferences.restoreStandard(sketchView.getSketchTool());
+            initialiseTools();
+            return true;
+        } else if (itemId == R.id.buttonSaveStandard) {
+            SketchPreferences.saveCurrentAsStandard();
+            showSimpleToast(R.string.sketch_standard_saved);
+            return true;
+        } else if (itemId == R.id.buttonFactoryReset) {
+            confirmFactoryReset();
             return true;
         } else if (itemId == R.id.buttonDeleteDrawing) {
             confirmDeleteDrawing();
@@ -1041,6 +1063,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
         ((TextView) findViewById(R.id.buttonNextMode))
                 .setText(getString(currentMode.next().getLabelId()));
 
+        boolean showStandard = !toolbarFolded && SketchPreferences.hasOptions(tool);
+        findViewById(R.id.buttonStandard).setVisibility(showStandard ? View.VISIBLE : View.GONE);
+
         ImageButton fold = findViewById(R.id.buttonFoldBar);
         String foldLabel =
                 getString(
@@ -1071,6 +1096,21 @@ public abstract class SketchActivity extends SurveyEditorActivity
                         (dialog, which) -> {
                             getSketch().deleteAllDrawing();
                             invalidateView();
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void confirmFactoryReset() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.sketch_factory_reset_title)
+                .setMessage(R.string.sketch_factory_reset_message)
+                .setPositiveButton(
+                        R.string.ok,
+                        (dialog, which) -> {
+                            SketchPreferences.factoryReset();
+                            initialiseTools();
+                            showSimpleToast(R.string.sketch_factory_reset_done);
                         })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
@@ -1138,6 +1178,17 @@ public abstract class SketchActivity extends SurveyEditorActivity
     @Override
     public void onNewCrossSection(Station station) {
         sketchView.handleNewCrossSection(station);
+    }
+
+    @Override
+    public void onMoveGallery(Station station) {
+        if (!sketchView.hasGallery(station)) {
+            showSimpleToast(R.string.sketch_gallery_no_fork);
+            return;
+        }
+        selectSketchTool(SketchTool.GALLERY_MOVE);
+        sketchView.armGalleryMove(station);
+        showSimpleToast(R.string.sketch_gallery_drag_hint);
     }
 
     @Override

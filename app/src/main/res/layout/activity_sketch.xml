@@ -305,7 +305,8 @@
                 android:useDefaultMargins="false" />
         </FrameLayout>
 
-        <LinearLayout
+        <org.hwyl.sexytopo.control.components.SwipeModeBar
+            android:id="@+id/modeBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/panelBackground"
@@ -439,6 +440,26 @@
                     android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/buttonStandard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/next_mode_background"
+                    android:clickable="true"
+                    android:drawablePadding="4dp"
+                    android:drawableStart="@drawable/gallery_reset"
+                    android:drawableTint="@color/modeTileText"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/sketch_standard"
+                    android:textColor="@color/modeTileText"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/buttonNextMode"
@@ -658,6 +679,36 @@
                 android:src="@drawable/settings"
                 android:tooltipText="@string/sketch_toolbar_settings" />
 
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonSaveStandard"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_toolbar_save_standard"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/save_standard"
+                android:tooltipText="@string/sketch_toolbar_save_standard"
+                android:visibility="gone" />
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonFactoryReset"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_toolbar_factory_reset"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/factory_reset"
+                android:tooltipText="@string/sketch_toolbar_factory_reset"
+                android:visibility="gone" />
+
                 </LinearLayout>
 
             <ImageButton
@@ -726,7 +777,7 @@
                 android:tooltipText="@string/sketch_toolbar_fold" />
             </LinearLayout>
 
-        </LinearLayout>
+        </org.hwyl.sexytopo.control.components.SwipeModeBar>
 
     </LinearLayout>
 

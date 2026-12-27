@@ -190,6 +190,13 @@
     <string name="sketch_toolbar_zoom_out">Alejar</string>
     <string name="sketch_toolbar_fold">Plegar la barra de herramientas</string>
     <string name="sketch_toolbar_unfold">Desplegar la barra de herramientas</string>
+    <string name="sketch_standard">Estándar</string>
+    <string name="sketch_toolbar_save_standard">Usar las opciones actuales como estándar</string>
+    <string name="sketch_toolbar_factory_reset">Restablecer de fábrica</string>
+    <string name="sketch_standard_saved">Opciones estándar guardadas</string>
+    <string name="sketch_factory_reset_title">¿Restablecer los ajustes de fábrica?</string>
+    <string name="sketch_factory_reset_message">Las opciones de dibujo (color, símbolo, tipos de línea y de área, goma) vuelven a los valores de fábrica y se olvida tu estándar. Tus dibujos no se tocan.</string>
+    <string name="sketch_factory_reset_done">Ajustes de fábrica restablecidos</string>
     <string name="sketch_toolbar_edit">Herramienta de edición</string>
     <string name="sketch_toolbar_cross_section">Herramienta de sección</string>
     <string name="sketch_toolbar_delete_instance">Eliminar un elemento</string>
@@ -213,7 +220,8 @@
     <string name="sketch_mode_manage">Gestionar</string>
     <string name="sketch_toolbar_gallery_move">Mover una galería</string>
     <string name="sketch_toolbar_gallery_reset">Devolver una galería a su sitio</string>
-    <string name="sketch_gallery_nothing_to_put_back">Toca la primera estación de una galería movida</string>
+    <string name="sketch_gallery_nothing_to_put_back">Toca una galería movida</string>
+    <string name="sketch_gallery_no_fork">No hay galería aquí: una galería empieza en una bifurcación</string>
     <string name="sketch_mode_settings">Ajustes</string>
     <string name="sketch_toolbar_colour_main">Predeterminado</string>
     <string name="sketch_toolbar_colour_brown">Marrón</string>
@@ -788,6 +796,9 @@
     <string name="symbol_air_draught">Corriente de aire</string>
     <string name="symbol_guano">Guano</string>
     <string name="symbol_debris">Escombros</string>
+    <string name="symbol_moonmilk">Leche de luna</string>
+    <string name="symbol_pit">Pozo</string>
+    <string name="symbol_chimney">Chimenea</string>
 
     <!-- Context menu(s) -->
     <string name="menu_context_title">Estación</string>
@@ -816,6 +827,8 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Planta</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Alzado</string>
     <string name="menu_xsection">Sección transversal</string>
+    <string name="menu_move_gallery">Mover la galería</string>
+    <string name="sketch_gallery_drag_hint">Arrastra en cualquier lugar para mover la galería</string>
     <string name="menu_xsection_create">Nueva sección</string>
     <string name="menu_xsection_create_horizontal">Nueva sección horizontal</string>
     <string name="menu_xsection_create_vertical">Nueva sección vertical</string>

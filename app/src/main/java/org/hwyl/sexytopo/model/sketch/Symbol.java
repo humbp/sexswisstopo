@@ -69,6 +69,12 @@ public enum Symbol {
             "symbol_uis_flowstone.svg",
             false,
             "flowstone"),
+    MOONMILK(
+            R.string.symbol_moonmilk,
+            R.drawable.symbol_uis_moonmilk,
+            "symbol_uis_moonmilk.svg",
+            false,
+            "moonmilk"),
 
     // ********** Floor **********
     SAND(R.string.symbol_sand, R.drawable.symbol_uis_sand, "symbol_uis_sand.svg", false, "sand"),
@@ -105,6 +111,13 @@ public enum Symbol {
             "symbol_uis_too_tight.svg",
             true,
             "narrow-end"),
+    PIT(R.string.symbol_pit, R.drawable.symbol_uis_pit, "symbol_uis_pit.svg", false, "u:pit"),
+    CHIMNEY(
+            R.string.symbol_chimney,
+            R.drawable.symbol_uis_chimney,
+            "symbol_uis_chimney.svg",
+            false,
+            "u:chimney"),
 
     // ********** Fluids **********
     WATER_FLOW(

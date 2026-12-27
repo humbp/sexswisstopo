@@ -42,7 +42,7 @@ public enum SketchMode {
             R.string.sketch_mode_settings,
             R.drawable.settings,
             SketchTool.MOVE,
-            new int[] {R.id.buttonMenu});
+            new int[] {R.id.buttonMenu, R.id.buttonSaveStandard, R.id.buttonFactoryReset});
 
     private final int buttonId;
     private final int labelId;
@@ -92,6 +92,11 @@ public enum SketchMode {
     public SketchMode next() {
         SketchMode[] modes = values();
         return modes[(ordinal() + 1) % modes.length];
+    }
+
+    public SketchMode previous() {
+        SketchMode[] modes = values();
+        return modes[(ordinal() + modes.length - 1) % modes.length];
     }
 
     /** The mode whose entry in the main menu has this id, or null if there is none. */

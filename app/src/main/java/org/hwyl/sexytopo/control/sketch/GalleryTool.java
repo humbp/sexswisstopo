@@ -19,10 +19,12 @@ import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
- * Moves a gallery, the branch of the survey from a station onward, in the drawing only, so that
- * passages that overlap can be read. Dragging from the first station of a branch moves it with the
- * details drawn around it, and a tap on that station with the reset flavour puts it back. A touch
- * that doesn't start on a station pans the view, as the move tool does.
+ * Moves a gallery, the branch of the survey from a fork onward, in the drawing only, so that
+ * passages that overlap can be read. Dragging from any station or leg of a branch moves the whole
+ * branch alike, with the details drawn around it, and a tap on it with the reset flavour puts it
+ * back. A touch that doesn't start on the survey data pans the view, as the move tool does. Where
+ * branches are nested, the gallery is the innermost one that holds what was touched. A gallery can
+ * also be armed from the station menu, and then the next drag anywhere moves that gallery, once.
  */
 class GalleryTool implements ToolHandler {
 
@@ -45,6 +47,7 @@ class GalleryTool implements ToolHandler {
 
     private Phase phase = Phase.IDLE;
     private Station root;
+    private Station armed;
     private Coord2D downOnView;
     private Coord2D currentOnView;
 
@@ -105,26 +108,59 @@ class GalleryTool implements ToolHandler {
         }
     }
 
+    /** Choose the gallery that the next drag moves, wherever on the screen it starts. */
+    void arm(Station first) {
+        armed = first;
+    }
+
+    void disarm() {
+        armed = null;
+    }
+
     private boolean onDown(MotionEvent event, Coord2D point) {
-        Station station = selector.findStationAt(point);
-        Survey survey = state.getSurvey();
-        if (station == null || survey.isOrigin(station)) {
+        if (armed != null && !isReset) {
+            phase = Phase.DRAGGING;
+            root = armed;
+            downOnView = point;
+            currentOnView = point;
+            return true;
+        }
+
+        Station touched = findTouchedStation(point);
+        if (touched == null) {
             phase = Phase.PANNING;
             return panTool.onTouch(event);
         }
 
+        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), touched);
+        if (first == null) {
+            phase = Phase.IGNORING;
+            host.showToast(R.string.sketch_gallery_no_fork);
+            return true;
+        }
+
         if (isReset) {
             phase = Phase.IGNORING;
-            putBack(station);
+            putBack(first);
             host.invalidate();
             return true;
         }
 
         phase = Phase.DRAGGING;
-        root = station;
+        root = first;
         downOnView = point;
         currentOnView = point;
         return true;
+    }
+
+    /** The station touched, or the one a touched leg leads to, or null if neither was touched. */
+    private Station findTouchedStation(Coord2D point) {
+        Station station = selector.findStationAt(point);
+        if (station != null) {
+            return station;
+        }
+        Leg leg = selector.findLegAt(point);
+        return leg == null ? null : leg.getDestination();
     }
 
     /** End any drag in progress, as when a pinch interrupts it. */
@@ -138,6 +174,9 @@ class GalleryTool implements ToolHandler {
             return;
         }
         moveGallery(root, delta);
+        if (root == armed) {
+            armed = null;
+        }
     }
 
     private void putBack(Station station) {
@@ -152,8 +191,10 @@ class GalleryTool implements ToolHandler {
     private void moveGallery(Station first, Coord2D delta) {
         Sketch sketch = state.getSketch();
         List<Station> gallery = Survey.getAllStations(first);
+        Leg leadingLeg = state.getSurvey().getReferringLeg(first);
         List<SketchDetail> attached =
-                GalleryLayout.findAttachedDetails(sketch, state.getProjection(), gallery);
+                GalleryLayout.findAttachedDetails(
+                        sketch, state.getProjection(), gallery, leadingLeg);
         sketch.moveGallery(first.getName(), delta, attached);
         host.broadcastSurveyUpdated();
     }
@@ -167,6 +208,10 @@ class GalleryTool implements ToolHandler {
         Space<Coord2D> shown = state.getProjection();
         List<Station> gallery = Survey.getAllStations(root);
         List<Line<Coord2D>> lines = new ArrayList<>();
+        Leg leadingLeg = state.getSurvey().getReferringLeg(root);
+        if (leadingLeg != null && shown.getLegMap().get(leadingLeg) != null) {
+            lines.add(shown.getLegMap().get(leadingLeg));
+        }
         for (Station station : gallery) {
             for (Leg leg : station.getOnwardLegs()) {
                 Line<Coord2D> line = shown.getLegMap().get(leg);

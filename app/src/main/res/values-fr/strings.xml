@@ -190,6 +190,13 @@
     <string name="sketch_toolbar_zoom_out">Zoom dégrossissant</string>
     <string name="sketch_toolbar_fold">Replier la barre d\'outils</string>
     <string name="sketch_toolbar_unfold">Déplier la barre d\'outils</string>
+    <string name="sketch_standard">Standard</string>
+    <string name="sketch_toolbar_save_standard">Prendre les options actuelles comme standard</string>
+    <string name="sketch_toolbar_factory_reset">Remise d\'usine</string>
+    <string name="sketch_standard_saved">Options standard enregistrées</string>
+    <string name="sketch_factory_reset_title">Revenir aux réglages d\'usine ?</string>
+    <string name="sketch_factory_reset_message">Les options de dessin (couleur, symbole, types de traits et de surfaces, gomme) reviennent aux valeurs d\'usine et votre standard est oublié. Vos dessins ne sont pas modifiés.</string>
+    <string name="sketch_factory_reset_done">Réglages d\'usine rétablis</string>
     <string name="sketch_toolbar_edit">Outil de modification</string>
     <string name="sketch_toolbar_cross_section">Outil de coupe</string>
     <string name="sketch_toolbar_delete_instance">Supprimer un élément</string>
@@ -213,7 +220,8 @@
     <string name="sketch_mode_manage">Gérer</string>
     <string name="sketch_toolbar_gallery_move">Déplacer une galerie</string>
     <string name="sketch_toolbar_gallery_reset">Remettre une galerie en place</string>
-    <string name="sketch_gallery_nothing_to_put_back">Touchez la première station d\'une galerie déplacée</string>
+    <string name="sketch_gallery_nothing_to_put_back">Touchez une galerie déplacée</string>
+    <string name="sketch_gallery_no_fork">Pas de galerie ici : une galerie commence à un fork</string>
     <string name="sketch_mode_settings">Paramètres</string>
     <string name="sketch_toolbar_colour_main">Par défaut</string>
     <string name="sketch_toolbar_colour_brown">Marron</string>
@@ -788,6 +796,9 @@
     <string name="symbol_air_draught">Courant d\'air</string>
     <string name="symbol_guano">Guano</string>
     <string name="symbol_debris">Débris</string>
+    <string name="symbol_moonmilk">Mondmilch</string>
+    <string name="symbol_pit">Puits</string>
+    <string name="symbol_chimney">Cheminée</string>
 
     <!-- Context menu(s) -->
     <string name="menu_context_title">Station</string>
@@ -818,6 +829,8 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Élévation</string>
     <string name="menu_xsection">Coupe</string>
+    <string name="menu_move_gallery">Déplacer la galerie</string>
+    <string name="sketch_gallery_drag_hint">Faites glisser n\'importe où pour déplacer la galerie</string>
     <string name="menu_xsection_create">Nouvelle coupe</string>
     <string name="menu_xsection_create_horizontal">Nouvelle coupe horizontale</string>
     <string name="menu_xsection_create_vertical">Nouvelle coupe verticale</string>

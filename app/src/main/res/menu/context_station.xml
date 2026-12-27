@@ -51,6 +51,12 @@
             </menu>
         </item>
 
+        <!-- Only shown in the plan, for a station in a branch from a fork -->
+        <item
+            android:id="@+id/action_move_gallery"
+            android:title="@string/menu_move_gallery"
+            android:visible="false"/>
+
         <!-- Elevation sub-menu (shown only in EXTENDED_ELEVATION view) -->
         <item
             android:id="@+id/menu_elevation"

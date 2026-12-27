@@ -2,6 +2,11 @@ package org.hwyl.sexytopo.control.preferences;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.model.sketch.AreaType;
 import org.hwyl.sexytopo.model.sketch.BrushColour;
@@ -20,6 +25,7 @@ public class SketchPreferences {
     private static final String AREA_TYPE_PREFERENCE_KEY = "pref_sketch_area_type";
     private static final String TOOLBAR_FOLDED_PREFERENCE_KEY = "pref_sketch_toolbar_folded";
     private static final String ERASER_SIZE_PREFERENCE_KEY = "pref_sketch_eraser_size";
+    private static final String STANDARD_PREFIX = "standard_";
 
     /**
      * Toggle-able display options set throught the sketch pop-up menu. We have a lot of these, so
@@ -76,6 +82,10 @@ public class SketchPreferences {
 
         EraseFilter(String key) {
             this.key = key;
+        }
+
+        public String getKey() {
+            return key;
         }
 
         public void set(boolean value) {
@@ -179,6 +189,101 @@ public class SketchPreferences {
     /** How much bigger than the standard size the eraser is, from half to five times. */
     public static float getEraserScale() {
         return 0.5f + 0.5f * getEraserSizeStep();
+    }
+
+    // ********** Standard options **********
+
+    /**
+     * The options of a tool: what it draws or erases with. The standard is a copy of them that the
+     * user keeps, kept under the same keys with a prefix, and an option with no value is at its
+     * factory value.
+     */
+    private static List<String> optionKeys(SketchTool tool) {
+        switch (tool) {
+            case LINE:
+                return Arrays.asList(LINE_TYPE_PREFERENCE_KEY, BRUSH_COLOUR_PREFERENCE_KEY);
+            case AREA:
+                return Arrays.asList(AREA_TYPE_PREFERENCE_KEY, BRUSH_COLOUR_PREFERENCE_KEY);
+            case SYMBOL:
+                return Arrays.asList(SYMBOL_PREFERENCE_KEY, BRUSH_COLOUR_PREFERENCE_KEY);
+            case TEXT:
+                return Collections.singletonList(BRUSH_COLOUR_PREFERENCE_KEY);
+            case ERASE:
+                List<String> keys = new ArrayList<>(eraseFilterKeys());
+                keys.add(ERASER_SIZE_PREFERENCE_KEY);
+                return keys;
+            case DELETE_INSTANCE:
+                return eraseFilterKeys();
+            default:
+                return Collections.emptyList();
+        }
+    }
+
+    private static List<String> eraseFilterKeys() {
+        List<String> keys = new ArrayList<>();
+        for (EraseFilter filter : EraseFilter.values()) {
+            keys.add(filter.getKey());
+        }
+        return keys;
+    }
+
+    private static List<String> allOptionKeys() {
+        List<String> keys = new ArrayList<>();
+        for (SketchTool tool : SketchTool.values()) {
+            for (String key : optionKeys(tool)) {
+                if (!keys.contains(key)) {
+                    keys.add(key);
+                }
+            }
+        }
+        return keys;
+    }
+
+    /** Whether a tool has options that the standard can be applied to. */
+    public static boolean hasOptions(SketchTool tool) {
+        return !optionKeys(tool).isEmpty();
+    }
+
+    /** Keep the options as they are now as the standard, for every tool. */
+    public static void saveCurrentAsStandard() {
+        Map<String, ?> all = prefs.getAll();
+        SharedPreferences.Editor editor = prefs.edit();
+        for (String key : allOptionKeys()) {
+            copyValue(editor, all.get(key), STANDARD_PREFIX + key);
+        }
+        editor.apply();
+    }
+
+    /** Put the options of a tool back to the standard, or the factory values if there is none. */
+    public static void restoreStandard(SketchTool tool) {
+        Map<String, ?> all = prefs.getAll();
+        SharedPreferences.Editor editor = prefs.edit();
+        for (String key : optionKeys(tool)) {
+            copyValue(editor, all.get(STANDARD_PREFIX + key), key);
+        }
+        editor.apply();
+    }
+
+    /** Put every option back to its factory value and forget the standard. */
+    public static void factoryReset() {
+        SharedPreferences.Editor editor = prefs.edit();
+        for (String key : allOptionKeys()) {
+            editor.remove(key);
+            editor.remove(STANDARD_PREFIX + key);
+        }
+        editor.apply();
+    }
+
+    private static void copyValue(SharedPreferences.Editor editor, Object value, String toKey) {
+        if (value instanceof String) {
+            editor.putString(toKey, (String) value);
+        } else if (value instanceof Integer) {
+            editor.putInt(toKey, (Integer) value);
+        } else if (value instanceof Boolean) {
+            editor.putBoolean(toKey, (Boolean) value);
+        } else {
+            editor.remove(toKey);
+        }
     }
 
     public static void setToolbarFolded(boolean folded) {

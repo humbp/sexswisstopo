@@ -24,6 +24,7 @@ import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.model.geometry.ExtendedElevationDirection;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
+import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.LegFilter;
 import org.hwyl.sexytopo.model.survey.Station;
@@ -71,6 +72,7 @@ public class ContextMenuManager {
         menuActions.put(R.id.action_xsection_create, activity::onNewCrossSection);
         menuActions.put(
                 R.id.action_xsection_create_horizontal, activity::onNewHorizontalCrossSection);
+        menuActions.put(R.id.action_move_gallery, activity::onMoveGallery);
         menuActions.put(R.id.action_xsection_edit, activity::onEditCrossSection);
         menuActions.put(R.id.action_xsection_set_direction, activity::onRotateCrossSection);
         menuActions.put(R.id.action_xsection_delete, activity::onDeleteCrossSection);
@@ -312,6 +314,14 @@ public class ContextMenuManager {
         }
 
         viewContext.configureViewSpecificItems(menu);
+
+        // only the plan can move a gallery, and only where there's a fork to start it from
+        setItemVisible(
+                menu,
+                R.id.action_move_gallery,
+                viewContext == ViewContext.PLAN
+                        && survey != null
+                        && GalleryLayout.findGalleryStart(survey, station) != null);
 
         if (viewContext.canCreateHorizontalCrossSection()) {
             // With two kinds to choose from, plain "New Cross-Section" needs to say which it is

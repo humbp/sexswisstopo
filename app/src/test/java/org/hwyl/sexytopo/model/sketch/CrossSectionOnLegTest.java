@@ -68,8 +68,7 @@ public class CrossSectionOnLegTest {
     }
 
     @Test
-    public void testProjectionPutsEachStationEitherSideOfThePlane() {
-        // The leg is level, so the plane cuts it half way and the stations are level with it
+    public void testProjectionPutsBothStationsOnTheSamePoint() {
         joinWithLeg(4, 90, 0);
         CrossSection crossSection = CrossSection.onLeg(from, to, 0.5f, 90);
 
@@ -78,42 +77,39 @@ public class CrossSectionOnLegTest {
     }
 
     @Test
-    public void testProjectionShowsAStationOnASlopingLegAboveOrBelowThePlane() {
-        // Rising 2m along the leg, so cut half way the first station is 1m below the plane's
-        // crossing point and the second 1m above (screen y grows downwards)
+    public void testProjectionPutsBothStationsOnTheSamePointOnASlopingLeg() {
         joinWithLeg(4, 90, 30);
         CrossSection crossSection = CrossSection.onLeg(from, to, 0.5f, 90);
 
-        assertCoord(0, 1, crossSection.getProjection().getStationMap().get(from));
-        assertCoord(0, -1, crossSection.getProjection().getStationMap().get(to));
+        assertCoord(0, 0, crossSection.getProjection().getStationMap().get(from));
+        assertCoord(0, 0, crossSection.getProjection().getStationMap().get(to));
     }
 
     @Test
-    public void testProjectionDrawsSplaysFromBothStationsFromWhereTheyAre() {
+    public void testProjectionDrawsSplaysFromBothStationsFromTheSamePoint() {
         joinWithLeg(4, 90, 30);
         // Facing east, a splay to the north is seen 2m to the left of the section
         from.addOnwardLeg(new Leg(2, 0, 0));
-        // and one going straight up from the second station is seen 1m above that station
+        // and one going straight up is seen 1m above it
         to.addOnwardLeg(new Leg(1, 0, 90));
         CrossSection crossSection = CrossSection.onLeg(from, to, 0.5f, 90);
 
         Assert.assertEquals(2, crossSection.getProjection().getLegMap().size());
 
-        boolean foundFromSplay = false;
-        boolean foundToSplay = false;
+        boolean foundLeftSplay = false;
+        boolean foundUpSplay = false;
         for (Line<Coord2D> line : crossSection.getProjection().getLegMap().values()) {
-            if (Math.abs(line.getStart().y - 1) < DELTA) {
-                assertCoord(0, 1, line.getStart());
-                assertCoord(-2, 1, line.getEnd());
-                foundFromSplay = true;
+            assertCoord(0, 0, line.getStart());
+            if (Math.abs(line.getEnd().x + 2) < DELTA) {
+                assertCoord(-2, 0, line.getEnd());
+                foundLeftSplay = true;
             } else {
-                assertCoord(0, -1, line.getStart());
-                assertCoord(0, -2, line.getEnd());
-                foundToSplay = true;
+                assertCoord(0, -1, line.getEnd());
+                foundUpSplay = true;
             }
         }
-        Assert.assertTrue(foundFromSplay);
-        Assert.assertTrue(foundToSplay);
+        Assert.assertTrue(foundLeftSplay);
+        Assert.assertTrue(foundUpSplay);
     }
 
     @Test
@@ -206,5 +202,29 @@ public class CrossSectionOnLegTest {
 
         Assert.assertFalse(json.has(SketchJsonTranslater.TO_STATION_ID_TAG));
         Assert.assertFalse(json.has(SketchJsonTranslater.FRACTION_TAG));
+    }
+
+    @Test
+    public void testSlidingADetailKeepsItsPositionAndSketch() {
+        joinWithLeg(4, 90, 0);
+        Sketch subSketch = new Sketch();
+        CrossSectionDetail detail =
+                new CrossSectionDetail(
+                        CrossSection.onLeg(from, to, 0.5f, 90), new Coord2D(3, 4), subSketch);
+
+        CrossSectionDetail slid = detail.withFraction(0.9f);
+
+        Assert.assertEquals(0.9f, slid.getCrossSection().getFraction(), DELTA);
+        Assert.assertEquals(3f, slid.getPosition().x, DELTA);
+        Assert.assertEquals(4f, slid.getPosition().y, DELTA);
+        Assert.assertSame(subSketch, slid.getSketch());
+    }
+
+    @Test
+    public void testSlidingADetailAtAStationChangesNothing() {
+        CrossSectionDetail detail =
+                new CrossSectionDetail(new CrossSection(new Station("A1"), 10), Coord2D.ORIGIN);
+
+        Assert.assertSame(detail, detail.withFraction(0.9f));
     }
 }

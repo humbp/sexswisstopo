@@ -20,7 +20,8 @@ import org.hwyl.sexytopo.model.survey.Station;
  *
  * <p>A cross-section on a leg is a vertical plane that cuts the leg between two stations, a given
  * fraction of the way along it, facing a compass direction. It is drawn with the splays of both
- * stations, projected onto the plane, so the passage can be sketched between stations.
+ * stations, projected onto the plane and laid over each other from the point where the plane cuts
+ * the leg, so the passage can be sketched between stations.
  */
 public class CrossSection {
 
@@ -71,11 +72,8 @@ public class CrossSection {
     }
 
     public Space<Coord2D> getProjection() {
-        if (isOnLeg()) {
-            Leg centreLeg = getCentreLeg();
-            if (centreLeg != null) {
-                return getProjectionOnLeg(centreLeg);
-            }
+        if (isOnLeg() && getCentreLeg() != null) {
+            return getProjectionOnLeg();
         }
         return getProjectionAtStation();
     }
@@ -102,43 +100,27 @@ public class CrossSection {
     }
 
     /**
-     * The point where the plane cuts the leg is the origin. Each station sits where it really is
-     * relative to that point, and its splays are drawn from there, so splays from the station in
-     * front of the plane and the one behind it both show up as they would look from the plane.
+     * Both stations sit on the point where the plane cuts the leg, and the splays of each are drawn
+     * from there, so the splays of the two stations make up one section of the passage.
      */
-    private Space<Coord2D> getProjectionOnLeg(Leg centreLeg) {
-
-        Projection2D projectionType = getProjectionType();
-
-        Leg drawnCentre = centreLeg.rotate(-angle);
-        Coord3D toStationFromStation = Space3DUtils.toCartesian(Coord3D.ORIGIN, drawnCentre);
-        Coord3D crossing = toStationFromStation.scale(fraction);
-
-        Coord3D fromOffset = new Coord3D(-crossing.x, -crossing.y, -crossing.z);
-        Coord3D toOffset =
-                new Coord3D(
-                        toStationFromStation.x - crossing.x,
-                        toStationFromStation.y - crossing.y,
-                        toStationFromStation.z - crossing.z);
+    private Space<Coord2D> getProjectionOnLeg() {
 
         Space<Coord2D> projection = new Space<>();
-        projection.addStation(station, projectionType.project(fromOffset));
-        projection.addStation(toStation, projectionType.project(toOffset));
-        addSplaysFrom(projection, station, fromOffset);
-        addSplaysFrom(projection, toStation, toOffset);
+        projection.addStation(station, Coord2D.ORIGIN);
+        projection.addStation(toStation, Coord2D.ORIGIN);
+        addSplaysFrom(projection, station);
+        addSplaysFrom(projection, toStation);
         return projection;
     }
 
-    private void addSplaysFrom(
-            Space<Coord2D> projection, Station splayStation, Coord3D stationOffset) {
+    private void addSplaysFrom(Space<Coord2D> projection, Station splayStation) {
         Projection2D projectionType = getProjectionType();
-        Coord2D start = projectionType.project(stationOffset);
 
         // Only splays to the wall show the shape of the passage
         for (Leg leg : splayStation.getOnwardLegs(LegFilter.SPLAYS.includeFeatures(false))) {
             Leg drawn = leg.rotate(-angle);
-            Coord3D end = Space3DUtils.toCartesian(stationOffset, drawn);
-            projection.addLeg(drawn, new Line<>(start, projectionType.project(end)));
+            Coord3D end = Space3DUtils.toCartesian(Coord3D.ORIGIN, drawn);
+            projection.addLeg(drawn, new Line<>(Coord2D.ORIGIN, projectionType.project(end)));
         }
     }
 

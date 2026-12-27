@@ -3,6 +3,7 @@ package org.hwyl.sexytopo.model.sketch;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +49,7 @@ public class Sketch extends Shape {
     private LineDetail startJoin;
     private LineDetail endJoin;
 
-    // how far each moved gallery is shifted in this drawing, by the name of its first station
+    // how far each moved part of the survey is shifted in this drawing, by its first station's name
     private final Map<String, Coord2D> galleryOffsets = new LinkedHashMap<>();
 
     private float crossSectionScale = DEFAULT_XSECTION_SCALE;
@@ -730,30 +731,47 @@ public class Sketch extends Shape {
     }
 
     /**
-     * Move the gallery that starts at a station by an offset, in one undoable step, and take the
-     * given details with it. This only changes how the survey is drawn.
+     * Move the part of the survey that starts at a station by an offset, in one undoable step, and
+     * take the given details with it. This only changes how the survey is drawn.
      */
     public void moveGallery(String rootStationName, Coord2D delta, List<SketchDetail> attached) {
-        List<SketchDetail> moved = new ArrayList<>();
+        Map<String, Coord2D> deltas = new LinkedHashMap<>();
+        deltas.put(rootStationName, delta);
+        Map<SketchDetail, Coord2D> shifts = new IdentityHashMap<>();
         for (SketchDetail detail : attached) {
-            moved.add(detail.translate(delta));
+            shifts.put(detail, delta);
         }
-        DeletedDetail details = new DeletedDetail(new ArrayList<>(attached), moved);
-        GalleryMove galleryMove = new GalleryMove(rootStationName, delta, details);
+        moveGalleries(deltas, shifts);
+    }
+
+    /**
+     * Change the offsets of several parts of the survey at once, and shift each of the given
+     * details by its own amount, in one undoable step.
+     */
+    public void moveGalleries(Map<String, Coord2D> deltas, Map<SketchDetail, Coord2D> shifts) {
+        List<SketchDetail> original = new ArrayList<>();
+        List<SketchDetail> moved = new ArrayList<>();
+        for (Map.Entry<SketchDetail, Coord2D> entry : shifts.entrySet()) {
+            original.add(entry.getKey());
+            moved.add(entry.getKey().translate(entry.getValue()));
+        }
+        GalleryMove galleryMove = new GalleryMove(deltas, new DeletedDetail(original, moved));
         applyGalleryMove(galleryMove, true);
         addSketchDetail(galleryMove);
     }
 
     private void applyGalleryMove(GalleryMove galleryMove, boolean forwards) {
-        Coord2D delta = forwards ? galleryMove.getDelta() : galleryMove.getDelta().scale(-1);
-        String name = galleryMove.getRootStationName();
-        Coord2D current = galleryOffsets.get(name);
-        Coord2D updated = current == null ? delta : current.plus(delta);
-        if (Math.abs(updated.x) < MINIMUM_GALLERY_OFFSET
-                && Math.abs(updated.y) < MINIMUM_GALLERY_OFFSET) {
-            galleryOffsets.remove(name);
-        } else {
-            galleryOffsets.put(name, updated);
+        for (Map.Entry<String, Coord2D> entry : galleryMove.getDeltas().entrySet()) {
+            Coord2D delta = forwards ? entry.getValue() : entry.getValue().scale(-1);
+            String name = entry.getKey();
+            Coord2D current = galleryOffsets.get(name);
+            Coord2D updated = current == null ? delta : current.plus(delta);
+            if (Math.abs(updated.x) < MINIMUM_GALLERY_OFFSET
+                    && Math.abs(updated.y) < MINIMUM_GALLERY_OFFSET) {
+                galleryOffsets.remove(name);
+            } else {
+                galleryOffsets.put(name, updated);
+            }
         }
 
         DeletedDetail details = galleryMove.getMovedDetails();

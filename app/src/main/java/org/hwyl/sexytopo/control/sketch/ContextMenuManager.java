@@ -316,11 +316,11 @@ public class ContextMenuManager {
 
         viewContext.configureViewSpecificItems(menu);
 
-        // only the plan can move a gallery, and only where there's a fork to start it from
+        // only the plan can move a gallery, which can start at any station but the origin
         boolean hasGallery =
                 viewContext == ViewContext.PLAN
                         && survey != null
-                        && GalleryLayout.findGalleryStart(survey, station) != null;
+                        && GalleryLayout.canMoveFrom(survey, station);
         MenuItem galleryItem = menu.findItem(R.id.action_move_gallery);
         if (galleryItem != null) {
             galleryItem.setVisible(hasGallery);

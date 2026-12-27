@@ -221,7 +221,7 @@
     <string name="sketch_toolbar_gallery_move">Galerie verschieben</string>
     <string name="sketch_toolbar_gallery_reset">Galerien an den Ursprung zurücksetzen</string>
     <string name="sketch_gallery_nothing_to_put_back">Keine Galerie wurde verschoben</string>
-    <string name="sketch_gallery_no_fork">Hier gibt es keinen Zweig: eine Galerie beginnt an einer Gabelung</string>
+    <string name="sketch_gallery_no_fork">Erste Station: davor gibt es nichts, ab hier lässt sich nichts verschieben</string>
     <string name="sketch_mode_settings">Einstellungen</string>
     <string name="sketch_toolbar_colour_main">Standard</string>
     <string name="sketch_toolbar_colour_brown">Braun</string>
@@ -845,8 +845,8 @@
     <string name="sketch_gallery_reset_title">Galerie zurücksetzen</string>
     <string name="sketch_gallery_moved_item">Galerie %1$s, um %2$s m verschoben</string>
     <string name="sketch_gallery_reset_all">Alle zurücksetzen</string>
-    <string name="menu_reset_gallery">Galerie an den Ursprung zurücksetzen</string>
-    <string name="menu_move_gallery">Galerie verschieben</string>
+    <string name="menu_reset_gallery">Ab hier an den Ursprung zurücksetzen</string>
+    <string name="menu_move_gallery">Ab hier verschieben</string>
     <string name="sketch_gallery_drag_hint">Galerie %s gewählt: zum Verschieben ziehen</string>
     <string name="menu_xsection_create">Neuer Querschnitt</string>
     <string name="menu_xsection_create_horizontal">Neuer horizontaler Querschnitt</string>

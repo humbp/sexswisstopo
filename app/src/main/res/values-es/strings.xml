@@ -221,7 +221,7 @@
     <string name="sketch_toolbar_gallery_move">Mover una galería</string>
     <string name="sketch_toolbar_gallery_reset">Devolver las galerías a su origen</string>
     <string name="sketch_gallery_nothing_to_put_back">No se ha movido ninguna galería</string>
-    <string name="sketch_gallery_no_fork">No hay galería aquí: una galería empieza en una bifurcación</string>
+    <string name="sketch_gallery_no_fork">Primera estación: no hay nada antes, no se puede mover desde aquí</string>
     <string name="sketch_mode_settings">Ajustes</string>
     <string name="sketch_toolbar_colour_main">Predeterminado</string>
     <string name="sketch_toolbar_colour_brown">Marrón</string>
@@ -845,8 +845,8 @@
     <string name="sketch_gallery_reset_title">Devolver una galería</string>
     <string name="sketch_gallery_moved_item">Galería %1$s, movida %2$s m</string>
     <string name="sketch_gallery_reset_all">Devolver todas</string>
-    <string name="menu_reset_gallery">Devolver la galería a su origen</string>
-    <string name="menu_move_gallery">Mover la galería</string>
+    <string name="menu_reset_gallery">Devolver al origen desde aquí</string>
+    <string name="menu_move_gallery">Mover desde aquí</string>
     <string name="sketch_gallery_drag_hint">Galería %s seleccionada: arrástrala para moverla</string>
     <string name="menu_xsection_create">Nueva sección</string>
     <string name="menu_xsection_create_horizontal">Nueva sección horizontal</string>

@@ -245,30 +245,27 @@ public class SketchView extends View {
 
     // ********** Cross-sections **********
 
-    /** Whether a gallery, a branch from a fork, holds the station. */
-    public boolean hasGallery(Station station) {
-        return GalleryLayout.findGalleryStart(state.getSurvey(), station) != null;
+    /** Whether the survey can be moved from the station onward: from any but the origin. */
+    public boolean canMoveGalleryFrom(Station station) {
+        return GalleryLayout.canMoveFrom(state.getSurvey(), station);
     }
 
-    /** Whether the gallery that holds the station has been moved from where the survey puts it. */
+    /** Whether the station, or anything after it, is shown away from where the survey puts it. */
     public boolean isGalleryMoved(Station station) {
-        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), station);
-        return first != null && state.getSketch().getGalleryOffsets().containsKey(first.getName());
+        return GalleryLayout.isDisplaced(
+                state.getSurvey(), station, state.getSketch().getGalleryOffsets());
     }
 
-    /** Select the gallery that holds the station, so a drag on it moves it. */
+    /** Select the gallery that starts at the station, so a drag on it moves it. */
     public void armGalleryMove(Station station) {
-        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), station);
-        if (first != null) {
-            galleryMoveTool.select(first);
+        if (canMoveGalleryFrom(station)) {
+            galleryMoveTool.select(station);
         }
     }
 
+    /** Put what is after the station, and the station, back where the survey puts it. */
     public void putGalleryBackAt(Station station) {
-        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), station);
-        if (first != null) {
-            galleryMoveTool.putBack(first);
-        }
+        galleryMoveTool.putBack(station);
     }
 
     /** How far each moved gallery is shifted, by the name of its first station. */

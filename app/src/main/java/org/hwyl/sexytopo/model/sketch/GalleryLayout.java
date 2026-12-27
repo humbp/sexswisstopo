@@ -2,7 +2,10 @@ package org.hwyl.sexytopo.model.sketch;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,13 +19,17 @@ import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
- * Where the galleries of a survey are shown in a drawing. A gallery is the branch of the survey
- * from a fork onward, and the drawing can move it for readability: the sketch keeps an offset for
+ * Where the galleries of a survey are shown in a drawing. A gallery is the part of the survey from
+ * any station onward, and the drawing can move it for readability: the sketch keeps an offset for
  * the first station of each moved gallery, which applies to the whole gallery alike, the leg that
- * leads into it included, so it moves as one rigid piece and the fork stays where it is. The survey
- * data itself is never changed.
+ * leads into it included, so it moves as one rigid piece and what comes before stays where it is. A
+ * gallery moved within another one adds its offset to the other's. The survey data itself is never
+ * changed.
  */
 public final class GalleryLayout {
+
+    // less than this many metres is no displacement
+    private static final float DISPLACEMENT_EPSILON = 0.0001f;
 
     private GalleryLayout() {}
 
@@ -143,26 +150,125 @@ public final class GalleryLayout {
         return best;
     }
 
+    /** Whether the part of the survey from a station onward can be moved: all but the origin. */
+    public static boolean canMoveFrom(Survey survey, Station station) {
+        return station != null && !survey.isOrigin(station);
+    }
+
     /**
-     * The first station of the gallery that holds a station: the nearest one back along the survey
-     * that a fork leads to. Null if there is no fork before the origin.
+     * How far a station is shifted from where the survey puts it: the offsets of every part that
+     * starts at it or at a station before it, as each part passes its offset on to all that follow.
      */
-    public static Station findGalleryStart(Survey survey, Station station) {
+    public static Coord2D getOffsetAt(
+            Survey survey, Station station, Map<String, Coord2D> offsets) {
+        Coord2D sum = Coord2D.ORIGIN;
         Station current = station;
-        while (!survey.isOrigin(current)) {
+        while (current != null) {
+            Coord2D own = offsets.get(current.getName());
+            if (own != null) {
+                sum = sum.plus(own);
+            }
+            if (survey.isOrigin(current)) {
+                break;
+            }
             Leg leading = survey.getReferringLeg(current);
-            if (leading == null) {
-                return null;
-            }
-            Station from = survey.getOriginatingStation(leading);
-            if (from == null) {
-                return null;
-            }
-            if (from.getOnwardLegs(LegFilter.LEGS).size() >= 2) {
-                return current;
-            }
-            current = from;
+            current = leading == null ? null : survey.getOriginatingStation(leading);
         }
-        return null;
+        return sum;
+    }
+
+    /** Whether a station, or anything from it onward, is shown away from where the survey is. */
+    public static boolean isDisplaced(
+            Survey survey, Station station, Map<String, Coord2D> offsets) {
+        if (offsets.isEmpty()) {
+            return false;
+        }
+        Coord2D here = getOffsetAt(survey, station, offsets);
+        if (Math.abs(here.x) > DISPLACEMENT_EPSILON || Math.abs(here.y) > DISPLACEMENT_EPSILON) {
+            return true;
+        }
+        for (Station later : Survey.getAllStations(station)) {
+            if (offsets.containsKey(later.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** How many stations come before a station along the survey. */
+    public static int getDepth(Survey survey, Station station) {
+        int depth = 0;
+        Station current = station;
+        while (current != null && !survey.isOrigin(current)) {
+            Leg leading = survey.getReferringLeg(current);
+            current = leading == null ? null : survey.getOriginatingStation(leading);
+            depth++;
+        }
+        return depth;
+    }
+
+    /** What it takes to put the survey from a station onward back where the survey puts it. */
+    public static final class PutBack {
+        public final Map<String, Coord2D> deltas = new LinkedHashMap<>();
+        public final Map<SketchDetail, Coord2D> shifts = new IdentityHashMap<>();
+
+        public boolean isEmpty() {
+            return deltas.isEmpty();
+        }
+    }
+
+    /**
+     * Plan putting the survey from a station onward back at its origin. What is moved and what is
+     * put back are passed on from the station before to all those after, so the whole of the part
+     * returns, whatever was moved within it, while what comes before the station stays as it is.
+     * Each detail drawn around the part goes back by how far the stretch it belongs to was shifted.
+     */
+    public static PutBack planPutBack(
+            Survey survey, Station start, Sketch sketch, Space<Coord2D> shown) {
+        PutBack plan = new PutBack();
+        Map<String, Coord2D> offsets = sketch.getGalleryOffsets();
+
+        // the parts that start inside this one, the innermost first, then this one
+        List<Station> parts = new ArrayList<>();
+        for (Station station : Survey.getAllStations(start)) {
+            if (station != start && offsets.containsKey(station.getName())) {
+                parts.add(station);
+            }
+        }
+        Collections.sort(
+                parts, (a, b) -> Integer.compare(getDepth(survey, b), getDepth(survey, a)));
+        parts.add(start);
+
+        Coord2D total = getOffsetAt(survey, start, offsets);
+        if (Math.abs(total.x) > DISPLACEMENT_EPSILON || Math.abs(total.y) > DISPLACEMENT_EPSILON) {
+            plan.deltas.put(start.getName(), total.scale(-1));
+        }
+        for (Station part : parts) {
+            if (part != start) {
+                plan.deltas.put(part.getName(), offsets.get(part.getName()).scale(-1));
+            }
+        }
+        if (plan.deltas.isEmpty()) {
+            return plan;
+        }
+
+        Set<SketchDetail> claimed = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Station part : parts) {
+            Coord2D back = getOffsetAt(survey, part, offsets).scale(-1);
+            List<SketchDetail> attached =
+                    findAttachedDetails(
+                            sketch,
+                            shown,
+                            Survey.getAllStations(part),
+                            survey.getReferringLeg(part));
+            for (SketchDetail detail : attached) {
+                if (claimed.add(detail)
+                        && (Math.abs(back.x) > DISPLACEMENT_EPSILON
+                                || Math.abs(back.y) > DISPLACEMENT_EPSILON)) {
+                    plan.shifts.put(detail, back);
+                }
+            }
+        }
+        return plan;
     }
 }

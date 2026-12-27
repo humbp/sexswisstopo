@@ -2,7 +2,10 @@ package org.hwyl.sexytopo.model.sketch;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.hwyl.sexytopo.control.io.basic.SketchJsonTranslater;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.survey.Survey;
@@ -74,5 +77,22 @@ public class GalleryMoveTest {
         Sketch restored = SketchJsonTranslater.translate(survey, json);
 
         Assert.assertEquals(new Coord2D(10, 5), restored.getGalleryOffsets().get("B"));
+    }
+
+    @Test
+    public void testSeveralPartsPutBackInOneUndoableStep() {
+        Sketch sketch = sketchWithOneLine();
+        sketch.moveGallery("B", new Coord2D(10, 5), new ArrayList<>());
+        sketch.moveGallery("C", new Coord2D(1, 1), new ArrayList<>());
+
+        Map<String, Coord2D> deltas = new LinkedHashMap<>();
+        deltas.put("B", new Coord2D(-10, -5));
+        deltas.put("C", new Coord2D(-1, -1));
+        sketch.moveGalleries(deltas, new IdentityHashMap<>());
+        Assert.assertTrue(sketch.getGalleryOffsets().isEmpty());
+
+        sketch.undo();
+        Assert.assertEquals(new Coord2D(10, 5), sketch.getGalleryOffsets().get("B"));
+        Assert.assertEquals(new Coord2D(1, 1), sketch.getGalleryOffsets().get("C"));
     }
 }

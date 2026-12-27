@@ -1,32 +1,30 @@
 package org.hwyl.sexytopo.model.sketch;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 
 /**
- * Undo history entry recording that a gallery, the branch of the survey from a station onward, was
- * moved in the drawing, and which of the details drawn around it moved with it. Only the way the
- * survey is shown changes; its data does not.
+ * Undo history entry recording that parts of the survey were moved in the drawing, and which of the
+ * details drawn around them moved with them. A part is the survey from a station onward, and a move
+ * changes the offset kept for each station named. Only the way the survey is shown changes; its
+ * data does not.
  */
 public class GalleryMove extends SketchDetail {
 
-    private final String rootStationName;
-    private final Coord2D delta;
+    private final Map<String, Coord2D> deltas;
     private final DeletedDetail movedDetails;
 
-    public GalleryMove(String rootStationName, Coord2D delta, DeletedDetail movedDetails) {
+    public GalleryMove(Map<String, Coord2D> deltas, DeletedDetail movedDetails) {
         super(Colour.BLACK);
-        this.rootStationName = rootStationName;
-        this.delta = delta;
+        this.deltas = Collections.unmodifiableMap(new LinkedHashMap<>(deltas));
         this.movedDetails = movedDetails;
     }
 
-    public String getRootStationName() {
-        return rootStationName;
-    }
-
-    /** How far the gallery moved, in survey coordinates. */
-    public Coord2D getDelta() {
-        return delta;
+    /** How far each part moved, in survey coordinates, by the name of its first station. */
+    public Map<String, Coord2D> getDeltas() {
+        return deltas;
     }
 
     /** The details as they were, deleted, and as they are now, as their replacements. */

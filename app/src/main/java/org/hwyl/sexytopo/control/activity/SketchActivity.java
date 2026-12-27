@@ -1206,7 +1206,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
     @Override
     public void onMoveGallery(Station station) {
-        if (!sketchView.hasGallery(station)) {
+        if (!sketchView.canMoveGalleryFrom(station)) {
             showSimpleToast(R.string.sketch_gallery_no_fork);
             return;
         }

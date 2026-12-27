@@ -221,7 +221,7 @@
     <string name="sketch_toolbar_gallery_move">Przesuń galerię</string>
     <string name="sketch_toolbar_gallery_reset">Przywróć galerie na miejsce</string>
     <string name="sketch_gallery_nothing_to_put_back">Żadna galeria nie została przesunięta</string>
-    <string name="sketch_gallery_no_fork">Brak odgałęzienia: galeria zaczyna się w rozwidleniu</string>
+    <string name="sketch_gallery_no_fork">Pierwszy punkt: przed nim nic nie ma, nie można stąd przesuwać</string>
     <string name="sketch_mode_settings">Ustawienia</string>
     <string name="sketch_toolbar_colour_main">Domyślny</string>
     <string name="sketch_toolbar_colour_brown">Brązowy</string>
@@ -845,8 +845,8 @@
     <string name="sketch_gallery_reset_title">Przywróć galerię</string>
     <string name="sketch_gallery_moved_item">Galeria %1$s, przesunięta o %2$s m</string>
     <string name="sketch_gallery_reset_all">Przywróć wszystkie</string>
-    <string name="menu_reset_gallery">Przywróć galerię na miejsce</string>
-    <string name="menu_move_gallery">Przesuń galerię</string>
+    <string name="menu_reset_gallery">Cofnij do początku od tego miejsca</string>
+    <string name="menu_move_gallery">Przesuń od tego miejsca</string>
     <string name="sketch_gallery_drag_hint">Wybrano galerię %s: przeciągnij ją, aby przesunąć</string>
     <string name="menu_xsection_create">Nowy przekrój</string>
     <string name="menu_xsection_create_horizontal">Nowy przekrój poziomy</string>

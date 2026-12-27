@@ -6,6 +6,7 @@ import android.graphics.Paint;
 import android.view.MotionEvent;
 import android.widget.Toast;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.hwyl.sexytopo.R;
@@ -20,12 +21,13 @@ import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
- * Moves a gallery, the branch of the survey from a fork onward, as a layer of the drawing only, so
- * that passages that overlap can be read. The survey itself is never touched. A tap on a station or
- * leg selects the gallery that holds it, and it stays highlighted. Only a drag that starts on the
- * highlighted gallery moves it, with the details drawn around it, so nothing moves by accident: any
- * other touch pans the view, and a tap on empty space lets go of the selection. Where branches are
- * nested, the gallery selected is the innermost one that holds what was tapped.
+ * Moves a gallery, the part of the survey from a station onward, as a layer of the drawing only, so
+ * that passages that overlap can be read. The survey itself is never touched. A tap on a station,
+ * or on a leg for the station it leads to, selects the gallery that starts there, and it stays
+ * highlighted. Only a drag that starts on the highlighted gallery moves it, with the details drawn
+ * around it, so nothing moves by accident: any other touch pans the view, and a tap on empty space
+ * lets go of the selection. A gallery moves with everything after its first station, and the
+ * stations before it stay where they are.
  */
 class GalleryTool implements ToolHandler {
 
@@ -136,7 +138,9 @@ class GalleryTool implements ToolHandler {
         phase = Phase.PANNING;
         if (touched != null) {
             touchedSurveyData = true;
-            touchedGallery = GalleryLayout.findGalleryStart(state.getSurvey(), touched);
+            if (GalleryLayout.canMoveFrom(state.getSurvey(), touched)) {
+                touchedGallery = touched;
+            }
         }
         return panTool.onTouch(event);
     }
@@ -196,14 +200,20 @@ class GalleryTool implements ToolHandler {
         phase = Phase.IDLE;
     }
 
-    /** Move a gallery back to where the survey puts it. */
+    /**
+     * Put the survey from a station onward back where it is, with all it holds. What comes before
+     * the station is left as it is.
+     */
     void putBack(Station first) {
-        Coord2D offset = state.getSketch().getGalleryOffsets().get(first.getName());
-        if (offset == null) {
+        Sketch sketch = state.getSketch();
+        GalleryLayout.PutBack plan =
+                GalleryLayout.planPutBack(state.getSurvey(), first, sketch, state.getProjection());
+        if (plan.isEmpty()) {
             host.showToast(R.string.sketch_gallery_nothing_to_put_back);
             return;
         }
-        moveGallery(first, offset.scale(-1));
+        sketch.moveGalleries(plan.deltas, plan.shifts);
+        host.broadcastSurveyUpdated();
     }
 
     /** Put back a gallery by the name of its first station, even if the survey has changed. */
@@ -220,9 +230,24 @@ class GalleryTool implements ToolHandler {
         }
     }
 
+    /** Put everything back, the parts that hold others first, as they take the others with them. */
     void putAllBack() {
-        for (String name : new ArrayList<>(state.getSketch().getGalleryOffsets().keySet())) {
-            putBack(name);
+        Survey survey = state.getSurvey();
+        List<String> names = new ArrayList<>(state.getSketch().getGalleryOffsets().keySet());
+        Collections.sort(
+                names,
+                (a, b) -> {
+                    Station first = survey.getStationByName(a);
+                    Station second = survey.getStationByName(b);
+                    int firstDepth = first == null ? 0 : GalleryLayout.getDepth(survey, first);
+                    int secondDepth = second == null ? 0 : GalleryLayout.getDepth(survey, second);
+                    return Integer.compare(firstDepth, secondDepth);
+                });
+        for (String name : names) {
+            // an earlier one may have put this one back already
+            if (state.getSketch().getGalleryOffsets().containsKey(name)) {
+                putBack(name);
+            }
         }
     }
 

@@ -221,7 +221,7 @@
     <string name="sketch_toolbar_gallery_move">Déplacer une galerie</string>
     <string name="sketch_toolbar_gallery_reset">Remettre les galeries à l\'origine</string>
     <string name="sketch_gallery_nothing_to_put_back">Aucune galerie n\'a été déplacée</string>
-    <string name="sketch_gallery_no_fork">Pas de galerie ici : une galerie commence à un fork</string>
+    <string name="sketch_gallery_no_fork">Première station : rien en amont, rien à déplacer d\'ici</string>
     <string name="sketch_mode_settings">Paramètres</string>
     <string name="sketch_toolbar_colour_main">Par défaut</string>
     <string name="sketch_toolbar_colour_brown">Marron</string>
@@ -847,8 +847,8 @@
     <string name="sketch_gallery_reset_title">Remettre une galerie</string>
     <string name="sketch_gallery_moved_item">Galerie %1$s, déplacée de %2$s m</string>
     <string name="sketch_gallery_reset_all">Tout remettre</string>
-    <string name="menu_reset_gallery">Remettre la galerie à l\'origine</string>
-    <string name="menu_move_gallery">Déplacer la galerie</string>
+    <string name="menu_reset_gallery">Remettre à l\'origine à partir d\'ici</string>
+    <string name="menu_move_gallery">Déplacer à partir d\'ici</string>
     <string name="sketch_gallery_drag_hint">Galerie %s sélectionnée : faites-la glisser pour la déplacer</string>
     <string name="menu_xsection_create">Nouvelle coupe</string>
     <string name="menu_xsection_create_horizontal">Nouvelle coupe horizontale</string>

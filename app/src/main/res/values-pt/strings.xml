@@ -221,7 +221,7 @@
     <string name="sketch_toolbar_gallery_move">Mover uma galeria</string>
     <string name="sketch_toolbar_gallery_reset">Repor as galerias na origem</string>
     <string name="sketch_gallery_nothing_to_put_back">Nenhuma galeria foi movida</string>
-    <string name="sketch_gallery_no_fork">Sem galeria aqui: uma galeria começa numa bifurcação</string>
+    <string name="sketch_gallery_no_fork">Primeira estação: nada antes, nada a mover daqui</string>
     <string name="sketch_mode_settings">Definições</string>
     <string name="sketch_toolbar_colour_main">Padrão</string>
     <string name="sketch_toolbar_colour_brown">Castanho</string>
@@ -845,8 +845,8 @@
     <string name="sketch_gallery_reset_title">Repor uma galeria</string>
     <string name="sketch_gallery_moved_item">Galeria %1$s, movida %2$s m</string>
     <string name="sketch_gallery_reset_all">Repor todas</string>
-    <string name="menu_reset_gallery">Repor a galeria na origem</string>
-    <string name="menu_move_gallery">Mover a galeria</string>
+    <string name="menu_reset_gallery">Repor na origem a partir daqui</string>
+    <string name="menu_move_gallery">Mover a partir daqui</string>
     <string name="sketch_gallery_drag_hint">Galeria %s selecionada: arrasta-a para a mover</string>
     <string name="menu_xsection_create">Nova secção</string>
     <string name="menu_xsection_create_horizontal">Nova secção horizontal</string>

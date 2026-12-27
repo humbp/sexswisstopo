@@ -119,6 +119,9 @@
     <color name="splay">@color/md_light_red</color>
     <color name="crossSectionConnection">@color/md_silver</color>
     <color name="sketchDefault">@color/md_black</color>
+    <color name="modeTile">#DADADA</color>
+    <color name="modeTileSelected">#FFFFFF</color>
+    <color name="modeTileText">#1A1A1A</color>
     <color name="hotCorner">@color/md_grey</color>
     <color name="hotCornerActive">@color/md_yellow</color>
     <color name="crossSectionIndicator">@color/md_dark_red</color>

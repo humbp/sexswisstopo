@@ -188,6 +188,13 @@
     <string name="sketch_toolbar_redo">Rehacer</string>
     <string name="sketch_toolbar_zoom_in">Acercar</string>
     <string name="sketch_toolbar_zoom_out">Alejar</string>
+    <string name="sketch_toolbar_fold">Plegar la barra de herramientas</string>
+    <string name="sketch_toolbar_unfold">Desplegar la barra de herramientas</string>
+    <string name="sketch_mode_menu">Menú principal</string>
+    <string name="sketch_mode_create">Crear</string>
+    <string name="sketch_mode_modify">Modificar</string>
+    <string name="sketch_mode_delete">Eliminar</string>
+    <string name="sketch_mode_settings">Ajustes</string>
     <string name="sketch_toolbar_colour_main">Predeterminado</string>
     <string name="sketch_toolbar_colour_brown">Marrón</string>
     <string name="sketch_toolbar_colour_grey">Gris</string>

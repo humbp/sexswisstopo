@@ -46,6 +46,177 @@
                 android:importantForAccessibility="no"
                 android:visibility="gone"/>
 
+            <LinearLayout
+                android:id="@+id/modeMenu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="8dp"
+                android:orientation="vertical">
+
+                <ImageButton
+                    android:id="@+id/modeMenuToggle"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/mode_tile_background"
+                    android:contentDescription="@string/sketch_mode_menu"
+                    android:elevation="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/chevron_right"
+                    android:tooltipText="@string/sketch_mode_menu" />
+
+                <ImageButton
+                    android:id="@+id/modeCurrent"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/mode_tile_background"
+                    android:contentDescription="@string/sketch_mode_menu"
+                    android:elevation="2dp"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/add"
+                    android:tooltipText="@string/sketch_mode_menu" />
+
+                <LinearLayout
+                    android:id="@+id/modeMenuPanel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/modeCreate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/mode_tile_background"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:elevation="2dp"
+                    android:gravity="center_vertical"
+                    android:minWidth="168dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/add" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/sketch_mode_create"
+                        android:textColor="@color/modeTileText"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/modeModify"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/mode_tile_background"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:elevation="2dp"
+                    android:gravity="center_vertical"
+                    android:minWidth="168dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/select" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/sketch_mode_modify"
+                        android:textColor="@color/modeTileText"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/modeDelete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/mode_tile_background"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:elevation="2dp"
+                    android:gravity="center_vertical"
+                    android:minWidth="168dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/bin" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/sketch_mode_delete"
+                        android:textColor="@color/modeTileText"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/modeSettings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/mode_tile_background"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:elevation="2dp"
+                    android:gravity="center_vertical"
+                    android:minWidth="168dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/settings" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/sketch_mode_settings"
+                        android:textColor="@color/modeTileText"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+
         </FrameLayout>
 
         <FrameLayout
@@ -102,15 +273,17 @@
                 android:useDefaultMargins="false" />
         </FrameLayout>
 
-        <GridLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="0dp"
-            android:padding="0dp"
             android:background="@color/panelBackground"
-            android:columnCount="9"
-            android:rowCount="2"
-            android:useDefaultMargins="false">
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/colourBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
             <ImageButton
                 style="@style/ToolbarImageButton"
@@ -124,7 +297,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/black"
                 android:tooltipText="@string/sketch_toolbar_colour_main" />
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonBrown"
@@ -138,7 +310,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/brown"
                 android:tooltipText="@string/sketch_toolbar_colour_brown" />
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonGrey"
@@ -152,7 +323,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/grey"
                 android:tooltipText="@string/sketch_toolbar_colour_grey" />
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonRed"
@@ -166,7 +336,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/red"
                 android:tooltipText="@string/sketch_toolbar_colour_red" />
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonOrange"
@@ -180,7 +349,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/orange"
                 android:tooltipText="@string/sketch_toolbar_colour_orange" />
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonGreen"
@@ -194,7 +362,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/green"
                 android:tooltipText="@string/sketch_toolbar_colour_green" />
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonBlue"
@@ -208,7 +375,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/blue"
                 android:tooltipText="@string/sketch_toolbar_colour_blue" />
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonPurple"
@@ -222,30 +388,64 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/purple"
                 android:tooltipText="@string/sketch_toolbar_colour_purple" />
+            </LinearLayout>
 
-            <ImageButton
-                style="@style/ToolbarImageButton"
-                android:id="@+id/buttonZoomIn"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:contentDescription="@string/sketch_toolbar_zoom_in"
-                android:cropToPadding="false"
-                android:hapticFeedbackEnabled="true"
-                android:scaleType="fitCenter"
-                android:src="@drawable/zoom_in"
-                android:tooltipText="@string/sketch_toolbar_zoom_in" />
+            <LinearLayout
+                android:id="@+id/modeHeader"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
 
+                <TextView
+                    android:id="@+id/modeTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/buttonNextMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:background="@drawable/next_mode_background"
+                    android:clickable="true"
+                    android:drawableEnd="@drawable/chevron_right"
+                    android:drawableTint="@color/modeTileText"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="6dp"
+                    android:textColor="@color/modeTileText"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingBottom="4dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
+
+                <LinearLayout
+                    android:id="@+id/toolsGroup"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
 
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonMove"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_move"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
@@ -256,47 +456,41 @@
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonLine"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_line"
-                android:padding="10dp"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/pencil"
                 android:tooltipText="@string/sketch_toolbar_line" />
 
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonSymbol"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_symbol"
-                android:padding="10dp"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
+                android:padding="10dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/text"
                 android:tooltipText="@string/sketch_toolbar_symbol" />
+
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonArea"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_area"
-                android:padding="8dp"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/area_water"
                 android:tooltipText="@string/sketch_toolbar_area" />
@@ -304,11 +498,9 @@
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonErase"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_eraser"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
@@ -316,18 +508,12 @@
                 android:src="@drawable/eraser"
                 android:tooltipText="@string/sketch_toolbar_eraser" />
 
-
-
-
-
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonMenu"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_settings"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
@@ -335,28 +521,27 @@
                 android:src="@drawable/settings"
                 android:tooltipText="@string/sketch_toolbar_settings" />
 
+                </LinearLayout>
+
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonUndo"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_undo"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/undo"
                 android:tooltipText="@string/sketch_toolbar_undo" />
+
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonRedo"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_redo"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
@@ -364,22 +549,47 @@
                 android:src="@drawable/redo"
                 android:tooltipText="@string/sketch_toolbar_redo" />
 
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonZoomIn"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_toolbar_zoom_in"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/zoom_in"
+                android:tooltipText="@string/sketch_toolbar_zoom_in" />
 
             <ImageButton
                 style="@style/ToolbarImageButton"
                 android:id="@+id/buttonZoomOut"
-                android:layout_width="0dp"
+                android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
-                android:layout_margin="0dp"
-                android:layout_marginTop="-4dp"
+                android:layout_margin="2dp"
                 android:contentDescription="@string/sketch_toolbar_zoom_out"
                 android:cropToPadding="false"
                 android:hapticFeedbackEnabled="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/zoom_out"
                 android:tooltipText="@string/sketch_toolbar_zoom_out" />
-        </GridLayout>
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonFoldBar"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_toolbar_fold"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/expand_more"
+                android:tooltipText="@string/sketch_toolbar_fold" />
+            </LinearLayout>
+
+        </LinearLayout>
 
     </LinearLayout>
 

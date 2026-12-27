@@ -1,0 +1,112 @@
+package org.hwyl.sexytopo.model.sketch;
+
+import org.hwyl.sexytopo.R;
+
+/**
+ * The menus of the sketch toolbar. Only the tools of the active mode are shown on the bar, and the
+ * next-menu button steps through the modes in order.
+ */
+public enum SketchMode {
+    CREATE(
+            R.id.modeCreate,
+            R.string.sketch_mode_create,
+            R.drawable.add,
+            SketchTool.LINE,
+            new int[] {R.id.buttonLine, R.id.buttonSymbol, R.id.buttonArea}),
+    MODIFY(
+            R.id.modeModify,
+            R.string.sketch_mode_modify,
+            R.drawable.select,
+            SketchTool.MOVE,
+            new int[] {R.id.buttonMove}),
+    DELETE(
+            R.id.modeDelete,
+            R.string.sketch_mode_delete,
+            R.drawable.bin,
+            SketchTool.ERASE,
+            new int[] {R.id.buttonErase}),
+    SETTINGS(
+            R.id.modeSettings,
+            R.string.sketch_mode_settings,
+            R.drawable.settings,
+            SketchTool.MOVE,
+            new int[] {R.id.buttonMenu});
+
+    private final int buttonId;
+    private final int labelId;
+    private final int iconId;
+    private final SketchTool defaultTool;
+    private final int[] toolButtonIds;
+
+    SketchMode(int buttonId, int labelId, int iconId, SketchTool defaultTool, int[] toolButtonIds) {
+        this.buttonId = buttonId;
+        this.labelId = labelId;
+        this.iconId = iconId;
+        this.defaultTool = defaultTool;
+        this.toolButtonIds = toolButtonIds;
+    }
+
+    /** The id of this mode's entry in the main menu. */
+    public int getButtonId() {
+        return buttonId;
+    }
+
+    public int getLabelId() {
+        return labelId;
+    }
+
+    public int getIconId() {
+        return iconId;
+    }
+
+    /** The tool selected on entering this mode, unless the tool in use already belongs to it. */
+    public SketchTool getDefaultTool() {
+        return defaultTool;
+    }
+
+    /** The ids of the toolbar buttons shown while this mode is active. */
+    public int[] getToolButtonIds() {
+        return toolButtonIds.clone();
+    }
+
+    /**
+     * Whether a tool can stay selected in this mode. The settings mode has no tool of its own, so
+     * it keeps the move tool, which draws nothing.
+     */
+    public boolean offers(SketchTool tool) {
+        return forTool(tool) == this || (this == SETTINGS && tool == SketchTool.MOVE);
+    }
+
+    public SketchMode next() {
+        SketchMode[] modes = values();
+        return modes[(ordinal() + 1) % modes.length];
+    }
+
+    /** The mode whose entry in the main menu has this id, or null if there is none. */
+    public static SketchMode fromButtonId(int id) {
+        for (SketchMode mode : values()) {
+            if (mode.buttonId == id) {
+                return mode;
+            }
+        }
+        return null;
+    }
+
+    /** The mode a tool is offered in, or null for tools that are not on the toolbar. */
+    public static SketchMode forTool(SketchTool tool) {
+        switch (tool) {
+            case LINE:
+            case SYMBOL:
+            case AREA:
+            case TEXT:
+                return CREATE;
+            case MOVE:
+            case SELECT:
+                return MODIFY;
+            case ERASE:
+                return DELETE;
+            default:
+                return null;
+        }
+    }
+}

@@ -18,6 +18,7 @@ public class SketchPreferences {
     private static final String SYMBOL_PREFERENCE_KEY = "pref_sketch_symbol";
     private static final String LINE_TYPE_PREFERENCE_KEY = "pref_sketch_line_type";
     private static final String AREA_TYPE_PREFERENCE_KEY = "pref_sketch_area_type";
+    private static final String TOOLBAR_FOLDED_PREFERENCE_KEY = "pref_sketch_toolbar_folded";
 
     /**
      * Toggle-able display options set throught the sketch pop-up menu. We have a lot of these, so
@@ -130,5 +131,13 @@ public class SketchPreferences {
         String selected = prefs.getString(AREA_TYPE_PREFERENCE_KEY, null);
         AreaType areaType = AreaType.fromString(selected);
         return areaType;
+    }
+
+    public static void setToolbarFolded(boolean folded) {
+        setBoolean(TOOLBAR_FOLDED_PREFERENCE_KEY, folded);
+    }
+
+    public static boolean isToolbarFolded() {
+        return prefs.getBoolean(TOOLBAR_FOLDED_PREFERENCE_KEY, false);
     }
 }

@@ -230,10 +230,15 @@ It then passes the event to the current tool's `ToolHandler`, looked up in a map
 | `control/sketch/PointRenderer.java` | Text and symbols, the details placed at a point |
 | `control/sketch/SurveyDataRenderer.java` | Legs, splays and stations, with their paints, labels, icons and the active station's highlight |
 | `control/sketch/OverlayRenderer.java` | Grid, legend and scale bar, compass, debugging info |
-| `control/sketch/HotCorners.java` | Hot corners: hit-testing for the modal pan, and drawing |
+| `control/sketch/HotCorners.java` | Hot corners (top left, bottom left, bottom right): hit-testing for the modal pan, and drawing |
+| `model/sketch/SketchMode.java` | The toolbar menus (create, modify, delete, settings): each mode's tool buttons, default tool and next mode |
 | `control/sketch/LineContextMenu.java` | The long-press menu on a line: flip it or change its type |
 | `control/sketch/CrossSectionLayer.java` | Cross-sections on the sketch: drawing, hit-testing, and the place/move/rotate/open gestures |
 | `control/sketch/*Tool.java` | One class per sketch tool (`ToolHandler`), each owning its gesture state; dispatched from `SketchView.onTouchEvent` by tool |
 | `control/sketch/TouchTolerances.java` | Touch radii and minimum detail sizes, fixed on screen and converted at the current zoom |
 | `control/sketch/SketchSelector.java` | Finds the station or line under the finger |
 | `control/io/basic/SketchJsonTranslater.java` | Serialization |
+
+## Toolbar modes (portrait)
+
+In portrait the bottom bar shows the tools of one `SketchMode` at a time. A chevron button over the top left of the sketch opens the main menu (`modeMenuPanel`), the next-menu pill in the bar header steps through the modes, and the fold button at the right end of the tools row hides the colour row, the pop-up pickers and every tool but the one in use. Its place on the bar does not change when folded. `SketchActivity.updateToolbarForMode` applies all of this, and runs whenever a tool or mode is selected; a tool chosen some other way moves the bar to its mode. The folded state is kept in `SketchPreferences`. Landscape still uses the older side toolbars, so `updateToolbarForMode` returns at once there. Not built yet: the manage mode, text and cross-section tools in the create mode, and the reshape, resize and rotate tools in the modify mode.

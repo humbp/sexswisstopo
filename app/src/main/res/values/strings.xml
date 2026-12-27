@@ -211,6 +211,13 @@
     <string name="sketch_toolbar_redo">Redo</string>
     <string name="sketch_toolbar_zoom_in">Zoom in</string>
     <string name="sketch_toolbar_zoom_out">Zoom out</string>
+    <string name="sketch_toolbar_fold">Fold the toolbar</string>
+    <string name="sketch_toolbar_unfold">Unfold the toolbar</string>
+    <string name="sketch_mode_menu">Main menu</string>
+    <string name="sketch_mode_create">Create</string>
+    <string name="sketch_mode_modify">Modify</string>
+    <string name="sketch_mode_delete">Delete</string>
+    <string name="sketch_mode_settings">Settings</string>
     <string name="sketch_toolbar_colour_main">Default</string>
     <string name="sketch_toolbar_colour_brown">Brown</string>
     <string name="sketch_toolbar_colour_grey">Grey</string>

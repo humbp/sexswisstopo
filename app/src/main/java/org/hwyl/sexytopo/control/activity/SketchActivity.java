@@ -32,12 +32,14 @@ import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.util.Locale;
 import org.apache.commons.lang3.ArrayUtils;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
@@ -58,6 +60,7 @@ import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
+import org.hwyl.sexytopo.model.sketch.SketchMode;
 import org.hwyl.sexytopo.model.sketch.SketchTool;
 import org.hwyl.sexytopo.model.sketch.Symbol;
 import org.hwyl.sexytopo.model.survey.Station;
@@ -96,6 +99,19 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private static final int[] BUTTON_IDS =
             ArrayUtils.addAll(SKETCH_BUTTON_IDS, CONTROL_BUTTON_IDS);
 
+    // the main menu and bar controls, which not every layout has
+    private static final int[] MODE_BUTTON_IDS =
+            new int[] {
+                R.id.modeMenuToggle,
+                R.id.modeCurrent,
+                R.id.modeCreate,
+                R.id.modeModify,
+                R.id.modeDelete,
+                R.id.modeSettings,
+                R.id.buttonNextMode,
+                R.id.buttonFoldBar
+            };
+
     private SketchView sketchView;
     private CompassView compassView;
 
@@ -106,6 +122,10 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private BroadcastReceiver createdReceiver;
 
     private int buttonHighlightColour = Colour.RED.intValue;
+
+    private SketchMode currentMode = SketchMode.CREATE;
+    private boolean modeMenuOpen = false;
+    private boolean toolbarFolded = false;
 
     private boolean symbolToolbarOpenedOnce = false;
     private boolean lineTypeToolbarOpenedOnce = false;
@@ -151,6 +171,13 @@ public abstract class SketchActivity extends SurveyEditorActivity
             button.setOnClickListener(this);
         }
 
+        for (int id : MODE_BUTTON_IDS) {
+            View button = findViewById(id);
+            if (button != null) {
+                button.setOnClickListener(this);
+            }
+        }
+
         sketchView = findViewById(R.id.sketchView);
         sketchView.setActivity(this);
         compassView = findViewById(R.id.compassView);
@@ -178,9 +205,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
         initialiseSymbolToolbar();
         initialiseLineTypeToolbar();
         initialiseAreaTypeToolbar();
+        initialiseModes();
         initialiseTools();
 
         setSketchButtonsStatus();
+        updateToolbarForMode();
     }
 
     public void onPause() {
@@ -533,6 +562,18 @@ public abstract class SketchActivity extends SurveyEditorActivity
         } else if (itemId == R.id.buttonMenu) {
             openDisplayMenu();
             return true;
+        } else if (itemId == R.id.modeMenuToggle || itemId == R.id.modeCurrent) {
+            modeMenuOpen = !modeMenuOpen;
+            updateToolbarForMode();
+            return true;
+        } else if (itemId == R.id.buttonNextMode) {
+            selectMode(currentMode.next());
+            return true;
+        } else if (itemId == R.id.buttonFoldBar) {
+            toolbarFolded = !toolbarFolded;
+            SketchPreferences.setToolbarFolded(toolbarFolded);
+            updateToolbarForMode();
+            return true;
         } else if (itemId == R.id.buttonCentreView) {
             sketchView.centreViewOnActiveStation();
             sketchView.invalidate();
@@ -540,6 +581,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
         } else if (itemId == R.id.buttonDeleteLastLeg) {
             getSurvey().undoAddLeg();
             syncWithSurvey();
+            return true;
+        }
+
+        SketchMode tappedMode = SketchMode.fromButtonId(itemId);
+        if (tappedMode != null) {
+            selectMode(tappedMode);
             return true;
         }
 
@@ -920,10 +967,99 @@ public abstract class SketchActivity extends SurveyEditorActivity
         selectAreaType(selectedAreaType);
     }
 
+    private void initialiseModes() {
+        toolbarFolded = SketchPreferences.isToolbarFolded();
+        modeMenuOpen = false;
+        SketchMode mode = SketchMode.forTool(SketchPreferences.getSelectedSketchTool());
+        currentMode = mode != null ? mode : SketchMode.CREATE;
+    }
+
+    private void selectMode(SketchMode mode) {
+        currentMode = mode;
+        modeMenuOpen = false;
+        closePopUpToolbars();
+        if (mode.offers(sketchView.getSketchTool())) {
+            updateToolbarForMode();
+        } else {
+            selectSketchTool(mode.getDefaultTool());
+        }
+    }
+
+    /**
+     * Shows the controls that belong to the active mode: its tools, the colours if the tool in use
+     * draws in colour, and the main menu, open or closed. Folding the bar leaves just the tool in
+     * use, and hides the colours and pickers. The layouts without a main menu are left alone.
+     */
+    private void updateToolbarForMode() {
+        View modeCurrentButton = findViewById(R.id.modeCurrent);
+        if (modeCurrentButton == null) {
+            return;
+        }
+
+        SketchTool tool = sketchView.getSketchTool();
+        int selectedId = tool.getId();
+        int[] currentIds = currentMode.getToolButtonIds();
+        boolean selectedIsInMode = ArrayUtils.contains(currentIds, selectedId);
+
+        for (SketchMode mode : SketchMode.values()) {
+            for (int id : mode.getToolButtonIds()) {
+                boolean show =
+                        mode == currentMode
+                                && (!toolbarFolded || !selectedIsInMode || id == selectedId);
+                findViewById(id).setVisibility(show ? View.VISIBLE : View.GONE);
+            }
+        }
+
+        boolean showColours = !toolbarFolded && tool.usesColour();
+        findViewById(R.id.colourBar).setVisibility(showColours ? View.VISIBLE : View.GONE);
+        if (toolbarFolded) {
+            closePopUpToolbars();
+        }
+
+        String modeName = getString(currentMode.getLabelId());
+        ((TextView) findViewById(R.id.modeTitle))
+                .setText(modeName.toUpperCase(Locale.getDefault()));
+        ((TextView) findViewById(R.id.buttonNextMode))
+                .setText(getString(currentMode.next().getLabelId()));
+
+        ImageButton fold = findViewById(R.id.buttonFoldBar);
+        String foldLabel =
+                getString(
+                        toolbarFolded
+                                ? R.string.sketch_toolbar_unfold
+                                : R.string.sketch_toolbar_fold);
+        fold.setImageResource(toolbarFolded ? R.drawable.expand_less : R.drawable.expand_more);
+        fold.setContentDescription(foldLabel);
+        TooltipCompat.setTooltipText(fold, foldLabel);
+
+        ((ImageButton) modeCurrentButton).setImageResource(currentMode.getIconId());
+        modeCurrentButton.setVisibility(modeMenuOpen ? View.GONE : View.VISIBLE);
+        findViewById(R.id.modeMenuPanel).setVisibility(modeMenuOpen ? View.VISIBLE : View.GONE);
+        ((ImageButton) findViewById(R.id.modeMenuToggle))
+                .setImageResource(
+                        modeMenuOpen ? R.drawable.chevron_left : R.drawable.chevron_right);
+        for (SketchMode mode : SketchMode.values()) {
+            findViewById(mode.getButtonId()).setSelected(mode == currentMode);
+        }
+    }
+
+    private void closePopUpToolbars() {
+        for (int id : POP_UP_TOOLBAR_IDS) {
+            findViewById(id).setVisibility(View.GONE);
+        }
+    }
+
     private void selectSketchTool(SketchTool toSelect) {
 
         SketchPreferences.setSelectedSketchTool(toSelect);
         sketchView.setSketchTool(toSelect);
+
+        if (!currentMode.offers(toSelect)) {
+            SketchMode modeForTool = SketchMode.forTool(toSelect);
+            if (modeForTool != null) {
+                currentMode = modeForTool;
+            }
+        }
 
         for (SketchTool sketchTool : SketchTool.values()) {
 
@@ -939,6 +1075,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 button.getBackground().clearColorFilter();
             }
         }
+
+        updateToolbarForMode();
     }
 
     private void selectBrushColour(BrushColour toSelect) {

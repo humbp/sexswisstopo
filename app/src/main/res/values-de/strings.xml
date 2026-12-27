@@ -188,6 +188,13 @@
     <string name="sketch_toolbar_redo">Wiederholen</string>
     <string name="sketch_toolbar_zoom_in">Vergrößern</string>
     <string name="sketch_toolbar_zoom_out">Verkleinern</string>
+    <string name="sketch_toolbar_fold">Werkzeugleiste einklappen</string>
+    <string name="sketch_toolbar_unfold">Werkzeugleiste ausklappen</string>
+    <string name="sketch_mode_menu">Hauptmenü</string>
+    <string name="sketch_mode_create">Erstellen</string>
+    <string name="sketch_mode_modify">Ändern</string>
+    <string name="sketch_mode_delete">Löschen</string>
+    <string name="sketch_mode_settings">Einstellungen</string>
     <string name="sketch_toolbar_colour_main">Standard</string>
     <string name="sketch_toolbar_colour_brown">Braun</string>
     <string name="sketch_toolbar_colour_grey">Grau</string>

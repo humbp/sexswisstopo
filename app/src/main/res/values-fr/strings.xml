@@ -188,6 +188,13 @@
     <string name="sketch_toolbar_redo">Refaire</string>
     <string name="sketch_toolbar_zoom_in">Zoom grossissant</string>
     <string name="sketch_toolbar_zoom_out">Zoom dégrossissant</string>
+    <string name="sketch_toolbar_fold">Replier la barre d\'outils</string>
+    <string name="sketch_toolbar_unfold">Déplier la barre d\'outils</string>
+    <string name="sketch_mode_menu">Menu principal</string>
+    <string name="sketch_mode_create">Créer</string>
+    <string name="sketch_mode_modify">Modifier</string>
+    <string name="sketch_mode_delete">Supprimer</string>
+    <string name="sketch_mode_settings">Paramètres</string>
     <string name="sketch_toolbar_colour_main">Par défaut</string>
     <string name="sketch_toolbar_colour_brown">Marron</string>
     <string name="sketch_toolbar_colour_grey">Gris</string>

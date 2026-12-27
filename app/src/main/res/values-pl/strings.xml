@@ -188,6 +188,13 @@
     <string name="sketch_toolbar_redo">Ponów</string>
     <string name="sketch_toolbar_zoom_in">Powiększ</string>
     <string name="sketch_toolbar_zoom_out">Pomniejsz</string>
+    <string name="sketch_toolbar_fold">Zwiń pasek narzędzi</string>
+    <string name="sketch_toolbar_unfold">Rozwiń pasek narzędzi</string>
+    <string name="sketch_mode_menu">Menu główne</string>
+    <string name="sketch_mode_create">Utwórz</string>
+    <string name="sketch_mode_modify">Edytuj</string>
+    <string name="sketch_mode_delete">Usuń</string>
+    <string name="sketch_mode_settings">Ustawienia</string>
     <string name="sketch_toolbar_colour_main">Domyślny</string>
     <string name="sketch_toolbar_colour_brown">Brązowy</string>
     <string name="sketch_toolbar_colour_grey">Szary</string>

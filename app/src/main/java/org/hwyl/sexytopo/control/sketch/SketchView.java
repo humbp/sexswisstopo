@@ -30,6 +30,7 @@ import org.hwyl.sexytopo.model.sketch.BrushColour;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
 import org.hwyl.sexytopo.model.sketch.GalleryLayout;
+import org.hwyl.sexytopo.model.sketch.GalleryUnderlay;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
@@ -76,6 +77,13 @@ public class SketchView extends View {
 
     private final SurveyDataRenderer surveyDataRenderer = new SurveyDataRenderer(viewport, state);
 
+    private final GalleryLinkRenderer galleryLinks = new GalleryLinkRenderer(viewport);
+
+    // how the galleries lie over one another in the plan, and what it was worked out from
+    private GalleryUnderlay.Result cachedUnderlay;
+    private long underlayFingerprint;
+    private boolean underlayKnown = false;
+
     private final OverlayRenderer overlays = new OverlayRenderer(viewport, state);
 
     private final HotCorners hotCorners = new HotCorners();
@@ -97,12 +105,11 @@ public class SketchView extends View {
     private final EraseTool deleteInstanceTool =
             new EraseTool(viewport, state, crossSections, host, true);
     private final TextTool textTool = new TextTool(viewport, state, host);
+    private final CustomSymbolTool customSymbolTool = new CustomSymbolTool(viewport, state, host);
     private final SymbolTool symbolTool = new SymbolTool(viewport, state, host, textTool);
     private final SelectTool selectTool = new SelectTool(state, selector, host);
     private final GalleryTool galleryMoveTool =
-            new GalleryTool(viewport, state, selector, host, moveTool, false);
-    private final GalleryTool galleryResetTool =
-            new GalleryTool(viewport, state, selector, host, moveTool, true);
+            new GalleryTool(viewport, state, selector, host, moveTool);
     private final MoveDetailTool moveDetailTool =
             new MoveDetailTool(viewport, state, sketchRenderer, host);
     private final ResizeDetailTool resizeDetailTool =
@@ -125,8 +132,8 @@ public class SketchView extends View {
         handlers.put(SketchTool.EDIT, moveTool);
         handlers.put(SketchTool.CROSS_SECTION, moveTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
-        handlers.put(SketchTool.GALLERY_RESET, galleryResetTool);
         handlers.put(SketchTool.SYMBOL, symbolTool);
+        handlers.put(SketchTool.CUSTOM_SYMBOL, customSymbolTool);
         handlers.put(SketchTool.TEXT, textTool);
         handlers.put(SketchTool.SELECT, selectTool);
         handlers.put(SketchTool.POSITION_CROSS_SECTION, crossSections.positionTool);
@@ -211,7 +218,7 @@ public class SketchView extends View {
 
     public void setSketchTool(SketchTool sketchTool) {
         if (sketchTool != SketchTool.GALLERY_MOVE) {
-            galleryMoveTool.disarm();
+            galleryMoveTool.deselect();
         }
         state.setSketchTool(sketchTool);
     }
@@ -243,12 +250,38 @@ public class SketchView extends View {
         return GalleryLayout.findGalleryStart(state.getSurvey(), station) != null;
     }
 
-    /** The next drag moves the gallery that holds the station. The tool must be selected first. */
+    /** Whether the gallery that holds the station has been moved from where the survey puts it. */
+    public boolean isGalleryMoved(Station station) {
+        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), station);
+        return first != null && state.getSketch().getGalleryOffsets().containsKey(first.getName());
+    }
+
+    /** Select the gallery that holds the station, so a drag on it moves it. */
     public void armGalleryMove(Station station) {
         Station first = GalleryLayout.findGalleryStart(state.getSurvey(), station);
         if (first != null) {
-            galleryMoveTool.arm(first);
+            galleryMoveTool.select(first);
         }
+    }
+
+    public void putGalleryBackAt(Station station) {
+        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), station);
+        if (first != null) {
+            galleryMoveTool.putBack(first);
+        }
+    }
+
+    /** How far each moved gallery is shifted, by the name of its first station. */
+    public Map<String, Coord2D> getGalleryOffsets() {
+        return state.getSketch().getGalleryOffsets();
+    }
+
+    public void putGalleryBack(String firstStationName) {
+        galleryMoveTool.putBack(firstStationName);
+    }
+
+    public void putAllGalleriesBack() {
+        galleryMoveTool.putAllBack();
     }
 
     public void handleNewCrossSection(Station station) {
@@ -508,13 +541,69 @@ public class SketchView extends View {
     private void drawSurvey(Canvas canvas, Survey survey, Space<Coord2D> projection, int alpha) {
         ToolHandler handler = getUnderlyingToolHandler();
         SketchDetail hidden = handler == null ? null : handler.getHiddenDetail();
-        sketchRenderer.draw(canvas, activity.getSketch(survey), alpha, hidden);
+        Sketch sketch = activity.getSketch(survey);
+        GalleryUnderlay.Result underlay = null;
+        if (survey == state.getSurvey() && state.getProjectionType() == Projection2D.PLAN) {
+            underlay = getUnderlay(survey, sketch, projection);
+        }
+        if (underlay == null) {
+            sketchRenderer.draw(canvas, sketch, alpha, hidden);
+        } else {
+            sketchRenderer.draw(
+                    canvas,
+                    sketch.showingDetails(
+                            underlay.lines, underlay.areas, underlay.symbols, underlay.texts),
+                    alpha,
+                    hidden);
+            if (underlay.hasGhost()) {
+                sketchRenderer.draw(canvas, underlay.ghost, SketchPaints.FADED_ALPHA, null);
+            }
+        }
         drawSurveyData(survey, canvas, projection, alpha);
+        if (underlay != null) {
+            galleryLinks.drawArrows(canvas, underlay.arrows, alpha);
+        }
         if (survey == state.getSurvey()) {
             // Linked surveys are drawn without their cross-sections, to cut down on clutter.
             // Drawn last, as their opaque frames sit over everything else.
             crossSections.draw(canvas, state.getSketch().getCrossSectionDetails(), alpha);
         }
+    }
+
+    /**
+     * How the galleries lie over one another, or null if there is nothing to show. This is worked
+     * out again only when the survey or the sketch has changed.
+     */
+    private GalleryUnderlay.Result getUnderlay(
+            Survey survey, Sketch sketch, Space<Coord2D> projection) {
+        long fingerprint = System.identityHashCode(projection);
+        fingerprint = fingerprint * 31 + System.identityHashCode(sketch);
+        for (LineDetail detail : sketch.getLineDetails()) {
+            fingerprint = fingerprint * 31 + System.identityHashCode(detail);
+        }
+        for (AreaDetail detail : sketch.getAreaDetails()) {
+            fingerprint = fingerprint * 31 + System.identityHashCode(detail);
+        }
+        for (SymbolDetail detail : sketch.getSymbolDetails()) {
+            fingerprint = fingerprint * 31 + System.identityHashCode(detail);
+        }
+        for (TextDetail detail : sketch.getTextDetails()) {
+            fingerprint = fingerprint * 31 + System.identityHashCode(detail);
+        }
+        fingerprint = fingerprint * 31 + sketch.getGalleryOffsets().hashCode();
+
+        if (!underlayKnown || fingerprint != underlayFingerprint) {
+            try {
+                cachedUnderlay = GalleryUnderlay.compute(survey, projection, sketch);
+            } catch (RuntimeException exception) {
+                // the drawing is better plain than not at all
+                Log.e(exception);
+                cachedUnderlay = null;
+            }
+            underlayFingerprint = fingerprint;
+            underlayKnown = true;
+        }
+        return cachedUnderlay;
     }
 
     /** Draw the surveys linked to the current survey, faded. */
@@ -555,6 +644,7 @@ public class SketchView extends View {
 
     private void drawSurveyData(Survey survey, Canvas canvas, Space<Coord2D> space, int alpha) {
         surveyDataRenderer.drawLegs(canvas, space, alpha, this::isLegInPlane);
+        galleryLinks.draw(canvas, survey, activity.getSketch(survey), space, alpha);
         surveyDataRenderer.drawStations(canvas, survey, space, alpha, crossSections::drawIndicator);
     }
 

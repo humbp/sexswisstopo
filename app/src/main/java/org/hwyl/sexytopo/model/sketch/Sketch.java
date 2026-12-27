@@ -58,6 +58,26 @@ public class Sketch extends Shape {
 
     public Sketch() {}
 
+    /**
+     * A sketch that shows the given details in place of its own but is otherwise the same, down to
+     * the line being drawn. It is for drawing only: nothing is shared that could be changed.
+     */
+    public Sketch showingDetails(
+            List<LineDetail> lines,
+            List<AreaDetail> areas,
+            List<SymbolDetail> symbols,
+            List<TextDetail> texts) {
+        Sketch shown = new Sketch();
+        shown.lineDetails = lines;
+        shown.areaDetails = areas;
+        shown.symbolDetails = symbols;
+        shown.textDetails = texts;
+        shown.crossSectionDetails = crossSectionDetails;
+        shown.crossSectionScale = crossSectionScale;
+        shown.activePath = activePath;
+        return shown;
+    }
+
     public Sketch(Sketch sketch) {
         // shallow copies are OK here because lines are immutable
         this.crossSectionScale = sketch.crossSectionScale;
@@ -377,6 +397,14 @@ public class Sketch extends Shape {
      */
     public void addAreaDetails(List<AreaDetail> newAreas) {
         replaceAreaDetails(Collections.emptyList(), newAreas);
+    }
+
+    /** Add several details from a single action as one undoable step. */
+    public void addDetails(List<? extends SketchDetail> newDetails) {
+        if (newDetails.isEmpty()) {
+            return;
+        }
+        deleteDetails(new ArrayList<>(), new ArrayList<>(newDetails));
     }
 
     /** Changes an area's type as a single undoable operation. */

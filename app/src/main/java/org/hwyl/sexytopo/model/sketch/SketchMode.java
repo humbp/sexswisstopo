@@ -15,6 +15,7 @@ public enum SketchMode {
             new int[] {
                 R.id.buttonLine,
                 R.id.buttonSymbol,
+                R.id.buttonCustomSymbol,
                 R.id.buttonArea,
                 R.id.buttonText,
                 R.id.buttonCrossSection
@@ -114,6 +115,7 @@ public enum SketchMode {
         switch (tool) {
             case LINE:
             case SYMBOL:
+            case CUSTOM_SYMBOL:
             case AREA:
             case TEXT:
             case CROSS_SECTION:
@@ -126,7 +128,6 @@ public enum SketchMode {
             case DELETE_INSTANCE:
                 return DELETE;
             case GALLERY_MOVE:
-            case GALLERY_RESET:
                 return MANAGE;
             default:
                 return null;

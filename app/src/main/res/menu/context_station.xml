@@ -57,6 +57,11 @@
             android:title="@string/menu_move_gallery"
             android:visible="false"/>
 
+        <item
+            android:id="@+id/action_reset_gallery"
+            android:title="@string/menu_reset_gallery"
+            android:visible="false"/>
+
         <!-- Elevation sub-menu (shown only in EXTENDED_ELEVATION view) -->
         <item
             android:id="@+id/menu_elevation"

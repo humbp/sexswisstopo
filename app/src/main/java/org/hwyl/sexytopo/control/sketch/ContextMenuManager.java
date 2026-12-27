@@ -73,6 +73,7 @@ public class ContextMenuManager {
         menuActions.put(
                 R.id.action_xsection_create_horizontal, activity::onNewHorizontalCrossSection);
         menuActions.put(R.id.action_move_gallery, activity::onMoveGallery);
+        menuActions.put(R.id.action_reset_gallery, activity::onResetGallery);
         menuActions.put(R.id.action_xsection_edit, activity::onEditCrossSection);
         menuActions.put(R.id.action_xsection_set_direction, activity::onRotateCrossSection);
         menuActions.put(R.id.action_xsection_delete, activity::onDeleteCrossSection);
@@ -316,12 +317,17 @@ public class ContextMenuManager {
         viewContext.configureViewSpecificItems(menu);
 
         // only the plan can move a gallery, and only where there's a fork to start it from
+        boolean hasGallery =
+                viewContext == ViewContext.PLAN
+                        && survey != null
+                        && GalleryLayout.findGalleryStart(survey, station) != null;
         MenuItem galleryItem = menu.findItem(R.id.action_move_gallery);
         if (galleryItem != null) {
-            galleryItem.setVisible(
-                    viewContext == ViewContext.PLAN
-                            && survey != null
-                            && GalleryLayout.findGalleryStart(survey, station) != null);
+            galleryItem.setVisible(hasGallery);
+        }
+        MenuItem resetGalleryItem = menu.findItem(R.id.action_reset_gallery);
+        if (resetGalleryItem != null) {
+            resetGalleryItem.setVisible(hasGallery && activity.hasMovedGallery(station));
         }
 
         if (viewContext.canCreateHorizontalCrossSection()) {

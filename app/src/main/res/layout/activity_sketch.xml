@@ -323,7 +323,7 @@
                 android:id="@+id/buttonBlack"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_main"
                 android:hapticFeedbackEnabled="true"
@@ -335,7 +335,7 @@
                 android:id="@+id/buttonBrown"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_brown"
                 android:cropToPadding="false"
@@ -348,7 +348,7 @@
                 android:id="@+id/buttonGrey"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_grey"
                 android:cropToPadding="false"
@@ -361,7 +361,7 @@
                 android:id="@+id/buttonRed"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_red"
                 android:cropToPadding="false"
@@ -374,7 +374,7 @@
                 android:id="@+id/buttonOrange"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_orange"
                 android:cropToPadding="false"
@@ -387,7 +387,7 @@
                 android:id="@+id/buttonGreen"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_green"
                 android:cropToPadding="false"
@@ -400,7 +400,7 @@
                 android:id="@+id/buttonBlue"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_blue"
                 android:cropToPadding="false"
@@ -413,7 +413,7 @@
                 android:id="@+id/buttonPurple"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/toolbar_button_height"
-                android:layout_columnWeight="1"
+                android:layout_weight="1"
                 android:layout_margin="0dp"
                 android:contentDescription="@string/sketch_toolbar_colour_purple"
                 android:cropToPadding="false"
@@ -431,6 +431,17 @@
                 android:orientation="horizontal"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp">
+
+                <ImageButton
+                    android:id="@+id/buttonPreviousMode"
+                    android:layout_width="32dp"
+                    android:layout_height="30dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/sketch_previous_menu"
+                    android:padding="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/chevron_left"
+                    android:tint="@color/white" />
 
                 <TextView
                     android:id="@+id/modeTitle"
@@ -461,21 +472,16 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
 
-                <TextView
+                <ImageButton
                     android:id="@+id/buttonNextMode"
-                    android:layout_width="wrap_content"
+                    android:layout_width="32dp"
                     android:layout_height="30dp"
-                    android:background="@drawable/next_mode_background"
-                    android:clickable="true"
-                    android:drawableEnd="@drawable/chevron_right"
-                    android:drawableTint="@color/modeTileText"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="6dp"
-                    android:textColor="@color/modeTileText"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/sketch_next_menu"
+                    android:padding="4dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/chevron_right"
+                    android:tint="@color/white" />
             </LinearLayout>
 
             <LinearLayout
@@ -548,6 +554,21 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/text"
                 android:tooltipText="@string/sketch_toolbar_symbol" />
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonCustomSymbol"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_toolbar_custom_symbol"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/custom_symbol"
+                android:tooltipText="@string/sketch_toolbar_custom_symbol"
+                android:visibility="gone" />
 
             <ImageButton
                 style="@style/ToolbarImageButton"

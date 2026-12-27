@@ -4,6 +4,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.view.MotionEvent;
+import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,20 +20,19 @@ import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
- * Moves a gallery, the branch of the survey from a fork onward, in the drawing only, so that
- * passages that overlap can be read. Dragging from any station or leg of a branch moves the whole
- * branch alike, with the details drawn around it, and a tap on it with the reset flavour puts it
- * back. A touch that doesn't start on the survey data pans the view, as the move tool does. Where
- * branches are nested, the gallery is the innermost one that holds what was touched. A gallery can
- * also be armed from the station menu, and then the next drag anywhere moves that gallery, once.
+ * Moves a gallery, the branch of the survey from a fork onward, as a layer of the drawing only, so
+ * that passages that overlap can be read. The survey itself is never touched. A tap on a station or
+ * leg selects the gallery that holds it, and it stays highlighted. Only a drag that starts on the
+ * highlighted gallery moves it, with the details drawn around it, so nothing moves by accident: any
+ * other touch pans the view, and a tap on empty space lets go of the selection. Where branches are
+ * nested, the gallery selected is the innermost one that holds what was tapped.
  */
 class GalleryTool implements ToolHandler {
 
     private enum Phase {
         IDLE,
         PANNING,
-        DRAGGING,
-        IGNORING
+        DRAGGING
     }
 
     private static final float MINIMUM_DRAG_IN_PIXELS = 8;
@@ -42,12 +42,15 @@ class GalleryTool implements ToolHandler {
     private final SketchSelector selector;
     private final ToolHost host;
     private final ToolHandler panTool;
-    private final boolean isReset;
     private final Paint ghostPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint highlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private Phase phase = Phase.IDLE;
-    private Station root;
-    private Station armed;
+    // the first station of the gallery selected, which names it
+    private Station selected;
+    // what a touch that pans would select if it turned out to be a tap
+    private boolean touchedSurveyData;
+    private Station touchedGallery;
     private Coord2D downOnView;
     private Coord2D currentOnView;
 
@@ -56,17 +59,19 @@ class GalleryTool implements ToolHandler {
             SketchState state,
             SketchSelector selector,
             ToolHost host,
-            ToolHandler panTool,
-            boolean isReset) {
+            ToolHandler panTool) {
         this.viewport = viewport;
         this.state = state;
         this.selector = selector;
         this.host = host;
         this.panTool = panTool;
-        this.isReset = isReset;
         ghostPaint.setColor(Color.rgb(214, 40, 40));
         ghostPaint.setStrokeWidth(5);
         ghostPaint.setStyle(Paint.Style.STROKE);
+        highlightPaint.setColor(Color.argb(110, 255, 140, 0));
+        highlightPaint.setStrokeWidth(16);
+        highlightPaint.setStrokeCap(Paint.Cap.ROUND);
+        highlightPaint.setStyle(Paint.Style.STROKE);
     }
 
     @Override
@@ -78,10 +83,10 @@ class GalleryTool implements ToolHandler {
                 return onDown(event, point);
 
             case MotionEvent.ACTION_MOVE:
+                currentOnView = point;
                 if (phase == Phase.PANNING) {
                     return panTool.onTouch(event);
                 } else if (phase == Phase.DRAGGING) {
-                    currentOnView = point;
                     host.invalidate();
                 }
                 return true;
@@ -89,11 +94,17 @@ class GalleryTool implements ToolHandler {
             case MotionEvent.ACTION_UP:
                 Phase endingPhase = phase;
                 phase = Phase.IDLE;
+                currentOnView = point;
                 if (endingPhase == Phase.PANNING) {
-                    return panTool.onTouch(event);
+                    boolean handled = panTool.onTouch(event);
+                    if (!hasMoved()) {
+                        onTap();
+                    }
+                    return handled;
                 } else if (endingPhase == Phase.DRAGGING) {
-                    currentOnView = point;
-                    commitDrag();
+                    if (hasMoved()) {
+                        moveGallery(selected, toSurveyDelta());
+                    }
                     host.invalidate();
                 }
                 return true;
@@ -108,49 +119,66 @@ class GalleryTool implements ToolHandler {
         }
     }
 
-    /** Choose the gallery that the next drag moves, wherever on the screen it starts. */
-    void arm(Station first) {
-        armed = first;
-    }
-
-    void disarm() {
-        armed = null;
-    }
-
     private boolean onDown(MotionEvent event, Coord2D point) {
-        if (armed != null && !isReset) {
-            phase = Phase.DRAGGING;
-            root = armed;
-            downOnView = point;
-            currentOnView = point;
-            return true;
-        }
-
-        Station touched = findTouchedStation(point);
-        if (touched == null) {
-            phase = Phase.PANNING;
-            return panTool.onTouch(event);
-        }
-
-        Station first = GalleryLayout.findGalleryStart(state.getSurvey(), touched);
-        if (first == null) {
-            phase = Phase.IGNORING;
-            host.showToast(R.string.sketch_gallery_no_fork);
-            return true;
-        }
-
-        if (isReset) {
-            phase = Phase.IGNORING;
-            putBack(first);
-            host.invalidate();
-            return true;
-        }
-
-        phase = Phase.DRAGGING;
-        root = first;
         downOnView = point;
         currentOnView = point;
-        return true;
+        touchedSurveyData = false;
+        touchedGallery = null;
+
+        Station touched = findTouchedStation(point);
+        if (selected != null
+                && touched != null
+                && Survey.getAllStations(selected).contains(touched)) {
+            phase = Phase.DRAGGING;
+            return true;
+        }
+
+        phase = Phase.PANNING;
+        if (touched != null) {
+            touchedSurveyData = true;
+            touchedGallery = GalleryLayout.findGalleryStart(state.getSurvey(), touched);
+        }
+        return panTool.onTouch(event);
+    }
+
+    private void onTap() {
+        if (touchedSurveyData) {
+            if (touchedGallery == null) {
+                host.showToast(R.string.sketch_gallery_no_fork);
+            } else {
+                select(touchedGallery);
+            }
+        } else if (selected != null) {
+            selected = null;
+        }
+        host.invalidate();
+    }
+
+    private boolean hasMoved() {
+        return currentOnView.minus(downOnView).mag() >= MINIMUM_DRAG_IN_PIXELS;
+    }
+
+    private Coord2D toSurveyDelta() {
+        return viewport.toSurvey(currentOnView).minus(viewport.toSurvey(downOnView));
+    }
+
+    /** Select the gallery that starts at a station, as a tap on it would. */
+    void select(Station first) {
+        selected = first;
+        Toast.makeText(
+                        host.getContext(),
+                        host.getContext().getString(R.string.sketch_gallery_drag_hint, name(first)),
+                        Toast.LENGTH_SHORT)
+                .show();
+        host.invalidate();
+    }
+
+    void deselect() {
+        selected = null;
+    }
+
+    private static String name(Station first) {
+        return first.getName();
     }
 
     /** The station touched, or the one a touched leg leads to, or null if neither was touched. */
@@ -168,24 +196,34 @@ class GalleryTool implements ToolHandler {
         phase = Phase.IDLE;
     }
 
-    private void commitDrag() {
-        Coord2D delta = viewport.toSurvey(currentOnView).minus(viewport.toSurvey(downOnView));
-        if (delta.mag() * viewport.getScale() < MINIMUM_DRAG_IN_PIXELS) {
-            return;
-        }
-        moveGallery(root, delta);
-        if (root == armed) {
-            armed = null;
-        }
-    }
-
-    private void putBack(Station station) {
-        Coord2D offset = state.getSketch().getGalleryOffsets().get(station.getName());
+    /** Move a gallery back to where the survey puts it. */
+    void putBack(Station first) {
+        Coord2D offset = state.getSketch().getGalleryOffsets().get(first.getName());
         if (offset == null) {
             host.showToast(R.string.sketch_gallery_nothing_to_put_back);
             return;
         }
-        moveGallery(station, offset.scale(-1));
+        moveGallery(first, offset.scale(-1));
+    }
+
+    /** Put back a gallery by the name of its first station, even if the survey has changed. */
+    void putBack(String firstStationName) {
+        Station first = state.getSurvey().getStationByName(firstStationName);
+        if (first != null) {
+            putBack(first);
+            return;
+        }
+        Coord2D offset = state.getSketch().getGalleryOffsets().get(firstStationName);
+        if (offset != null) {
+            state.getSketch().moveGallery(firstStationName, offset.scale(-1), new ArrayList<>());
+            host.broadcastSurveyUpdated();
+        }
+    }
+
+    void putAllBack() {
+        for (String name : new ArrayList<>(state.getSketch().getGalleryOffsets().keySet())) {
+            putBack(name);
+        }
     }
 
     private void moveGallery(Station first, Coord2D delta) {
@@ -201,14 +239,20 @@ class GalleryTool implements ToolHandler {
 
     @Override
     public void drawFeedback(Canvas canvas) {
-        if (phase != Phase.DRAGGING || root == null) {
+        if (selected == null) {
             return;
         }
-        Coord2D shift = currentOnView.minus(downOnView);
+        drawGallery(canvas, highlightPaint, Coord2D.ORIGIN);
+        if (phase == Phase.DRAGGING) {
+            drawGallery(canvas, ghostPaint, currentOnView.minus(downOnView));
+        }
+    }
+
+    private void drawGallery(Canvas canvas, Paint paint, Coord2D shift) {
         Space<Coord2D> shown = state.getProjection();
-        List<Station> gallery = Survey.getAllStations(root);
+        List<Station> gallery = Survey.getAllStations(selected);
         List<Line<Coord2D>> lines = new ArrayList<>();
-        Leg leadingLeg = state.getSurvey().getReferringLeg(root);
+        Leg leadingLeg = state.getSurvey().getReferringLeg(selected);
         if (leadingLeg != null && shown.getLegMap().get(leadingLeg) != null) {
             lines.add(shown.getLegMap().get(leadingLeg));
         }
@@ -223,12 +267,12 @@ class GalleryTool implements ToolHandler {
         for (Line<Coord2D> line : lines) {
             Coord2D start = viewport.toView(line.getStart()).plus(shift);
             Coord2D end = viewport.toView(line.getEnd()).plus(shift);
-            canvas.drawLine(start.x, start.y, end.x, end.y, ghostPaint);
+            canvas.drawLine(start.x, start.y, end.x, end.y, paint);
         }
         for (Map.Entry<Station, Coord2D> entry : shown.getStationMap().entrySet()) {
             if (gallery.contains(entry.getKey())) {
                 Coord2D centre = viewport.toView(entry.getValue()).plus(shift);
-                canvas.drawCircle(centre.x, centre.y, 7, ghostPaint);
+                canvas.drawCircle(centre.x, centre.y, 7, paint);
             }
         }
     }

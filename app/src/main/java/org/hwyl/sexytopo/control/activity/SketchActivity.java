@@ -46,7 +46,10 @@ import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.components.SwipeModeBar;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.sketch.CompassView;
+import org.hwyl.sexytopo.control.sketch.CustomSymbolDialogs;
+import org.hwyl.sexytopo.control.sketch.CustomSymbolLibrary;
 import org.hwyl.sexytopo.control.sketch.EraseOptionsDialog;
+import org.hwyl.sexytopo.control.sketch.GalleryDialogs;
 import org.hwyl.sexytopo.control.sketch.SketchView;
 import org.hwyl.sexytopo.control.survey.SurveyStats;
 import org.hwyl.sexytopo.control.table.LegDialogs;
@@ -113,8 +116,10 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 R.id.modeManage,
                 R.id.modeSettings,
                 R.id.buttonNextMode,
+                R.id.buttonPreviousMode,
                 R.id.buttonFoldBar,
                 R.id.buttonText,
+                R.id.buttonCustomSymbol,
                 R.id.buttonEdit,
                 R.id.buttonCrossSection,
                 R.id.buttonDeleteInstance,
@@ -140,10 +145,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private SketchMode currentMode = SketchMode.CREATE;
     private boolean modeMenuOpen = false;
     private boolean toolbarFolded = false;
-
-    private boolean symbolToolbarOpenedOnce = false;
-    private boolean lineTypeToolbarOpenedOnce = false;
-    private boolean areaTypeToolbarOpenedOnce = false;
 
     // the pop-up toolbars above the sketch toolbar; at most one is open at a time
     private static final int[] POP_UP_TOOLBAR_IDS =
@@ -590,6 +591,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
         } else if (itemId == R.id.buttonNextMode) {
             selectMode(currentMode.next());
             return true;
+        } else if (itemId == R.id.buttonPreviousMode) {
+            selectMode(currentMode.previous());
+            return true;
         } else if (itemId == R.id.buttonFoldBar) {
             toolbarFolded = !toolbarFolded;
             SketchPreferences.setToolbarFolded(toolbarFolded);
@@ -605,6 +609,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return true;
         } else if (itemId == R.id.buttonFactoryReset) {
             confirmFactoryReset();
+            return true;
+        } else if (itemId == R.id.buttonGalleryReset) {
+            GalleryDialogs.showReset(this, sketchView);
             return true;
         } else if (itemId == R.id.buttonDeleteDrawing) {
             confirmDeleteDrawing();
@@ -642,11 +649,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
         if (itemId == R.id.buttonSymbol) {
             boolean wasAlreadyInSymbolMode = alreadySelectedTool == SketchTool.SYMBOL;
             selectSketchTool(SketchTool.SYMBOL);
-            // Open the symbol toolbar the first time ever (to teach the user it's there)
-            // and toggle it whenever the symbol tool is tapped while already active.
-            if (!symbolToolbarOpenedOnce || wasAlreadyInSymbolMode) {
-                symbolToolbarOpenedOnce = true;
+            // a tool newly chosen shows its choices, and tapping it again hides or shows them
+            if (wasAlreadyInSymbolMode) {
                 togglePopUpToolbar(R.id.symbolToolbar);
+            } else {
+                showPopUpToolbar(R.id.symbolToolbar);
             }
             return true;
         }
@@ -660,16 +667,28 @@ public abstract class SketchActivity extends SurveyEditorActivity
             }
         }
 
+        // ********** Handle the symbols the user drew **********
+
+        if (itemId == R.id.buttonCustomSymbol) {
+            selectSketchTool(SketchTool.CUSTOM_SYMBOL);
+            // with none drawn yet, or when tapped again, offer the list and the editor
+            if (alreadySelectedTool == SketchTool.CUSTOM_SYMBOL
+                    || CustomSymbolLibrary.load().isEmpty()) {
+                CustomSymbolDialogs.showLibrary(this);
+            }
+            return true;
+        }
+
         // ********** Handle special line type logic **********
 
         if (itemId == R.id.buttonLine) {
             boolean wasAlreadyInLineMode = alreadySelectedTool == SketchTool.LINE;
             selectSketchTool(SketchTool.LINE);
-            // Mirrors the symbol toolbar: open the first time ever, then toggle whenever the
-            // line tool is tapped while already active.
-            if (!lineTypeToolbarOpenedOnce || wasAlreadyInLineMode) {
-                lineTypeToolbarOpenedOnce = true;
+            // a tool newly chosen shows its choices, and tapping it again hides or shows them
+            if (wasAlreadyInLineMode) {
                 togglePopUpToolbar(R.id.lineTypeToolbar);
+            } else {
+                showPopUpToolbar(R.id.lineTypeToolbar);
             }
             return true;
         }
@@ -688,11 +707,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
         if (itemId == R.id.buttonArea) {
             boolean wasAlreadyInAreaMode = alreadySelectedTool == SketchTool.AREA;
             selectSketchTool(SketchTool.AREA);
-            // Mirrors the symbol toolbar: open the first time ever, then toggle whenever the
-            // area tool is tapped while already active.
-            if (!areaTypeToolbarOpenedOnce || wasAlreadyInAreaMode) {
-                areaTypeToolbarOpenedOnce = true;
+            // a tool newly chosen shows its choices, and tapping it again hides or shows them
+            if (wasAlreadyInAreaMode) {
                 togglePopUpToolbar(R.id.areaTypeToolbar);
+            } else {
+                showPopUpToolbar(R.id.areaTypeToolbar);
             }
             return true;
         }
@@ -710,6 +729,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
         for (SketchTool sketchTool : SketchTool.values()) {
             if (sketchTool.getId() == itemId) {
+                closePopUpToolbars();
                 selectSketchTool(sketchTool);
                 // tapping the eraser again opens its size and filters, as the pickers toggle
                 boolean isEraser =
@@ -920,6 +940,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
     }
 
     /** Opens or closes one of the pop-up toolbars; opening it closes any other that is open. */
+    private void showPopUpToolbar(int toolbarId) {
+        for (int id : POP_UP_TOOLBAR_IDS) {
+            findViewById(id).setVisibility(id == toolbarId ? View.VISIBLE : View.GONE);
+        }
+    }
+
     private void togglePopUpToolbar(int toolbarId) {
         boolean open = findViewById(toolbarId).getVisibility() != View.VISIBLE;
         for (int id : POP_UP_TOOLBAR_IDS) {
@@ -1060,8 +1086,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
         String modeName = getString(currentMode.getLabelId());
         ((TextView) findViewById(R.id.modeTitle))
                 .setText(modeName.toUpperCase(Locale.getDefault()));
-        ((TextView) findViewById(R.id.buttonNextMode))
-                .setText(getString(currentMode.next().getLabelId()));
 
         boolean showStandard = !toolbarFolded && SketchPreferences.hasOptions(tool);
         findViewById(R.id.buttonStandard).setVisibility(showStandard ? View.VISIBLE : View.GONE);
@@ -1188,7 +1212,16 @@ public abstract class SketchActivity extends SurveyEditorActivity
         }
         selectSketchTool(SketchTool.GALLERY_MOVE);
         sketchView.armGalleryMove(station);
-        showSimpleToast(R.string.sketch_gallery_drag_hint);
+    }
+
+    @Override
+    public boolean hasMovedGallery(Station station) {
+        return sketchView.isGalleryMoved(station);
+    }
+
+    @Override
+    public void onResetGallery(Station station) {
+        sketchView.putGalleryBackAt(station);
     }
 
     @Override

@@ -144,6 +144,14 @@ public abstract class SurveyEditorActivity extends SexyTopoActivity {
         // Override in activities that support adding cross-sections
     }
 
+    public boolean hasMovedGallery(Station station) {
+        return false;
+    }
+
+    public void onResetGallery(Station station) {
+        // Default: not applicable in some views
+    }
+
     public void onMoveGallery(Station station) {
         // Default: not applicable in some views
     }

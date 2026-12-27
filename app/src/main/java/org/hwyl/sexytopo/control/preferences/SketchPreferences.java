@@ -25,6 +25,8 @@ public class SketchPreferences {
     private static final String AREA_TYPE_PREFERENCE_KEY = "pref_sketch_area_type";
     private static final String TOOLBAR_FOLDED_PREFERENCE_KEY = "pref_sketch_toolbar_folded";
     private static final String ERASER_SIZE_PREFERENCE_KEY = "pref_sketch_eraser_size";
+    private static final String CUSTOM_SYMBOLS_PREFERENCE_KEY = "pref_sketch_custom_symbols";
+    private static final String CUSTOM_SYMBOL_PREFERENCE_KEY = "pref_sketch_custom_symbol";
     private static final String STANDARD_PREFIX = "standard_";
 
     /**
@@ -135,6 +137,23 @@ public class SketchPreferences {
         String selected = prefs.getString(BRUSH_COLOUR_PREFERENCE_KEY, null);
         BrushColour brushColour = BrushColour.fromString(selected);
         return brushColour;
+    }
+
+    /** The symbols the user drew, as JSON; empty if there are none. */
+    public static String getCustomSymbolsJson() {
+        return prefs.getString(CUSTOM_SYMBOLS_PREFERENCE_KEY, "");
+    }
+
+    public static void setCustomSymbolsJson(String json) {
+        setString(CUSTOM_SYMBOLS_PREFERENCE_KEY, json);
+    }
+
+    public static String getSelectedCustomSymbolId() {
+        return prefs.getString(CUSTOM_SYMBOL_PREFERENCE_KEY, "");
+    }
+
+    public static void setSelectedCustomSymbolId(String id) {
+        setString(CUSTOM_SYMBOL_PREFERENCE_KEY, id);
     }
 
     public static void setSelectedSymbol(Symbol symbol) {

@@ -17,6 +17,8 @@ public enum SketchTool {
     AREA(R.id.buttonArea, USES_COLOUR, DRAWS_PATH, OFFERS_DETAIL_MENU),
     ERASE(R.id.buttonErase),
     SYMBOL(R.id.buttonSymbol, USES_COLOUR, OFFERS_DETAIL_MENU),
+    /** Stamps a symbol the user drew, in the colours it was drawn in. */
+    CUSTOM_SYMBOL(R.id.buttonCustomSymbol),
     TEXT(R.id.buttonText, USES_COLOUR, OFFERS_DETAIL_MENU),
     /** Opens the context menu of whatever is tapped, to reshape, move, resize or change it. */
     EDIT(R.id.buttonEdit, OFFERS_DETAIL_MENU),
@@ -24,10 +26,8 @@ public enum SketchTool {
     CROSS_SECTION(R.id.buttonCrossSection),
     /** Deletes the whole of whatever is tapped, never just a fragment. */
     DELETE_INSTANCE(R.id.buttonDeleteInstance),
-    /** Drags the branch of the survey from a station, with what is drawn around it. */
+    /** Selects a branch of the survey, a gallery, and drags it with what is drawn around it. */
     GALLERY_MOVE(R.id.buttonGalleryMove),
-    /** Puts a moved branch back where the survey puts it. */
-    GALLERY_RESET(R.id.buttonGalleryReset),
     // not currently on the toolbar
     SELECT(-1, OFFERS_DETAIL_MENU, OPENS_LINKED_SURVEYS),
     POSITION_CROSS_SECTION(-1, ONE_USE),

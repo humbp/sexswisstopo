@@ -107,6 +107,14 @@ public enum ViewContext {
         return false;
     }
 
+    /**
+     * Whether a cross-section can be put on a leg in this view context: on the plan and the
+     * elevation, where the leg is drawn as a line.
+     */
+    public boolean canHaveLegCrossSections() {
+        return this == PLAN || this == EXTENDED_ELEVATION;
+    }
+
     /** Whether a station long-press in this view context should open a context menu. */
     public boolean hasStationContextMenu() {
         return true;

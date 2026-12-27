@@ -51,10 +51,6 @@ public class ContextMenuManager {
     // Store the current leg context for actions that need it
     private Leg currentLeg;
 
-    // The stations at either end of the current leg, or null if it is a splay or there is none
-    private Station currentLegFrom;
-    private Station currentLegTo;
-
     public ContextMenuManager(
             Context context,
             ViewContext viewContext,
@@ -193,12 +189,6 @@ public class ContextMenuManager {
 
         if (survey != null) {
             currentLeg = (leg != null) ? leg : survey.getReferringLeg(station);
-            currentLegFrom = null;
-            currentLegTo = null;
-            if (currentLeg != null && currentLeg.hasDestination()) {
-                currentLegFrom = survey.getOriginatingStation(currentLeg);
-                currentLegTo = currentLeg.getDestination();
-            }
 
             MenuItem upgradeItem = menu.findItem(R.id.action_upgrade_splay);
             MenuItem promoteItem = menu.findItem(R.id.action_promote_to_above_leg);
@@ -322,7 +312,6 @@ public class ContextMenuManager {
         }
 
         viewContext.configureViewSpecificItems(menu);
-        configureLegCrossSectionItems(menu);
 
         if (viewContext.canCreateHorizontalCrossSection()) {
             // With two kinds to choose from, plain "New Cross-Section" needs to say which it is
@@ -338,56 +327,6 @@ public class ContextMenuManager {
                     CrossSection.Orientation.HORIZONTAL,
                     R.string.menu_xsection_create_horizontal,
                     R.string.menu_xsection_hint_horizontal);
-        }
-    }
-
-    /**
-     * The cross-section items for the incoming leg, in the cross-section submenu. Only a connected
-     * leg can have one, and a leg can only have one, so New is available when it has none and the
-     * others when it has. The titles name the two stations so it is clear which leg is meant.
-     */
-    private void configureLegCrossSectionItems(Menu menu) {
-        if (currentLegFrom == null || currentLegTo == null) {
-            menu.setGroupVisible(R.id.group_xsection_leg, false);
-            return;
-        }
-        String from = currentLegFrom.getName();
-        String to = currentLegTo.getName();
-        setTitle(
-                menu, R.id.action_xsection_leg_create, R.string.menu_xsection_leg_create, from, to);
-        setTitle(menu, R.id.action_xsection_leg_edit, R.string.menu_xsection_leg_edit, from, to);
-        setTitle(
-                menu,
-                R.id.action_xsection_leg_set_direction,
-                R.string.menu_xsection_leg_set_direction,
-                from,
-                to);
-        setTitle(
-                menu, R.id.action_xsection_leg_delete, R.string.menu_xsection_leg_delete, from, to);
-
-        boolean hasCrossSection = activity.hasLegCrossSection(currentLegFrom, currentLegTo);
-        setEnabled(menu, R.id.action_xsection_leg_create, !hasCrossSection);
-        setEnabled(menu, R.id.action_xsection_leg_edit, hasCrossSection);
-        setEnabled(menu, R.id.action_xsection_leg_set_direction, hasCrossSection);
-        setEnabled(menu, R.id.action_xsection_leg_delete, hasCrossSection);
-
-        MenuItem editItem = menu.findItem(R.id.action_xsection_leg_edit);
-        if (editItem != null && GeneralPreferences.isLegacyCrossSectionsOn()) {
-            editItem.setVisible(false);
-        }
-    }
-
-    private void setTitle(Menu menu, int itemId, int titleRes, String from, String to) {
-        MenuItem item = menu.findItem(itemId);
-        if (item != null) {
-            item.setTitle(context.getString(titleRes, from, to));
-        }
-    }
-
-    private static void setEnabled(Menu menu, int itemId, boolean enabled) {
-        MenuItem item = menu.findItem(itemId);
-        if (item != null) {
-            item.setEnabled(enabled);
         }
     }
 
@@ -493,25 +432,6 @@ public class ContextMenuManager {
         if (itemId == R.id.action_enable_splay && currentLeg != null) {
             activity.onToggleSplayEnabled(currentLeg);
             return true;
-        }
-
-        if (currentLegFrom != null && currentLegTo != null) {
-            if (itemId == R.id.action_xsection_leg_create) {
-                activity.onNewLegCrossSection(currentLegFrom, currentLegTo);
-                return true;
-            }
-            if (itemId == R.id.action_xsection_leg_edit) {
-                activity.onEditLegCrossSection(currentLegFrom, currentLegTo);
-                return true;
-            }
-            if (itemId == R.id.action_xsection_leg_set_direction) {
-                activity.onRotateLegCrossSection(currentLegFrom, currentLegTo);
-                return true;
-            }
-            if (itemId == R.id.action_xsection_leg_delete) {
-                activity.onDeleteLegCrossSection(currentLegFrom, currentLegTo);
-                return true;
-            }
         }
 
         StationAction action = menuActions.get(itemId);

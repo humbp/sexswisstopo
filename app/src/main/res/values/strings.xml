@@ -262,6 +262,7 @@
     <string name="sketch_menu_back_measurements">Reverse Legs</string>
     <string name="sketch_position_cross_section_instruction">Select where to draw cross-section</string>
     <string name="sketch_rotate_cross_section_instruction">Drag from the station to set cross-section direction</string>
+    <string name="sketch_slide_cross_section_instruction">Drag along the leg to move the cross-section</string>
     <string name="sketch_symbol_orientation_education">Drag to set symbol direction</string>
     <string name="sketch_move_detail_instruction">Drag to reposition</string>
     <string name="sketch_resize_detail_instruction">Drag to resize</string>
@@ -834,10 +835,6 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Elevation</string>
     <string name="menu_xsection">Cross-Section</string>
-    <string name="menu_xsection_leg_create">New Cross-Section on Leg %1$s-%2$s</string>
-    <string name="menu_xsection_leg_edit">Edit Sketch of Leg %1$s-%2$s</string>
-    <string name="menu_xsection_leg_set_direction">Set Direction on Leg %1$s-%2$s</string>
-    <string name="menu_xsection_leg_delete">Delete Cross-Section on Leg %1$s-%2$s</string>
     <string name="menu_xsection_create">New Cross-Section</string>
     <string name="menu_xsection_create_horizontal">New Horizontal Section</string>
     <string name="menu_xsection_create_vertical">New Vertical Section</string>
@@ -846,6 +843,7 @@
     <string name="menu_xsection_delete">Delete Cross-Section</string>
     <string name="menu_xsection_edit">Edit Sketch</string>
     <string name="menu_xsection_set_direction">Set Direction</string>
+    <string name="menu_xsection_slide">Move Along Leg</string>
     <string name="menu_jump_to_station_in_table">&#10132; Data Table</string>
     <string name="menu_delete_station">Delete</string>
     <string name="menu_reverse">Reverse</string>

@@ -5,9 +5,11 @@ import androidx.annotation.NonNull;
 import java.util.Map;
 import no.nordicsemi.android.ble.observer.ConnectionObserver;
 import org.hwyl.sexytopo.R;
+import org.hwyl.sexytopo.comms.BluetoothEventLogger;
 import org.hwyl.sexytopo.comms.Communicator;
 import org.hwyl.sexytopo.comms.Instrument;
 import org.hwyl.sexytopo.comms.ReconnectionPolicy;
+import org.hwyl.sexytopo.control.DebugFileLog;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.activity.DeviceActivity;
 
@@ -17,6 +19,8 @@ import org.hwyl.sexytopo.control.activity.DeviceActivity;
  * of SexyTopoBleManager. This manager should contain all the device-specific logic.
  */
 public abstract class BleCommunicator implements Communicator, ConnectionObserver {
+
+    private static final String SOURCE = "ble-communicator";
 
     protected final SexyTopoBleManager manager;
     protected final BluetoothDevice bluetoothDevice;
@@ -40,6 +44,9 @@ public abstract class BleCommunicator implements Communicator, ConnectionObserve
 
     @Override
     public void requestConnect() {
+        BluetoothEventLogger.logSnapshot(
+                activity,
+                "BLE connect requested for " + BluetoothEventLogger.describe(bluetoothDevice));
         reconnectionPolicy.noteUserRequestedConnect();
         manager.connect(bluetoothDevice)
                 .timeout(10000) // milliseconds
@@ -49,6 +56,7 @@ public abstract class BleCommunicator implements Communicator, ConnectionObserve
 
     @Override
     public void requestDisconnect() {
+        DebugFileLog.write(SOURCE, "Disconnect requested by user");
         reconnectionPolicy.noteUserRequestedDisconnect();
         manager.disconnect().enqueue();
     }
@@ -83,6 +91,8 @@ public abstract class BleCommunicator implements Communicator, ConnectionObserve
     public void onDeviceFailedToConnect(@NonNull BluetoothDevice device, int reason) {
         String name = Instrument.describe(device);
         Log.device(R.string.device_ble_failed_to_connect_to, name);
+        DebugFileLog.write(
+                SOURCE, "Failed to connect to " + name + ", reason " + describeReason(reason));
         activity.updateConnectionStatus();
         reconnectionPolicy.onUnexpectedDisconnection();
     }
@@ -112,11 +122,46 @@ public abstract class BleCommunicator implements Communicator, ConnectionObserve
                         ? R.string.device_ble_device_not_connected
                         : R.string.device_ble_device_disconnected,
                 name);
+        DebugFileLog.write(
+                SOURCE, "Disconnected from " + name + ", reason " + describeReason(reason));
         activity.updateConnectionStatus();
 
         // anything other than REASON_SUCCESS means we didn't ask for this
         if (reason != ConnectionObserver.REASON_SUCCESS) {
             reconnectionPolicy.onUnexpectedDisconnection();
         }
+    }
+
+    private static String describeReason(int reason) {
+        String description;
+        switch (reason) {
+            case ConnectionObserver.REASON_SUCCESS:
+                description = "success (requested by us)";
+                break;
+            case ConnectionObserver.REASON_TERMINATE_LOCAL_HOST:
+                description = "terminated by this device";
+                break;
+            case ConnectionObserver.REASON_TERMINATE_PEER_USER:
+                description = "terminated by the instrument";
+                break;
+            case ConnectionObserver.REASON_LINK_LOSS:
+                description = "link lost";
+                break;
+            case ConnectionObserver.REASON_NOT_SUPPORTED:
+                description = "required services not found";
+                break;
+            case ConnectionObserver.REASON_CANCELLED:
+                description = "cancelled";
+                break;
+            case ConnectionObserver.REASON_TIMEOUT:
+                description = "timed out";
+                break;
+            case ConnectionObserver.REASON_UNSUPPORTED_CONFIGURATION:
+                description = "unsupported configuration";
+                break;
+            default:
+                description = "unknown";
+        }
+        return reason + " (" + description + ")";
     }
 }

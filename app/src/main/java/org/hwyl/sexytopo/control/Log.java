@@ -69,6 +69,7 @@ public class Log {
         deviceLog.add(new Message(message));
         broadcast(SexyTopoConstants.DEVICE_LOG_UPDATED_EVENT);
         android.util.Log.i(SexyTopoConstants.TAG, message);
+        DebugFileLog.write("I", "device", message);
     }
 
     public static synchronized void systemLog(String message, boolean isError) {
@@ -79,6 +80,7 @@ public class Log {
         systemLog.add(new Message(message, isError));
         broadcast(SexyTopoConstants.SYSTEM_LOG_UPDATED_EVENT);
         save(LogType.SYSTEM);
+        DebugFileLog.write(isError ? "E" : "I", "system", message);
     }
 
     private static String getString(int stringId, Object... args) {

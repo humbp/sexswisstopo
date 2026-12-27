@@ -12,6 +12,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import org.hwyl.sexytopo.control.DebugFileLog
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
@@ -51,6 +52,7 @@ class CaveBLE(
     private val callback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
             val deviceAddress = gatt.device.address
+            DebugFileLog.write("ble-sap6", "Connection state: status $status, new state $newState, $deviceAddress")
 
             if (status == BluetoothGatt.GATT_SUCCESS) {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {

@@ -27,6 +27,14 @@
         android:orientation="vertical"
         android:background="@color/lightBackground">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/shareDebugLogButton"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"
+            android:text="@string/log_share_debug_file" />
+
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"

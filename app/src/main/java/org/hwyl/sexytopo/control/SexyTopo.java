@@ -6,6 +6,7 @@ import android.content.res.Resources;
 import android.util.DisplayMetrics;
 import android.widget.Toast;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import org.hwyl.sexytopo.comms.BluetoothEventLogger;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.model.sketch.Symbol;
@@ -28,6 +29,8 @@ public class SexyTopo extends Application {
         Thread.setDefaultUncaughtExceptionHandler(this::handleUncaughtException);
 
         context = getApplicationContext();
+        DebugFileLog.initialise(context);
+        BluetoothEventLogger.register(context);
         GeneralPreferences.initialise(context);
         SketchPreferences.initialise(context);
         Log.setContext(context);

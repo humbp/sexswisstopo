@@ -837,6 +837,9 @@
     <string name="log_starting_up">Avvio in corso</string>
     <string name="log_shown">Mostrato: %1$s</string>
     <string name="log_error_no_station_notification_intent">Impossibile avviare l\'intent di notifica della nuova stazione</string>
+    <string name="log_share_debug_file">Condividi registro di debug</string>
+    <string name="log_share_debug_subject">Registro di debug di SexyTopo</string>
+    <string name="log_share_debug_error">Impossibile preparare il registro di debug</string>
 
     <!-- Tools -->
     <string name="tool_find_station_dialog_title">Trova Stazione</string>

@@ -837,6 +837,9 @@
     <string name="log_starting_up">Iniciando</string>
     <string name="log_shown">Mostrado: %1$s</string>
     <string name="log_error_no_station_notification_intent">Não é possível iniciar o intent de notificação de nova estação</string>
+    <string name="log_share_debug_file">Partilhar registo de depuração</string>
+    <string name="log_share_debug_subject">Registo de depuração do SexyTopo</string>
+    <string name="log_share_debug_error">Não foi possível preparar o registo de depuração</string>
 
     <!-- Tools -->
     <string name="tool_find_station_dialog_title">Localizar Estação</string>

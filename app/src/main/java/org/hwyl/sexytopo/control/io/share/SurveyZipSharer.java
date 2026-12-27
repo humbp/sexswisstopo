@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+import org.hwyl.sexytopo.BuildConfig;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.activity.SexyTopoActivity;
@@ -21,7 +22,7 @@ import org.hwyl.sexytopo.model.survey.Survey;
 
 public class SurveyZipSharer implements Shareable {
 
-    static final String FILE_PROVIDER_AUTHORITY = "org.hwyl.sexytopo.fileprovider";
+    static final String FILE_PROVIDER_AUTHORITY = BuildConfig.APPLICATION_ID + ".fileprovider";
     private static final String SHARE_SUBDIR = "share";
 
     @Override

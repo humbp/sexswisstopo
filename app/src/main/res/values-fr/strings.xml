@@ -238,6 +238,7 @@
     <string name="sketch_menu_back_measurements">Inverser les segments</string>
     <string name="sketch_position_cross_section_instruction">Sélectionnez où dessiner la coupe transversale</string>
     <string name="sketch_rotate_cross_section_instruction">Faites glisser depuis la station pour définir la direction de la coupe</string>
+    <string name="sketch_slide_cross_section_instruction">Faites glisser le long de la visée pour déplacer la coupe</string>
     <string name="sketch_symbol_orientation_education">Faites glisser pour définir la direction du symbole</string>
     <string name="sketch_move_detail_instruction">Faites glisser pour repositionner</string>
     <string name="sketch_resize_detail_instruction">Faites glisser pour redimensionner</string>
@@ -790,10 +791,6 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Élévation</string>
     <string name="menu_xsection">Coupe</string>
-    <string name="menu_xsection_leg_create">Nouvelle coupe sur la branche %1$s-%2$s</string>
-    <string name="menu_xsection_leg_edit">Modifier le croquis de la branche %1$s-%2$s</string>
-    <string name="menu_xsection_leg_set_direction">Définir la direction sur la branche %1$s-%2$s</string>
-    <string name="menu_xsection_leg_delete">Supprimer la coupe sur la branche %1$s-%2$s</string>
     <string name="menu_xsection_create">Nouvelle coupe</string>
     <string name="menu_xsection_create_horizontal">Nouvelle coupe horizontale</string>
     <string name="menu_xsection_create_vertical">Nouvelle coupe verticale</string>
@@ -802,6 +799,7 @@
     <string name="menu_xsection_delete">Supprimer la coupe</string>
     <string name="menu_xsection_edit">Modifier le croquis</string>
     <string name="menu_xsection_set_direction">Définir la direction</string>
+    <string name="menu_xsection_slide">Déplacer le long de la visée</string>
 
     <string name="menu_jump_to_station_in_table">&#10132; Tableau de données</string>
     <string name="menu_delete_station">Supprimer</string>

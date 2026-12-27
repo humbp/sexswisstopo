@@ -238,6 +238,7 @@
     <string name="sketch_menu_back_measurements">Odwrócone ciągi</string>
     <string name="sketch_position_cross_section_instruction">Wybierz miejsce narysowania przekroju</string>
     <string name="sketch_rotate_cross_section_instruction">Przeciągnij od stacji, aby ustawić kierunek przekroju</string>
+    <string name="sketch_slide_cross_section_instruction">Przeciągnij wzdłuż odcinka, aby przesunąć przekrój</string>
     <string name="sketch_symbol_orientation_education">Przeciągnij, aby ustawić kierunek symbolu</string>
     <string name="sketch_move_detail_instruction">Przeciągnij, aby przenieść</string>
     <string name="sketch_resize_detail_instruction">Przeciągnij, aby zmienić rozmiar</string>
@@ -788,10 +789,6 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Przekrój</string>
     <string name="menu_xsection">Przekrój</string>
-    <string name="menu_xsection_leg_create">Nowy przekrój na odcinku %1$s-%2$s</string>
-    <string name="menu_xsection_leg_edit">Edytuj szkic odcinka %1$s-%2$s</string>
-    <string name="menu_xsection_leg_set_direction">Ustaw kierunek na odcinku %1$s-%2$s</string>
-    <string name="menu_xsection_leg_delete">Usuń przekrój na odcinku %1$s-%2$s</string>
     <string name="menu_xsection_create">Nowy przekrój</string>
     <string name="menu_xsection_create_horizontal">Nowy przekrój poziomy</string>
     <string name="menu_xsection_create_vertical">Nowy przekrój pionowy</string>
@@ -800,6 +797,7 @@
     <string name="menu_xsection_delete">Usuń przekrój</string>
     <string name="menu_xsection_edit">Edytuj szkic</string>
     <string name="menu_xsection_set_direction">Ustaw kierunek</string>
+    <string name="menu_xsection_slide">Przesuń wzdłuż odcinka</string>
     <string name="menu_jump_to_station_in_table">&#10132; Tabela danych</string>
     <string name="menu_delete_station">Usuń</string>
     <string name="menu_reverse">Odwróć</string>

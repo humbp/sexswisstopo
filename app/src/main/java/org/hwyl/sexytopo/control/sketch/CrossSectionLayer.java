@@ -119,11 +119,18 @@ class CrossSectionLayer {
     private Coord2D rotateFingerOnView = null;
     private Float previewAngle = null;
 
+    // State for sliding a cross-section on a leg along the leg
+    private CrossSectionDetail beingSlid = null;
+    private Float previewFraction = null;
+
     // Cached per-detail handle rectangles (in view coords) populated each draw; used for hit-test.
     private final Map<CrossSectionDetail, RectF> handleRects = new LinkedHashMap<>();
 
     /** Places a new cross-section where the user lifts. */
     final ToolHandler positionTool = this::handlePosition;
+
+    /** Slides a cross-section along its leg to where the finger is. */
+    final ToolHandler slideTool = this::handleSlide;
 
     /** Drags a cross-section by its handle. */
     final ToolHandler moveTool = this::handleMove;
@@ -246,6 +253,16 @@ class CrossSectionLayer {
         previewAngle = null;
         state.startTemporaryTool(SketchTool.ROTATE_CROSS_SECTION);
         host.showToast(R.string.sketch_rotate_cross_section_instruction);
+    }
+
+    void startSliding(CrossSectionDetail detail) {
+        if (detail == null || !detail.getCrossSection().isOnLeg()) {
+            return;
+        }
+        beingSlid = detail;
+        previewFraction = null;
+        state.startTemporaryTool(SketchTool.SLIDE_CROSS_SECTION);
+        host.showToast(R.string.sketch_slide_cross_section_instruction);
     }
 
     void launchEditor(CrossSectionDetail detail) {
@@ -524,6 +541,75 @@ class CrossSectionLayer {
         return true;
     }
 
+    /**
+     * Slide the cross-section along its leg. The plane cuts the leg where the finger is nearest to
+     * it, and stays on the leg if the finger goes past either end.
+     */
+    private boolean handleSlide(MotionEvent event) {
+        if (beingSlid == null) {
+            state.endTemporaryTool();
+            return false;
+        }
+
+        Float fraction = getFractionNearest(beingSlid, new Coord2D(event.getX(), event.getY()));
+
+        switch (event.getAction()) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_MOVE:
+                if (fraction != null) {
+                    previewFraction = fraction;
+                }
+                host.invalidate();
+                return true;
+
+            case MotionEvent.ACTION_UP:
+                if (fraction != null) {
+                    state.getSketch()
+                            .replaceCrossSectionDetail(beingSlid, beingSlid.withFraction(fraction));
+                }
+                beingSlid = null;
+                previewFraction = null;
+                state.endTemporaryTool();
+                host.invalidate();
+                return true;
+
+            case MotionEvent.ACTION_CANCEL:
+                beingSlid = null;
+                previewFraction = null;
+                state.endTemporaryTool();
+                host.invalidate();
+                return true;
+
+            default:
+                return true;
+        }
+    }
+
+    /**
+     * How far along its leg, from 0 to 1, a point on the view is nearest to, or null if the leg's
+     * stations can't be found.
+     */
+    private Float getFractionNearest(CrossSectionDetail detail, Coord2D pointOnView) {
+        Space<Coord2D> projection = state.getProjection();
+        CrossSection crossSection = detail.getCrossSection();
+        if (projection == null || !crossSection.isOnLeg()) {
+            return null;
+        }
+        Coord2D start = projection.getStationMap().get(crossSection.getStation());
+        Coord2D end = projection.getStationMap().get(crossSection.getToStation());
+        if (start == null || end == null) {
+            return null;
+        }
+        Coord2D along = end.minus(start);
+        float lengthSquared = along.x * along.x + along.y * along.y;
+        if (lengthSquared == 0) {
+            return null;
+        }
+        Coord2D fromStart = viewport.toSurvey(pointOnView).minus(start);
+        float fraction = (fromStart.x * along.x + fromStart.y * along.y) / lengthSquared;
+        return Math.max(0f, Math.min(1f, fraction));
+    }
+
     /** Pivot for rotation: the station's location in the main survey projection. */
     private Coord2D getRotationPivot(CrossSectionDetail detail) {
         CrossSection crossSection = detail.getCrossSection();
@@ -649,6 +735,9 @@ class CrossSectionLayer {
         if (originalDetail == beingRotated && previewAngle != null) {
             sectionDetail = originalDetail.withAngle(previewAngle);
         }
+        if (originalDetail == beingSlid && previewFraction != null) {
+            sectionDetail = sectionDetail.withFraction(previewFraction);
+        }
 
         // A detail being dragged is visualised at its new position via the drag delta.
         Coord2D dragDelta = (originalDetail == beingMoved) ? moveCurrentDelta : Coord2D.ORIGIN;
@@ -704,6 +793,13 @@ class CrossSectionLayer {
                 crossSection.getProjectionType()::isLegInPlane);
 
         Coord2D viewStationLocation = viewport.toView(surveyStationLocation);
+
+        // A cross-section on a leg has no station to carry its arrow, so it goes where the plane
+        // cuts the leg
+        if (crossSection.isOnLeg()) {
+            drawIndicator(
+                    canvas, originalDetail, viewStationLocation.x, viewStationLocation.y, alpha);
+        }
 
         if (isLegacy) {
             // Legacy cross-sections: just the projected legs and a connector running to the centre,
@@ -929,7 +1025,11 @@ class CrossSectionLayer {
         if (crossSectionDetail == null) {
             return;
         }
+        drawIndicator(canvas, crossSectionDetail, x, y, alpha);
+    }
 
+    private void drawIndicator(
+            Canvas canvas, CrossSectionDetail crossSectionDetail, float x, float y, int alpha) {
         indicatorPaint.setAlpha(alpha / 2);
 
         float indicatorWidth = (1 * viewport.getScale());

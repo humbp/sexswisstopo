@@ -131,6 +131,10 @@ public abstract class SurveyEditorActivity extends SexyTopoActivity {
         // Default: not applicable in some views
     }
 
+    public void onSlideLegCrossSection(Station from, Station to) {
+        // Default: not applicable in some views
+    }
+
     public void onDeleteLegCrossSection(Station from, Station to) {
         // Default: not applicable in some views
     }

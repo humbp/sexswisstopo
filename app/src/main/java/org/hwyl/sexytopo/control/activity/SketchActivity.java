@@ -1007,6 +1007,14 @@ public abstract class SketchActivity extends SurveyEditorActivity
     }
 
     @Override
+    public void onSlideLegCrossSection(Station from, Station to) {
+        CrossSectionDetail detail = getSketch().getCrossSectionDetail(from, to);
+        if (detail != null) {
+            sketchView.handleSlideCrossSection(detail);
+        }
+    }
+
+    @Override
     public void onDeleteLegCrossSection(Station from, Station to) {
         Sketch sketch = getSketch();
         CrossSectionDetail detail = sketch.getCrossSectionDetail(from, to);

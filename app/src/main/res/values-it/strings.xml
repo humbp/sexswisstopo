@@ -238,6 +238,7 @@
     <string name="sketch_menu_back_measurements">Tratti Inversi</string>
     <string name="sketch_position_cross_section_instruction">Seleziona dove disegnare la sezione trasversale</string>
     <string name="sketch_rotate_cross_section_instruction">Trascina dalla stazione per impostare la direzione della sezione</string>
+    <string name="sketch_slide_cross_section_instruction">Trascina lungo il tratto per spostare la sezione</string>
     <string name="sketch_symbol_orientation_education">Trascina per impostare la direzione del simbolo</string>
     <string name="sketch_move_detail_instruction">Trascina per riposizionare</string>
     <string name="sketch_resize_detail_instruction">Trascina per ridimensionare</string>
@@ -788,10 +789,6 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Pianta</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Elevazione</string>
     <string name="menu_xsection">Sezione</string>
-    <string name="menu_xsection_leg_create">Nuova sezione sul tratto %1$s-%2$s</string>
-    <string name="menu_xsection_leg_edit">Modifica lo schizzo del tratto %1$s-%2$s</string>
-    <string name="menu_xsection_leg_set_direction">Imposta la direzione sul tratto %1$s-%2$s</string>
-    <string name="menu_xsection_leg_delete">Elimina la sezione sul tratto %1$s-%2$s</string>
     <string name="menu_xsection_create">Nuova sezione</string>
     <string name="menu_xsection_create_horizontal">Nuova sezione orizzontale</string>
     <string name="menu_xsection_create_vertical">Nuova sezione verticale</string>
@@ -800,6 +797,7 @@
     <string name="menu_xsection_delete">Elimina sezione</string>
     <string name="menu_xsection_edit">Modifica schizzo</string>
     <string name="menu_xsection_set_direction">Imposta direzione</string>
+    <string name="menu_xsection_slide">Sposta lungo il tratto</string>
     <string name="menu_jump_to_station_in_table">&#10132; Tabella Dati</string>
     <string name="menu_delete_station">Elimina</string>
     <string name="menu_reverse">Inverti</string>

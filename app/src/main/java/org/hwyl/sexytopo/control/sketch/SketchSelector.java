@@ -3,9 +3,11 @@ package org.hwyl.sexytopo.control.sketch;
 import java.util.Map;
 import org.hwyl.sexytopo.control.geometry.Space2DUtils;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
+import org.hwyl.sexytopo.model.geometry.Line;
 import org.hwyl.sexytopo.model.geometry.Space;
 import org.hwyl.sexytopo.model.sketch.AreaDetail;
 import org.hwyl.sexytopo.model.sketch.SketchDetail;
+import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
@@ -26,6 +28,32 @@ class SketchSelector {
         Coord2D touchPointOnSurvey = viewport.toSurvey(touchPointOnView);
         return findNearestStationWithinDelta(
                 state.getProjection(), touchPointOnSurvey, selectionTolerance);
+    }
+
+    /**
+     * The leg between two stations nearest a point on the view, or null if none is near enough.
+     * Splays don't count.
+     */
+    Leg findLegAt(Coord2D touchPointOnView) {
+        float selectionTolerance = TouchTolerances.getSelectionRadius(viewport);
+        Coord2D touchPointOnSurvey = viewport.toSurvey(touchPointOnView);
+
+        Leg best = null;
+        float shortest = Float.MAX_VALUE;
+        for (Map.Entry<Leg, Line<Coord2D>> entry : state.getProjection().getLegMap().entrySet()) {
+            if (!entry.getKey().hasDestination()) {
+                continue;
+            }
+            Line<Coord2D> line = entry.getValue();
+            float distance =
+                    Space2DUtils.getDistanceFromLine(
+                            touchPointOnSurvey, line.getStart(), line.getEnd());
+            if (distance <= selectionTolerance && distance < shortest) {
+                best = entry.getKey();
+                shortest = distance;
+            }
+        }
+        return best;
     }
 
     /**

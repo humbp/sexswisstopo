@@ -117,6 +117,7 @@ public class SketchView extends View {
         handlers.put(SketchTool.SELECT, selectTool);
         handlers.put(SketchTool.POSITION_CROSS_SECTION, crossSections.positionTool);
         handlers.put(SketchTool.ROTATE_CROSS_SECTION, crossSections.rotateTool);
+        handlers.put(SketchTool.SLIDE_CROSS_SECTION, crossSections.slideTool);
         handlers.put(SketchTool.MOVE_CROSS_SECTION, crossSections.moveTool);
         handlers.put(SketchTool.MOVE_DETAIL, moveDetailTool);
         handlers.put(SketchTool.RESIZE_DETAIL, resizeDetailTool);
@@ -234,6 +235,10 @@ public class SketchView extends View {
 
     public void handleRotateCrossSection(CrossSectionDetail detail) {
         crossSections.startRotating(detail);
+    }
+
+    public void handleSlideCrossSection(CrossSectionDetail detail) {
+        crossSections.startSliding(detail);
     }
 
     public void handleNewLegCrossSection(Station from, Station to) {
@@ -380,6 +385,30 @@ public class SketchView extends View {
                 new ContextMenuManager(getContext(), viewContext, activity);
         menuManager.showMenuForStation(
                 this, station, state.getSurvey(), (int) event.getX(), (int) event.getY());
+    }
+
+    /**
+     * Open the cross-section menu if the finger is on a leg and cross-sections can go on legs here.
+     * Returns whether it was opened.
+     */
+    private boolean showLegMenu(MotionEvent event, Coord2D touchPointOnView) {
+        if (!getViewContext().canHaveLegCrossSections()
+                || crossSections.isBodyShownAt(viewport.toSurvey(touchPointOnView))) {
+            return false;
+        }
+        Leg leg = selector.findLegAt(touchPointOnView);
+        if (leg == null) {
+            return false;
+        }
+        Station from = state.getSurvey().getOriginatingStation(leg);
+        if (from == null) {
+            return false;
+        }
+        state.getSketch().abandonActivePath();
+        LegContextMenu.show(
+                this, (int) event.getX(), (int) event.getY(), activity, from, leg.getDestination());
+        menuShownInThisTouch = true;
+        return true;
     }
 
     protected ViewContext getViewContext() {
@@ -641,6 +670,12 @@ public class SketchView extends View {
                 return;
             }
             SketchDetail matchedDetail = selector.findDetailAt(touchPointOnView);
+
+            // a leg is only taken if there is no sketch detail on it, as walls are drawn close
+            if ((matchedDetail == null || matchedDetail instanceof CrossSectionDetail)
+                    && showLegMenu(motionEvent, touchPointOnView)) {
+                return;
+            }
             if (matchedDetail == null
                     && !crossSections.isBodyShownAt(viewport.toSurvey(touchPointOnView))) {
                 // nothing's edge is near, but the finger may be in the middle of an area

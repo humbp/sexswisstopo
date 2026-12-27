@@ -131,7 +131,6 @@ public enum ViewContext {
         if (crossSectionMenu != null) {
             crossSectionMenu.setVisible(visible);
         }
-        setItemVisible(menu, R.id.menu_xsection_leg, visible);
         setItemVisible(
                 menu, R.id.action_xsection_create_horizontal, canCreateHorizontalCrossSection());
     }

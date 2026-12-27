@@ -790,7 +790,10 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Élévation</string>
     <string name="menu_xsection">Coupe</string>
-    <string name="menu_xsection_leg">Coupe sur la branche</string>
+    <string name="menu_xsection_leg_create">Nouvelle coupe sur la branche %1$s-%2$s</string>
+    <string name="menu_xsection_leg_edit">Modifier le croquis de la branche %1$s-%2$s</string>
+    <string name="menu_xsection_leg_set_direction">Définir la direction sur la branche %1$s-%2$s</string>
+    <string name="menu_xsection_leg_delete">Supprimer la coupe sur la branche %1$s-%2$s</string>
     <string name="menu_xsection_create">Nouvelle coupe</string>
     <string name="menu_xsection_create_horizontal">Nouvelle coupe horizontale</string>
     <string name="menu_xsection_create_vertical">Nouvelle coupe verticale</string>

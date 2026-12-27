@@ -316,12 +316,13 @@ public class ContextMenuManager {
         viewContext.configureViewSpecificItems(menu);
 
         // only the plan can move a gallery, and only where there's a fork to start it from
-        setItemVisible(
-                menu,
-                R.id.action_move_gallery,
-                viewContext == ViewContext.PLAN
-                        && survey != null
-                        && GalleryLayout.findGalleryStart(survey, station) != null);
+        MenuItem galleryItem = menu.findItem(R.id.action_move_gallery);
+        if (galleryItem != null) {
+            galleryItem.setVisible(
+                    viewContext == ViewContext.PLAN
+                            && survey != null
+                            && GalleryLayout.findGalleryStart(survey, station) != null);
+        }
 
         if (viewContext.canCreateHorizontalCrossSection()) {
             // With two kinds to choose from, plain "New Cross-Section" needs to say which it is

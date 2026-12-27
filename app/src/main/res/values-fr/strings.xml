@@ -838,6 +838,9 @@
     <string name="log_starting_up">Démarrage</string>
     <string name="log_shown">Affiché : %1$s</string>
     <string name="log_error_no_station_notification_intent">Impossible de démarrer la notification de nouvelle station</string>
+    <string name="log_share_debug_file">Partager le journal de débogage</string>
+    <string name="log_share_debug_subject">Journal de débogage SexyTopo</string>
+    <string name="log_share_debug_error">Impossible de préparer le journal de débogage</string>
 
     <!-- Tools -->
     <string name="tool_find_station_dialog_title">Rechercher une station</string>

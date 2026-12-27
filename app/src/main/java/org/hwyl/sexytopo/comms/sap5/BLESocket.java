@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.UUID;
 import org.hwyl.sexytopo.BuildConfig;
 import org.hwyl.sexytopo.R;
+import org.hwyl.sexytopo.control.DebugFileLog;
 
 /**
  * wrap BLE communication into socket like class - connect, disconnect and write as methods, - read
@@ -181,6 +182,8 @@ class BLESocket extends BluetoothGattCallback {
     @Override
     public void onConnectionStateChange(BluetoothGatt gatt, int status, int newState) {
         // status directly taken from gat_api.h, e.g. 133=0x85=GATT_ERROR ~= timeout
+        DebugFileLog.write(
+                "ble-sap5", "Connection state: status " + status + ", new state " + newState);
         if (newState == BluetoothProfile.STATE_CONNECTED) {
             Log.d(TAG, "connect status " + status + ", discoverServices");
             if (!gatt.discoverServices())

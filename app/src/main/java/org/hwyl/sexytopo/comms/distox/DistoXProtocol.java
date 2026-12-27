@@ -5,6 +5,7 @@ import android.content.Context;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import org.hwyl.sexytopo.control.DebugFileLog;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.SurveyManager;
 
@@ -72,11 +73,13 @@ public abstract class DistoXProtocol {
         byte[] acknowledgePacket = createAcknowledgementPacket(packet);
         outStream.write(acknowledgePacket, 0, acknowledgePacket.length);
         outStream.flush();
+        DebugFileLog.write("D", "distox-io", "TX ack " + DebugFileLog.hex(acknowledgePacket));
         Log.device("Ack'd Packet: " + describeAcknowledgementPacket(acknowledgePacket));
     }
 
     protected void writeCommandPacket(DataOutputStream outStream, byte[] packet) throws Exception {
         try {
+            DebugFileLog.write("D", "distox-io", "TX command " + DebugFileLog.hex(packet));
             outStream.write(packet, 0, packet.length);
         } finally {
             outStream.close();
@@ -104,6 +107,7 @@ public abstract class DistoXProtocol {
         // }
         byte[] packet = new byte[8];
         inStream.readFully(packet, 0, 8);
+        DebugFileLog.write("D", "distox-io", "RX " + DebugFileLog.hex(packet));
         Log.device("Read packet: " + describePacket(packet));
 
         return packet;

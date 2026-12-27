@@ -883,6 +883,9 @@
     <string name="log_starting_up">Starting up</string>
     <string name="log_shown">Shown: %1$s</string>
     <string name="log_error_no_station_notification_intent">Unable to start new station notification intent</string>
+    <string name="log_share_debug_file">Share debug log</string>
+    <string name="log_share_debug_subject">SexyTopo debug log</string>
+    <string name="log_share_debug_error">Could not prepare the debug log</string>
 
     <!-- Tools -->
     <string name="tool_find_station_dialog_title">Find Station</string>

@@ -837,6 +837,9 @@
     <string name="log_starting_up">Uruchamianie</string>
     <string name="log_shown">Pokazano: %1$s</string>
     <string name="log_error_no_station_notification_intent">Nie można uruchomić intencji powiadomienia o nowym stanowisku</string>
+    <string name="log_share_debug_file">Udostępnij dziennik debugowania</string>
+    <string name="log_share_debug_subject">Dziennik debugowania SexyTopo</string>
+    <string name="log_share_debug_error">Nie udało się przygotować dziennika debugowania</string>
 
     <!-- Tools -->
     <string name="tool_find_station_dialog_title">Znajdź stanowisko</string>

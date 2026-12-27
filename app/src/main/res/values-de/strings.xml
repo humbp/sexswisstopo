@@ -838,6 +838,9 @@
     <string name="log_starting_up">Startprozess läuft</string>
     <string name="log_shown">Wird angezeigt: %1$s</string>
     <string name="log_error_no_station_notification_intent">Fehler beim Versuch einen neuen Messpunkt zu definieren</string>
+    <string name="log_share_debug_file">Debug-Protokoll teilen</string>
+    <string name="log_share_debug_subject">SexyTopo-Debug-Protokoll</string>
+    <string name="log_share_debug_error">Debug-Protokoll konnte nicht erstellt werden</string>
 
     <!-- Tools -->
     <string name="tool_find_station_dialog_title">Station finden</string>

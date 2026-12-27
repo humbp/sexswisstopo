@@ -13,11 +13,15 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import org.hwyl.sexytopo.R;
+import org.hwyl.sexytopo.comms.BluetoothEventLogger;
 import org.hwyl.sexytopo.comms.ReconnectionPolicy;
+import org.hwyl.sexytopo.control.DebugFileLog;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.SurveyManager;
 
 public class DistoXThread extends Thread {
+
+    private static final String SOURCE = "distox-thread";
 
     public enum Mode {
         NULL,
@@ -108,6 +112,7 @@ public class DistoXThread extends Thread {
         }
 
         keepAlive = true;
+        BluetoothEventLogger.logSnapshot(context, "DistoX communication requested, mode " + mode);
         bluetoothDevice = getDistoX();
 
         if (bluetoothDevice == null) {
@@ -117,12 +122,15 @@ public class DistoXThread extends Thread {
     }
 
     public void requestStop() {
+        DebugFileLog.write(SOURCE, "Stop requested");
         keepAlive = false;
     }
 
     public void run() {
 
         Log.device("Started communication thread");
+        DebugFileLog.write(
+                SOURCE, "Thread started for " + BluetoothEventLogger.describe(bluetoothDevice));
 
         while (keepAlive) {
 
@@ -160,6 +168,7 @@ public class DistoXThread extends Thread {
             // ignore any errors; they are expected if the socket has been closed
         }
 
+        DebugFileLog.write(SOURCE, "Thread ending, keepAlive=" + keepAlive);
         disconnect();
     }
 
@@ -176,6 +185,7 @@ public class DistoXThread extends Thread {
                 message = "unknown";
             }
 
+            DebugFileLog.writeException(SOURCE, "Communication error", e);
             if (message.toLowerCase().contains("bt socket closed")) {
                 // this is common; probably don't need to bother the user with this..
                 disconnect();
@@ -185,6 +195,7 @@ public class DistoXThread extends Thread {
             }
 
         } catch (Exception exception) {
+            DebugFileLog.writeException(SOURCE, "General device error", exception);
             Log.e(exception);
             Log.device("General device error: " + exception);
             disconnect();
@@ -205,12 +216,17 @@ public class DistoXThread extends Thread {
 
         long retryWindowMs = ReconnectionPolicy.getRetryWindowMs();
         long giveUpAt = System.currentTimeMillis() + retryWindowMs;
+        int attempt = 0;
+        DebugFileLog.write(SOURCE, "Connecting; retry window " + retryWindowMs + " ms");
 
         while (keepAlive && !isConnected()) {
+            attempt++;
+            DebugFileLog.write(SOURCE, "Connection attempt " + attempt);
             tryToConnectIfNotConnected();
 
             if (!isConnected()) {
                 if (System.currentTimeMillis() >= giveUpAt) {
+                    DebugFileLog.write(SOURCE, "Giving up after " + attempt + " attempt(s)");
                     if (retryWindowMs > 0) { // i.e. we were retrying, not just failing once
                         Log.device(R.string.device_ble_auto_reconnect_gave_up);
                     }
@@ -238,6 +254,7 @@ public class DistoXThread extends Thread {
             inStream = new DataInputStream(socket.getInputStream());
             outStream = new DataOutputStream(socket.getOutputStream());
         } catch (Exception e) {
+            DebugFileLog.writeException(SOURCE, "Failed to create socket", e);
             Log.device("Failed to create socket: " + e.getMessage());
         } finally {
             if (isConnected()) {
@@ -249,6 +266,9 @@ public class DistoXThread extends Thread {
     }
 
     public void disconnect() {
+        DebugFileLog.write(
+                SOURCE,
+                "Disconnecting; socket " + (isConnected() ? "was connected" : "not connected"));
         try {
             if (socket != null && socket.isConnected()) {
                 socket.close();

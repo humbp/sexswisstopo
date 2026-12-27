@@ -47,3 +47,7 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Test APK ($GITHUB_REF_NAME)" \
             --notes "Debug APK built from $GITHUB_SHA on branch $GITHUB_REF_NAME."
+
+      # After the APK is out, so a failing test does not stop it being published
+      - name: Check formatting and run the unit tests
+        run: ./gradlew spotlessCheck testDebugUnitTest

@@ -342,18 +342,29 @@ public class ContextMenuManager {
     }
 
     /**
-     * The cross-section submenu for a leg: only a connected leg can have one, and a leg can only
-     * have one, so New is available when it has none and the others when it has.
+     * The cross-section items for the incoming leg, in the cross-section submenu. Only a connected
+     * leg can have one, and a leg can only have one, so New is available when it has none and the
+     * others when it has. The titles name the two stations so it is clear which leg is meant.
      */
     private void configureLegCrossSectionItems(Menu menu) {
-        MenuItem submenu = menu.findItem(R.id.menu_xsection_leg);
-        if (submenu == null) {
-            return;
-        }
         if (currentLegFrom == null || currentLegTo == null) {
-            submenu.setVisible(false);
+            menu.setGroupVisible(R.id.group_xsection_leg, false);
             return;
         }
+        String from = currentLegFrom.getName();
+        String to = currentLegTo.getName();
+        setTitle(
+                menu, R.id.action_xsection_leg_create, R.string.menu_xsection_leg_create, from, to);
+        setTitle(menu, R.id.action_xsection_leg_edit, R.string.menu_xsection_leg_edit, from, to);
+        setTitle(
+                menu,
+                R.id.action_xsection_leg_set_direction,
+                R.string.menu_xsection_leg_set_direction,
+                from,
+                to);
+        setTitle(
+                menu, R.id.action_xsection_leg_delete, R.string.menu_xsection_leg_delete, from, to);
+
         boolean hasCrossSection = activity.hasLegCrossSection(currentLegFrom, currentLegTo);
         setEnabled(menu, R.id.action_xsection_leg_create, !hasCrossSection);
         setEnabled(menu, R.id.action_xsection_leg_edit, hasCrossSection);
@@ -363,6 +374,13 @@ public class ContextMenuManager {
         MenuItem editItem = menu.findItem(R.id.action_xsection_leg_edit);
         if (editItem != null && GeneralPreferences.isLegacyCrossSectionsOn()) {
             editItem.setVisible(false);
+        }
+    }
+
+    private void setTitle(Menu menu, int itemId, int titleRes, String from, String to) {
+        MenuItem item = menu.findItem(itemId);
+        if (item != null) {
+            item.setTitle(context.getString(titleRes, from, to));
         }
     }
 

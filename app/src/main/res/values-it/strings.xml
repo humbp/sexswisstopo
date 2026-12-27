@@ -788,7 +788,10 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Pianta</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Elevazione</string>
     <string name="menu_xsection">Sezione</string>
-    <string name="menu_xsection_leg">Sezione sul tratto</string>
+    <string name="menu_xsection_leg_create">Nuova sezione sul tratto %1$s-%2$s</string>
+    <string name="menu_xsection_leg_edit">Modifica lo schizzo del tratto %1$s-%2$s</string>
+    <string name="menu_xsection_leg_set_direction">Imposta la direzione sul tratto %1$s-%2$s</string>
+    <string name="menu_xsection_leg_delete">Elimina la sezione sul tratto %1$s-%2$s</string>
     <string name="menu_xsection_create">Nuova sezione</string>
     <string name="menu_xsection_create_horizontal">Nuova sezione orizzontale</string>
     <string name="menu_xsection_create_vertical">Nuova sezione verticale</string>

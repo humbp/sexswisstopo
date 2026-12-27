@@ -788,7 +788,10 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Grundriss</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Seitenriss</string>
     <string name="menu_xsection">Querschnitt</string>
-    <string name="menu_xsection_leg">Querschnitt auf Messzug</string>
+    <string name="menu_xsection_leg_create">Neuer Querschnitt auf Messzug %1$s-%2$s</string>
+    <string name="menu_xsection_leg_edit">Skizze von Messzug %1$s-%2$s bearbeiten</string>
+    <string name="menu_xsection_leg_set_direction">Richtung auf Messzug %1$s-%2$s festlegen</string>
+    <string name="menu_xsection_leg_delete">Querschnitt auf Messzug %1$s-%2$s löschen</string>
     <string name="menu_xsection_create">Neuer Querschnitt</string>
     <string name="menu_xsection_create_horizontal">Neuer horizontaler Querschnitt</string>
     <string name="menu_xsection_create_vertical">Neuer vertikaler Querschnitt</string>

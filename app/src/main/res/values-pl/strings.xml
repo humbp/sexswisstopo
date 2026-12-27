@@ -788,7 +788,10 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Plan</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Przekrój</string>
     <string name="menu_xsection">Przekrój</string>
-    <string name="menu_xsection_leg">Przekrój na odcinku</string>
+    <string name="menu_xsection_leg_create">Nowy przekrój na odcinku %1$s-%2$s</string>
+    <string name="menu_xsection_leg_edit">Edytuj szkic odcinka %1$s-%2$s</string>
+    <string name="menu_xsection_leg_set_direction">Ustaw kierunek na odcinku %1$s-%2$s</string>
+    <string name="menu_xsection_leg_delete">Usuń przekrój na odcinku %1$s-%2$s</string>
     <string name="menu_xsection_create">Nowy przekrój</string>
     <string name="menu_xsection_create_horizontal">Nowy przekrój poziomy</string>
     <string name="menu_xsection_create_vertical">Nowy przekrój pionowy</string>

@@ -25,6 +25,9 @@ public class CrossSectionActivity extends SketchActivity {
      */
     public static final String EXTRA_PROJECTION = "crossSectionProjection";
 
+    /** The second station of a cross-section on a leg. Missing for one at a station. */
+    public static final String EXTRA_TO_STATION_NAME = "crossSectionToStationName";
+
     private Station station;
     private Sketch parentSketch;
     private CrossSectionDetail originalDetail;
@@ -62,8 +65,14 @@ public class CrossSectionActivity extends SketchActivity {
             return;
         }
 
+        String toStationName = extras.getString(EXTRA_TO_STATION_NAME);
+        Station toStation = toStationName == null ? null : survey.getStationByName(toStationName);
+
         parentSketch = getParentSketch(survey, projectionAbbreviation);
-        originalDetail = parentSketch.getCrossSectionDetail(station);
+        originalDetail =
+                toStation == null
+                        ? parentSketch.getCrossSectionDetail(station)
+                        : parentSketch.getCrossSectionDetail(station, toStation);
         if (originalDetail == null) {
             finish();
             return;

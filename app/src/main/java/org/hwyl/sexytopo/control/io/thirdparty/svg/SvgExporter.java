@@ -734,10 +734,8 @@ public class SvgExporter extends DoubleSketchFileExporter {
             throws Exception {
         float xsScale = sketch.getCrossSectionScale();
         for (CrossSectionDetail xsDetail : sketch.getCrossSectionDetails()) {
-            Station station = xsDetail.getCrossSection().getStation();
-
             xmlSerializer.startTag("", "g");
-            xmlSerializer.attribute("", "id", "xs-" + station.getName());
+            xmlSerializer.attribute("", "id", "xs-" + xsDetail.getCrossSection().getName());
 
             // Write scaled projection legs (splays)
             Space<Coord2D> rawProjection = xsDetail.getCrossSection().getProjection();

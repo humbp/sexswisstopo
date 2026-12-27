@@ -114,6 +114,27 @@ public abstract class SurveyEditorActivity extends SexyTopoActivity {
         return false;
     }
 
+    /** Whether the leg between the two stations has a cross-section in this activity's sketch. */
+    public boolean hasLegCrossSection(Station from, Station to) {
+        return false;
+    }
+
+    public void onNewLegCrossSection(Station from, Station to) {
+        // Default: not applicable in some views
+    }
+
+    public void onEditLegCrossSection(Station from, Station to) {
+        // Default: not applicable in some views
+    }
+
+    public void onRotateLegCrossSection(Station from, Station to) {
+        // Default: not applicable in some views
+    }
+
+    public void onDeleteLegCrossSection(Station from, Station to) {
+        // Default: not applicable in some views
+    }
+
     public void onNewCrossSection(Station station) {
         // Default: not applicable in some views
         // Override in activities that support adding cross-sections

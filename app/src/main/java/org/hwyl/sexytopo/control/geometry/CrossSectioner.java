@@ -3,6 +3,7 @@ package org.hwyl.sexytopo.control.geometry;
 import org.hwyl.sexytopo.control.survey.SurveyTraversal;
 import org.hwyl.sexytopo.model.geometry.ExtendedElevationDirection;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
+import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.LegFilter;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
@@ -30,6 +31,21 @@ public class CrossSectioner {
             return CrossSection.horizontal(station);
         }
         return section(survey, station);
+    }
+
+    /**
+     * A vertical section cutting the leg from one station to the next, halfway along it. It faces
+     * along the leg, so the plane is square to the passage. Returns null if the stations are not
+     * joined by a leg going from the first to the second.
+     */
+    public static CrossSection sectionOnLeg(Station from, Station to) {
+        for (Leg leg : from.getOnwardLegs(LegFilter.LEGS)) {
+            if (leg.getDestination() == to) {
+                return CrossSection.onLeg(
+                        from, to, CrossSection.DEFAULT_FRACTION, leg.getAzimuth());
+            }
+        }
+        return null;
     }
 
     public static float getAngleOfSection(Survey survey, Station station) {

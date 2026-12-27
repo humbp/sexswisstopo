@@ -788,6 +788,7 @@
     <string name="menu_jump_to_station_in_plan">&#10132; Planta</string>
     <string name="menu_jump_to_station_in_elevation">&#10132; Alzado</string>
     <string name="menu_xsection">Sección transversal</string>
+    <string name="menu_xsection_leg">Sección en el tramo</string>
     <string name="menu_xsection_create">Nueva sección</string>
     <string name="menu_xsection_create_horizontal">Nueva sección horizontal</string>
     <string name="menu_xsection_create_vertical">Nueva sección vertical</string>

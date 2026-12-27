@@ -106,6 +106,7 @@ class CrossSectionLayer {
 
     // The station and orientation a new cross-section is being made for, until it's placed
     private String stationNameBeingSectioned = null;
+    private String toStationNameBeingSectioned = null;
     private CrossSection.Orientation orientationBeingCreated = CrossSection.Orientation.VERTICAL;
 
     // State for dragging a cross-section by its handle
@@ -219,15 +220,24 @@ class CrossSectionLayer {
 
     // ********** Starting gestures from outside the view **********
 
+    void startPositioningOnLeg(Station from, Station to) {
+        startPositioning(from, CrossSection.Orientation.VERTICAL);
+        toStationNameBeingSectioned = to.getName();
+    }
+
     void startPositioning(Station station, CrossSection.Orientation orientation) {
         stationNameBeingSectioned = station.getName();
+        toStationNameBeingSectioned = null;
         orientationBeingCreated = orientation;
         state.startTemporaryTool(SketchTool.POSITION_CROSS_SECTION);
         host.showToast(R.string.sketch_position_cross_section_instruction);
     }
 
     void startRotating(Station station) {
-        CrossSectionDetail detail = state.getSketch().getCrossSectionDetail(station);
+        startRotating(state.getSketch().getCrossSectionDetail(station));
+    }
+
+    void startRotating(CrossSectionDetail detail) {
         if (detail == null || !detail.getCrossSection().isRotatable()) {
             return;
         }
@@ -246,6 +256,10 @@ class CrossSectionLayer {
         Context context = host.getContext();
         Intent intent = new Intent(context, CrossSectionActivity.class);
         intent.putExtra(CrossSectionActivity.EXTRA_STATION_NAME, station.getName());
+        Station toStation = detail.getCrossSection().getToStation();
+        if (toStation != null) {
+            intent.putExtra(CrossSectionActivity.EXTRA_TO_STATION_NAME, toStation.getName());
+        }
         Projection2D projectionType = state.getProjectionType();
         Projection2D parentProjection = projectionType == null ? Projection2D.PLAN : projectionType;
         intent.putExtra(CrossSectionActivity.EXTRA_PROJECTION, parentProjection.getAbbreviation());
@@ -369,14 +383,26 @@ class CrossSectionLayer {
 
         Survey survey = state.getSurvey();
         final Station station = survey.getStationByName(stationNameBeingSectioned);
+        final Station toStation =
+                toStationNameBeingSectioned == null
+                        ? null
+                        : survey.getStationByName(toStationNameBeingSectioned);
         stationNameBeingSectioned = null;
+        toStationNameBeingSectioned = null;
         CrossSection.Orientation orientation = orientationBeingCreated;
         orientationBeingCreated = CrossSection.Orientation.VERTICAL;
         if (station == null) {
             return true;
         }
 
-        CrossSection crossSection = CrossSectioner.section(survey, station, orientation);
+        CrossSection crossSection =
+                toStation == null
+                        ? CrossSectioner.section(survey, station, orientation)
+                        : CrossSectioner.sectionOnLeg(station, toStation);
+        if (crossSection == null) {
+            state.endTemporaryTool();
+            return true;
+        }
 
         CrossSectionDetail detail = new CrossSectionDetail(crossSection, touchPointOnSurvey);
         state.getSketch().addCrossSection(detail);
@@ -500,12 +526,12 @@ class CrossSectionLayer {
 
     /** Pivot for rotation: the station's location in the main survey projection. */
     private Coord2D getRotationPivot(CrossSectionDetail detail) {
-        Station station = detail.getCrossSection().getStation();
+        CrossSection crossSection = detail.getCrossSection();
         Space<Coord2D> projection = state.getProjection();
-        if (station == null || projection == null) {
+        if (crossSection.getStation() == null || projection == null) {
             return null;
         }
-        return projection.getStationMap().get(station);
+        return crossSection.getAnchor(projection.getStationMap());
     }
 
     /**
@@ -605,8 +631,7 @@ class CrossSectionLayer {
 
         for (CrossSectionDetail badDetail : badXSections) {
             CrossSection xs = badDetail.getCrossSection();
-            Station station = (xs != null) ? xs.getStation() : null;
-            String name = (station != null) ? station.getName() : "Unknown";
+            String name = (xs != null && xs.getStation() != null) ? xs.getName() : "Unknown";
             Log.e("Missing station details for cross section on station " + name + "; removing");
             crossSectionDetails.remove(badDetail);
         }
@@ -642,7 +667,8 @@ class CrossSectionLayer {
             return false;
         }
 
-        Coord2D surveyStationLocation = state.getProjection().getStationMap().get(station);
+        Coord2D surveyStationLocation =
+                crossSection.getAnchor(state.getProjection().getStationMap());
         if (surveyStationLocation == null) {
             return false;
         }
@@ -663,7 +689,7 @@ class CrossSectionLayer {
         surveyDataRenderer.drawStationCross(canvas, centreOnView.x, centreOnView.y, alpha);
 
         if (SketchPreferences.Toggle.SHOW_STATION_LABELS.isOn()) {
-            String description = station.getName() + " X";
+            String description = crossSection.getName() + " X";
             surveyDataRenderer.drawStationLabel(
                     canvas, description, centreOnView.x, centreOnView.y, alpha);
         }

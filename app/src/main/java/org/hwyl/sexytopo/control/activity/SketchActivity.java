@@ -981,6 +981,44 @@ public abstract class SketchActivity extends SurveyEditorActivity
     }
 
     @Override
+    public boolean hasLegCrossSection(Station from, Station to) {
+        return getSketch().getCrossSectionDetail(from, to) != null;
+    }
+
+    @Override
+    public void onNewLegCrossSection(Station from, Station to) {
+        sketchView.handleNewLegCrossSection(from, to);
+    }
+
+    @Override
+    public void onEditLegCrossSection(Station from, Station to) {
+        CrossSectionDetail detail = getSketch().getCrossSectionDetail(from, to);
+        if (detail != null) {
+            sketchView.launchCrossSectionEditor(detail);
+        }
+    }
+
+    @Override
+    public void onRotateLegCrossSection(Station from, Station to) {
+        CrossSectionDetail detail = getSketch().getCrossSectionDetail(from, to);
+        if (detail != null) {
+            sketchView.handleRotateCrossSection(detail);
+        }
+    }
+
+    @Override
+    public void onDeleteLegCrossSection(Station from, Station to) {
+        Sketch sketch = getSketch();
+        CrossSectionDetail detail = sketch.getCrossSectionDetail(from, to);
+        if (detail == null) {
+            return;
+        }
+        sketch.deleteDetail(detail);
+        getSurveyManager().broadcastSurveyUpdated();
+        invalidateView();
+    }
+
+    @Override
     public void onNewHorizontalCrossSection(Station station) {
         sketchView.handleNewCrossSection(station, CrossSection.Orientation.HORIZONTAL);
     }

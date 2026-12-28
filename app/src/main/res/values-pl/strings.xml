@@ -198,6 +198,7 @@
     <string name="sketch_factory_reset_message">Opcje rysowania (kolor, symbol, typy linii i obszarów, gumka) wracają do wartości fabrycznych, a Twoje ustawienia domyślne zostają zapomniane. Rysunki pozostają bez zmian.</string>
     <string name="sketch_factory_reset_done">Przywrócono ustawienia fabryczne</string>
     <string name="sketch_toolbar_edit">Narzędzie edycji</string>
+    <string name="sketch_toolbar_reshape">Zmień kształt linii</string>
     <string name="sketch_toolbar_transform_move">Przesuń rysunek</string>
     <string name="sketch_toolbar_transform_resize">Zmień rozmiar rysunku</string>
     <string name="sketch_toolbar_transform_rotate">Obróć rysunek</string>
@@ -219,7 +220,6 @@
     <string name="sketch_erase_filter_symbols">Symbole</string>
     <string name="sketch_erase_filter_text">Teksty</string>
     <string name="sketch_erase_filter_cross_sections">Przekroje</string>
-    <string name="sketch_mode_menu">Menu główne</string>
     <string name="sketch_tool_wheel">Narzędzia</string>
     <string name="sketch_pill_colour">Kolor</string>
     <string name="sketch_pill_type">Typ</string>
@@ -230,6 +230,10 @@
     <string name="sketch_rail_hint">Przytrzymaj, aby użyć, lub stuknij dwukrotnie, aby zostawić włączone</string>
     <string name="sketch_info_station">Stacja %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azymut %4$.1f°, nachylenie %5$.1f°</string>
+    <string name="sketch_info_line">%1$s: %2$.2f m</string>
+    <string name="sketch_info_area">%1$s: %2$.2f m², obwód %3$.2f m</string>
+    <string name="sketch_info_symbol">Symbol: %1$s</string>
+    <string name="sketch_info_text">Tekst: %1$s</string>
     <string name="sketch_mode_create">Utwórz</string>
     <string name="sketch_mode_modify">Edytuj</string>
     <string name="sketch_mode_delete">Usuń</string>

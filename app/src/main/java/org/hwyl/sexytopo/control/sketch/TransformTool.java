@@ -20,18 +20,20 @@ import org.hwyl.sexytopo.model.sketch.SymbolDetail;
 import org.hwyl.sexytopo.model.sketch.TextDetail;
 
 /**
- * Moves, resizes or turns a piece of the drawing: a line, area, symbol or text. A tap picks the
- * detail, which stays highlighted, and then a drag starting anywhere changes it, whatever its
- * starting point, shown as it will be while the finger is down. The change is made when the finger
- * lifts, as a single undoable step, and the detail stays picked for another go. A tap on another
- * detail picks that one, and a tap on empty space lets go. When nothing is picked the touch pans.
+ * Moves, resizes, turns or reshapes a piece of the drawing: a line, area, symbol or text (only a
+ * line for reshaping, which also needs the drag to start on the line). A tap picks the detail,
+ * which stays highlighted, and then a drag starting anywhere changes it, whatever its starting
+ * point, shown as it will be while the finger is down. The change is made when the finger lifts, as
+ * a single undoable step, and the detail stays picked for another go. A tap on another detail picks
+ * that one, and a tap on empty space lets go. When nothing is picked the touch pans.
  */
 class TransformTool implements ToolHandler {
 
     enum Kind {
         MOVE,
         RESIZE,
-        ROTATE
+        ROTATE,
+        RESHAPE
     }
 
     private enum Phase {
@@ -47,6 +49,12 @@ class TransformTool implements ToolHandler {
     private static final float MAXIMUM_FACTOR = 10f;
     private static final float HIGHLIGHT_MARGIN_DP = 6;
     private static final float MINIMUM_BOX_DP = 24;
+    // how much of a line either side of the grab bends, as a multiple of how far it is pulled
+    private static final float REACH_PER_PULL = 2.5f;
+    // the least the line bends either side of the grab, so a small nudge isn't a sharp kink
+    private static final float MINIMUM_REACH_DP = 40;
+    // how near an end of the line a grab has to be to pull the end itself
+    private static final float END_GRAB_DP = 12;
 
     private final Kind kind;
     private final Viewport viewport;
@@ -85,6 +93,16 @@ class TransformTool implements ToolHandler {
             case MotionEvent.ACTION_DOWN:
                 downOnView = point;
                 currentOnView = point;
+                if (kind == Kind.RESHAPE) {
+                    // only a drag that starts on the picked line reshapes it; one that starts
+                    // anywhere else pans, and the line stays picked
+                    if (isSelectionValid() && isOnSelectedLine(point)) {
+                        phase = Phase.DRAGGING;
+                        return true;
+                    }
+                    phase = Phase.PANNING;
+                    return panTool.onTouch(event);
+                }
                 if (isSelectionValid()) {
                     phase = Phase.DRAGGING;
                     return true;
@@ -145,8 +163,16 @@ class TransformTool implements ToolHandler {
         host.invalidate();
     }
 
+    private boolean isOnSelectedLine(Coord2D pointOnView) {
+        return selected instanceof LineDetail
+                && selected.getDistanceFrom(viewport.toSurvey(pointOnView))
+                        <= TouchTolerances.getSelectionRadius(viewport);
+    }
+
     private int getInstruction() {
         switch (kind) {
+            case RESHAPE:
+                return R.string.sketch_reshape_line_instruction;
             case RESIZE:
                 return R.string.sketch_transform_resize_instruction;
             case ROTATE:
@@ -157,7 +183,10 @@ class TransformTool implements ToolHandler {
         }
     }
 
-    private static boolean isTransformable(SketchDetail detail) {
+    private boolean isTransformable(SketchDetail detail) {
+        if (kind == Kind.RESHAPE) {
+            return detail instanceof LineDetail;
+        }
         return detail instanceof LineDetail
                 || detail instanceof AreaDetail
                 || detail instanceof SymbolDetail
@@ -170,7 +199,7 @@ class TransformTool implements ToolHandler {
                         viewport.toSurvey(pointOnView),
                         TouchTolerances.getSelectionRadius(viewport),
                         viewport.getScale(),
-                        TransformTool::isTransformable);
+                        this::isTransformable);
     }
 
     /** Whether the detail picked is still in the sketch; it may have been undone or erased. */
@@ -217,6 +246,8 @@ class TransformTool implements ToolHandler {
     /** The detail as a drag between two points on the view would leave it. */
     private SketchDetail transform(SketchDetail detail, Coord2D from, Coord2D to) {
         switch (kind) {
+            case RESHAPE:
+                return reshape(detail, from, to);
             case RESIZE:
                 return resize(detail, from, to);
             case ROTATE:
@@ -225,6 +256,25 @@ class TransformTool implements ToolHandler {
             default:
                 return move(detail, from, to);
         }
+    }
+
+    /**
+     * A line pulled at the point where the drag began: the nearest point on it goes along with the
+     * drag, and the line either side bends smoothly to follow. The further the pull, the more of
+     * the line bends.
+     */
+    private SketchDetail reshape(SketchDetail detail, Coord2D from, Coord2D to) {
+        if (!(detail instanceof LineDetail)) {
+            return detail;
+        }
+        Coord2D grab = viewport.toSurvey(from);
+        Coord2D offset = viewport.toSurvey(to).minus(grab);
+        if (offset.x == 0 && offset.y == 0) {
+            return detail;
+        }
+        float reach =
+                Math.max(viewport.dpToSurvey(MINIMUM_REACH_DP), REACH_PER_PULL * offset.mag());
+        return ((LineDetail) detail).pulled(grab, offset, reach, viewport.dpToSurvey(END_GRAB_DP));
     }
 
     private SketchDetail move(SketchDetail detail, Coord2D from, Coord2D to) {

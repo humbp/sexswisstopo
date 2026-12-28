@@ -108,6 +108,8 @@ class CrossSectionLayer {
     private String stationNameBeingSectioned = null;
     private String toStationNameBeingSectioned = null;
     private CrossSection.Orientation orientationBeingCreated = CrossSection.Orientation.VERTICAL;
+    // how far along its leg a new cross-section is cut, or null to cut it half way along
+    private Float fractionBeingCreated = null;
 
     // State for dragging a cross-section by its handle
     private CrossSectionDetail beingMoved = null;
@@ -227,14 +229,21 @@ class CrossSectionLayer {
 
     // ********** Starting gestures from outside the view **********
 
-    void startPositioningOnLeg(Station from, Station to) {
+    /**
+     * Starts putting a cross-section on a leg. The section is cut at the point of the leg nearest
+     * to where the finger was, if that is known, rather than half way along.
+     */
+    void startPositioningOnLeg(Station from, Station to, Coord2D fingerOnView) {
         startPositioning(from, CrossSection.Orientation.VERTICAL);
         toStationNameBeingSectioned = to.getName();
+        fractionBeingCreated =
+                fingerOnView == null ? null : getFractionAlong(from, to, fingerOnView);
     }
 
     void startPositioning(Station station, CrossSection.Orientation orientation) {
         stationNameBeingSectioned = station.getName();
         toStationNameBeingSectioned = null;
+        fractionBeingCreated = null;
         orientationBeingCreated = orientation;
         state.startTemporaryTool(SketchTool.POSITION_CROSS_SECTION);
         host.showToast(R.string.sketch_position_cross_section_instruction);
@@ -408,6 +417,8 @@ class CrossSectionLayer {
         toStationNameBeingSectioned = null;
         CrossSection.Orientation orientation = orientationBeingCreated;
         orientationBeingCreated = CrossSection.Orientation.VERTICAL;
+        Float fraction = fractionBeingCreated;
+        fractionBeingCreated = null;
         if (station == null) {
             return true;
         }
@@ -419,6 +430,9 @@ class CrossSectionLayer {
         if (crossSection == null) {
             state.endTemporaryTool();
             return true;
+        }
+        if (toStation != null && fraction != null) {
+            crossSection = crossSection.withFraction(fraction);
         }
 
         CrossSectionDetail detail = new CrossSectionDetail(crossSection, touchPointOnSurvey);
@@ -590,13 +604,25 @@ class CrossSectionLayer {
      * stations can't be found.
      */
     private Float getFractionNearest(CrossSectionDetail detail, Coord2D pointOnView) {
-        Space<Coord2D> projection = state.getProjection();
         CrossSection crossSection = detail.getCrossSection();
-        if (projection == null || !crossSection.isOnLeg()) {
+        if (!crossSection.isOnLeg()) {
             return null;
         }
-        Coord2D start = projection.getStationMap().get(crossSection.getStation());
-        Coord2D end = projection.getStationMap().get(crossSection.getToStation());
+        return getFractionAlong(
+                crossSection.getStation(), crossSection.getToStation(), pointOnView);
+    }
+
+    /**
+     * How far along the leg between two stations, from 0 to 1, a point on the view is nearest to,
+     * or null if the stations can't be found.
+     */
+    private Float getFractionAlong(Station from, Station to, Coord2D pointOnView) {
+        Space<Coord2D> projection = state.getProjection();
+        if (projection == null) {
+            return null;
+        }
+        Coord2D start = projection.getStationMap().get(from);
+        Coord2D end = projection.getStationMap().get(to);
         if (start == null || end == null) {
             return null;
         }

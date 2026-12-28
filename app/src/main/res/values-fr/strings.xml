@@ -198,6 +198,7 @@
     <string name="sketch_factory_reset_message">Les options de dessin (couleur, symbole, types de traits et de surfaces, gomme) reviennent aux valeurs d\'usine et votre standard est oublié. Vos dessins ne sont pas modifiés.</string>
     <string name="sketch_factory_reset_done">Réglages d\'usine rétablis</string>
     <string name="sketch_toolbar_edit">Outil de modification</string>
+    <string name="sketch_toolbar_reshape">Remodeler les lignes</string>
     <string name="sketch_toolbar_transform_move">Déplacer un dessin</string>
     <string name="sketch_toolbar_transform_resize">Dimensionner un dessin</string>
     <string name="sketch_toolbar_transform_rotate">Orienter un dessin</string>
@@ -219,7 +220,6 @@
     <string name="sketch_erase_filter_symbols">Symboles</string>
     <string name="sketch_erase_filter_text">Textes</string>
     <string name="sketch_erase_filter_cross_sections">Coupes</string>
-    <string name="sketch_mode_menu">Menu principal</string>
     <string name="sketch_tool_wheel">Outils</string>
     <string name="sketch_pill_colour">Couleur</string>
     <string name="sketch_pill_type">Type</string>
@@ -230,6 +230,10 @@
     <string name="sketch_rail_hint">Maintenir pour utiliser, ou double-toucher pour garder actif</string>
     <string name="sketch_info_station">Station %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s : %3$.2f m, azimut %4$.1f°, inclinaison %5$.1f°</string>
+    <string name="sketch_info_line">%1$s : %2$.2f m</string>
+    <string name="sketch_info_area">%1$s : %2$.2f m², périmètre %3$.2f m</string>
+    <string name="sketch_info_symbol">Symbole : %1$s</string>
+    <string name="sketch_info_text">Texte : %1$s</string>
     <string name="sketch_mode_create">Créer</string>
     <string name="sketch_mode_modify">Modifier</string>
     <string name="sketch_mode_delete">Supprimer</string>

@@ -221,6 +221,7 @@
     <string name="sketch_factory_reset_message">The drawing options (colour, symbol, line and area types, eraser) go back to the factory values, and your standard is forgotten. Your drawings are not touched.</string>
     <string name="sketch_factory_reset_done">Factory settings restored</string>
     <string name="sketch_toolbar_edit">Edit tool</string>
+    <string name="sketch_toolbar_reshape">Reshape lines</string>
     <string name="sketch_toolbar_transform_move">Move a drawing</string>
     <string name="sketch_toolbar_transform_resize">Resize a drawing</string>
     <string name="sketch_toolbar_transform_rotate">Turn a drawing</string>
@@ -242,7 +243,6 @@
     <string name="sketch_erase_filter_symbols">Symbols</string>
     <string name="sketch_erase_filter_text">Text</string>
     <string name="sketch_erase_filter_cross_sections">Cross-sections</string>
-    <string name="sketch_mode_menu">Main menu</string>
     <string name="sketch_tool_wheel">Tools</string>
     <string name="sketch_pill_colour">Colour</string>
     <string name="sketch_pill_type">Type</string>
@@ -253,6 +253,10 @@
     <string name="sketch_rail_hint">Hold a button to use it, or double-tap to keep it on</string>
     <string name="sketch_info_station">Station %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azimuth %4$.1f°, inclination %5$.1f°</string>
+    <string name="sketch_info_line">%1$s: %2$.2f m</string>
+    <string name="sketch_info_area">%1$s: %2$.2f m², perimeter %3$.2f m</string>
+    <string name="sketch_info_symbol">Symbol: %1$s</string>
+    <string name="sketch_info_text">Text: %1$s</string>
     <string name="sketch_mode_create">Create</string>
     <string name="sketch_mode_modify">Modify</string>
     <string name="sketch_mode_delete">Delete</string>

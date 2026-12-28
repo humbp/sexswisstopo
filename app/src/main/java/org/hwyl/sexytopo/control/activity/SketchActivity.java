@@ -118,18 +118,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
     // the main menu and bar controls, which not every layout has
     private static final int[] MODE_BUTTON_IDS =
             new int[] {
-                R.id.modeMenuToggle,
-                R.id.modeCurrent,
-                R.id.modeCreate,
-                R.id.modeModify,
-                R.id.modeDelete,
-                R.id.modeManage,
-                R.id.modeSettings,
                 R.id.buttonNextMode,
                 R.id.buttonPreviousMode,
                 R.id.buttonFoldBar,
                 R.id.buttonText,
                 R.id.buttonCustomSymbol,
+                R.id.buttonReshape,
                 R.id.buttonEdit,
                 R.id.buttonTransformMove,
                 R.id.buttonTransformResize,
@@ -159,7 +153,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private SketchMode currentMode = SketchMode.CREATE;
     // when the current mode was entered or the screen shown, for the time spent in it
     private long modeSince = 0;
-    private boolean modeMenuOpen = false;
     private boolean toolbarFolded = false;
 
     // the floating controls of the portrait layout, which the landscape one doesn't have
@@ -644,10 +637,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
         } else if (itemId == R.id.buttonMenu) {
             openDisplayMenu();
             return true;
-        } else if (itemId == R.id.modeMenuToggle || itemId == R.id.modeCurrent) {
-            modeMenuOpen = !modeMenuOpen;
-            updateToolbarForMode();
-            return true;
         } else if (itemId == R.id.buttonNextMode) {
             selectMode(currentMode.next());
             return true;
@@ -691,12 +680,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
         } else if (itemId == R.id.buttonDeleteLastLeg) {
             getSurvey().undoAddLeg();
             syncWithSurvey();
-            return true;
-        }
-
-        SketchMode tappedMode = SketchMode.fromButtonId(itemId);
-        if (tappedMode != null) {
-            selectMode(tappedMode);
             return true;
         }
 
@@ -1109,7 +1092,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
     private void initialiseModes() {
         toolbarFolded = SketchPreferences.isToolbarFolded();
-        modeMenuOpen = false;
         SketchMode mode = SketchMode.forTool(SketchPreferences.getSelectedSketchTool());
         currentMode = mode != null ? mode : SketchMode.CREATE;
     }
@@ -1124,7 +1106,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
         recordModeTime();
         UsageStats.record("mode:" + mode);
         currentMode = mode;
-        modeMenuOpen = false;
         closePopUpToolbars();
         if (mode.offers(sketchView.getSketchTool())) {
             updateToolbarForMode();
@@ -1135,13 +1116,13 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
     /**
      * Shows the controls that belong to the active mode: its tools, the colours if the tool in use
-     * draws in colour, and the main menu, open or closed. Folding the bar leaves just the tool in
-     * use, and hides the colours and pickers. The layouts without a main menu are left alone.
+     * draws in colour. Folding the bar leaves just the tool in use, and hides the colours and
+     * pickers. The layouts without the bar's header are left alone.
      */
     private void updateToolbarForMode() {
         updateFloatingControls();
-        View modeCurrentButton = findViewById(R.id.modeCurrent);
-        if (modeCurrentButton == null) {
+        // the layouts without the bar's header, such as landscape, are left alone
+        if (findViewById(R.id.modeHeader) == null) {
             return;
         }
 
@@ -1183,16 +1164,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
         fold.setImageResource(toolbarFolded ? R.drawable.expand_less : R.drawable.expand_more);
         fold.setContentDescription(foldLabel);
         TooltipCompat.setTooltipText(fold, foldLabel);
-
-        ((ImageButton) modeCurrentButton).setImageResource(currentMode.getIconId());
-        modeCurrentButton.setVisibility(modeMenuOpen ? View.GONE : View.VISIBLE);
-        findViewById(R.id.modeMenuPanel).setVisibility(modeMenuOpen ? View.VISIBLE : View.GONE);
-        ((ImageButton) findViewById(R.id.modeMenuToggle))
-                .setImageResource(
-                        modeMenuOpen ? R.drawable.chevron_left : R.drawable.chevron_right);
-        for (SketchMode mode : SketchMode.values()) {
-            findViewById(mode.getButtonId()).setSelected(mode == currentMode);
-        }
     }
 
     /**
@@ -1322,7 +1293,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         } else if (railId == R.id.railErase) {
             return getLastToolInMode(SketchMode.DELETE, SketchTool.ERASE);
         } else if (railId == R.id.railModify) {
-            return getLastToolInMode(SketchMode.MODIFY, SketchTool.EDIT);
+            return getLastToolInMode(SketchMode.MODIFY, SketchTool.RESHAPE);
         } else if (railId == R.id.railZoom) {
             return SketchTool.ZOOM;
         } else if (railId == R.id.railInfo) {
@@ -1394,7 +1365,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
                     boolean wasTap = now - railDownTime <= RAIL_TAP_MILLIS;
                     railLastTapId = wasTap ? railId : 0;
                     railLastTapEnd = now;
-                    goBackTo(railBaseMode, railBaseTool);
+                    // a step still waiting for a touch, such as placing a cross-section, must not
+                    // be lost by letting go of the button
+                    if (!sketchView.getSketchTool().isOneUse()) {
+                        goBackTo(railBaseMode, railBaseTool);
+                    }
                     if (wasTap && !railHintShown) {
                         railHintShown = true;
                         showSimpleToast(R.string.sketch_rail_hint);

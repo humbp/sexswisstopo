@@ -198,6 +198,7 @@
     <string name="sketch_factory_reset_message">As opções de desenho (cor, símbolo, tipos de linha e de área, borracha) voltam aos valores de fábrica e o seu padrão é esquecido. Os desenhos não são alterados.</string>
     <string name="sketch_factory_reset_done">Definições de fábrica repostas</string>
     <string name="sketch_toolbar_edit">Ferramenta de edição</string>
+    <string name="sketch_toolbar_reshape">Remodelar linhas</string>
     <string name="sketch_toolbar_transform_move">Mover um desenho</string>
     <string name="sketch_toolbar_transform_resize">Redimensionar um desenho</string>
     <string name="sketch_toolbar_transform_rotate">Rodar um desenho</string>
@@ -219,7 +220,6 @@
     <string name="sketch_erase_filter_symbols">Símbolos</string>
     <string name="sketch_erase_filter_text">Textos</string>
     <string name="sketch_erase_filter_cross_sections">Secções</string>
-    <string name="sketch_mode_menu">Menu principal</string>
     <string name="sketch_tool_wheel">Ferramentas</string>
     <string name="sketch_pill_colour">Cor</string>
     <string name="sketch_pill_type">Tipo</string>
@@ -230,6 +230,10 @@
     <string name="sketch_rail_hint">Mantenha premido para usar, ou toque duas vezes para deixar ativo</string>
     <string name="sketch_info_station">Estação %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azimute %4$.1f°, inclinação %5$.1f°</string>
+    <string name="sketch_info_line">%1$s: %2$.2f m</string>
+    <string name="sketch_info_area">%1$s: %2$.2f m², perímetro %3$.2f m</string>
+    <string name="sketch_info_symbol">Símbolo: %1$s</string>
+    <string name="sketch_info_text">Texto: %1$s</string>
     <string name="sketch_mode_create">Criar</string>
     <string name="sketch_mode_modify">Modificar</string>
     <string name="sketch_mode_delete">Eliminar</string>

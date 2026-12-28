@@ -13,19 +13,26 @@ import org.hwyl.sexytopo.R;
 
 public enum SketchTool {
     MOVE(R.id.buttonMove, OFFERS_DETAIL_MENU, OPENS_LINKED_SURVEYS),
-    LINE(R.id.buttonLine, USES_COLOUR, DRAWS_PATH, OFFERS_DETAIL_MENU),
-    AREA(R.id.buttonArea, USES_COLOUR, DRAWS_PATH, OFFERS_DETAIL_MENU),
+    // the tools that draw do not offer the menu of what is under the finger, as a pause while
+    // drawing along an existing border would be taken for a long press on it
+    LINE(R.id.buttonLine, USES_COLOUR, DRAWS_PATH),
+    AREA(R.id.buttonArea, USES_COLOUR, DRAWS_PATH),
     ERASE(R.id.buttonErase),
-    SYMBOL(R.id.buttonSymbol, USES_COLOUR, OFFERS_DETAIL_MENU),
+    SYMBOL(R.id.buttonSymbol, USES_COLOUR),
     /** Stamps a symbol the user drew, in the colours it was drawn in. */
     CUSTOM_SYMBOL(R.id.buttonCustomSymbol),
-    TEXT(R.id.buttonText, USES_COLOUR, OFFERS_DETAIL_MENU),
+    TEXT(R.id.buttonText, USES_COLOUR),
     /** Opens the context menu of whatever is tapped, to reshape, move, resize or change it. */
     EDIT(R.id.buttonEdit, OFFERS_DETAIL_MENU),
     /** Puts a cross-section on the station or leg that is tapped. */
     CROSS_SECTION(R.id.buttonCrossSection),
     /** Deletes the whole of whatever is tapped, never just a fragment. */
     DELETE_INSTANCE(R.id.buttonDeleteInstance),
+    /**
+     * Picks a line by a tap, which keeps it highlighted, and then reshapes it by a drag that starts
+     * on it. A drag that starts elsewhere pans.
+     */
+    RESHAPE(R.id.buttonReshape),
     /** Picks a piece of the drawing, then moves it by a drag that starts anywhere. */
     TRANSFORM_MOVE(R.id.buttonTransformMove),
     /** Picks a piece of the drawing, then resizes it by a drag that starts anywhere. */

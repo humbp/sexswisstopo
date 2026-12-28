@@ -8,7 +8,6 @@ import org.hwyl.sexytopo.R;
  */
 public enum SketchMode {
     CREATE(
-            R.id.modeCreate,
             R.string.sketch_mode_create,
             R.drawable.add,
             SketchTool.LINE,
@@ -21,11 +20,11 @@ public enum SketchMode {
                 R.id.buttonCrossSection
             }),
     MODIFY(
-            R.id.modeModify,
             R.string.sketch_mode_modify,
             R.drawable.select,
-            SketchTool.MOVE,
+            SketchTool.RESHAPE,
             new int[] {
+                R.id.buttonReshape,
                 R.id.buttonMove,
                 R.id.buttonEdit,
                 R.id.buttonTransformMove,
@@ -33,41 +32,31 @@ public enum SketchMode {
                 R.id.buttonTransformRotate
             }),
     DELETE(
-            R.id.modeDelete,
             R.string.sketch_mode_delete,
             R.drawable.bin,
             SketchTool.ERASE,
             new int[] {R.id.buttonErase, R.id.buttonDeleteInstance, R.id.buttonDeleteDrawing}),
     MANAGE(
-            R.id.modeManage,
             R.string.sketch_mode_manage,
             R.drawable.manage,
             SketchTool.GALLERY_MOVE,
             new int[] {R.id.buttonGalleryMove, R.id.buttonGalleryReset, R.id.buttonGalleryStyle}),
     SETTINGS(
-            R.id.modeSettings,
             R.string.sketch_mode_settings,
             R.drawable.settings,
             SketchTool.MOVE,
             new int[] {R.id.buttonMenu, R.id.buttonSaveStandard, R.id.buttonFactoryReset});
 
-    private final int buttonId;
     private final int labelId;
     private final int iconId;
     private final SketchTool defaultTool;
     private final int[] toolButtonIds;
 
-    SketchMode(int buttonId, int labelId, int iconId, SketchTool defaultTool, int[] toolButtonIds) {
-        this.buttonId = buttonId;
+    SketchMode(int labelId, int iconId, SketchTool defaultTool, int[] toolButtonIds) {
         this.labelId = labelId;
         this.iconId = iconId;
         this.defaultTool = defaultTool;
         this.toolButtonIds = toolButtonIds;
-    }
-
-    /** The id of this mode's entry in the main menu. */
-    public int getButtonId() {
-        return buttonId;
     }
 
     public int getLabelId() {
@@ -106,16 +95,6 @@ public enum SketchMode {
         return modes[(ordinal() + modes.length - 1) % modes.length];
     }
 
-    /** The mode whose entry in the main menu has this id, or null if there is none. */
-    public static SketchMode fromButtonId(int id) {
-        for (SketchMode mode : values()) {
-            if (mode.buttonId == id) {
-                return mode;
-            }
-        }
-        return null;
-    }
-
     /** The mode a tool is offered in, or null for tools that are not on the toolbar. */
     public static SketchMode forTool(SketchTool tool) {
         switch (tool) {
@@ -127,6 +106,7 @@ public enum SketchMode {
             case CROSS_SECTION:
                 return CREATE;
             case MOVE:
+            case RESHAPE:
             case EDIT:
             case SELECT:
             case TRANSFORM_MOVE:

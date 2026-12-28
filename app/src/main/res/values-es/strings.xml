@@ -198,6 +198,7 @@
     <string name="sketch_factory_reset_message">Las opciones de dibujo (color, símbolo, tipos de línea y de área, goma) vuelven a los valores de fábrica y se olvida tu estándar. Tus dibujos no se tocan.</string>
     <string name="sketch_factory_reset_done">Ajustes de fábrica restablecidos</string>
     <string name="sketch_toolbar_edit">Herramienta de edición</string>
+    <string name="sketch_toolbar_reshape">Remodelar líneas</string>
     <string name="sketch_toolbar_transform_move">Mover un dibujo</string>
     <string name="sketch_toolbar_transform_resize">Cambiar el tamaño de un dibujo</string>
     <string name="sketch_toolbar_transform_rotate">Girar un dibujo</string>
@@ -219,7 +220,6 @@
     <string name="sketch_erase_filter_symbols">Símbolos</string>
     <string name="sketch_erase_filter_text">Textos</string>
     <string name="sketch_erase_filter_cross_sections">Secciones</string>
-    <string name="sketch_mode_menu">Menú principal</string>
     <string name="sketch_tool_wheel">Herramientas</string>
     <string name="sketch_pill_colour">Color</string>
     <string name="sketch_pill_type">Tipo</string>
@@ -230,6 +230,10 @@
     <string name="sketch_rail_hint">Mantén pulsado para usarlo, o toca dos veces para dejarlo activo</string>
     <string name="sketch_info_station">Estación %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, acimut %4$.1f°, inclinación %5$.1f°</string>
+    <string name="sketch_info_line">%1$s: %2$.2f m</string>
+    <string name="sketch_info_area">%1$s: %2$.2f m², perímetro %3$.2f m</string>
+    <string name="sketch_info_symbol">Símbolo: %1$s</string>
+    <string name="sketch_info_text">Texto: %1$s</string>
     <string name="sketch_mode_create">Crear</string>
     <string name="sketch_mode_modify">Modificar</string>
     <string name="sketch_mode_delete">Eliminar</string>

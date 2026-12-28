@@ -101,6 +101,9 @@ public class SketchView extends View {
 
     private final ViewHost host = new ViewHost();
 
+    // where a leg was last tapped or pressed on the view, for cutting a cross-section there
+    private Coord2D legTouchOnView = null;
+
     private final CrossSectionLayer crossSections =
             new CrossSectionLayer(
                     viewport, state, surveyDataRenderer, () -> activity.isDebugMode(), host);
@@ -129,6 +132,9 @@ public class SketchView extends View {
     private final TransformTool transformRotateTool =
             new TransformTool(
                     TransformTool.Kind.ROTATE, viewport, state, sketchRenderer, host, moveTool);
+    private final TransformTool reshapeTool =
+            new TransformTool(
+                    TransformTool.Kind.RESHAPE, viewport, state, sketchRenderer, host, moveTool);
     private final MoveDetailTool moveDetailTool =
             new MoveDetailTool(viewport, state, sketchRenderer, host);
     private final ResizeDetailTool resizeDetailTool =
@@ -153,6 +159,7 @@ public class SketchView extends View {
         handlers.put(SketchTool.ZOOM, zoomTool);
         handlers.put(SketchTool.CROSS_SECTION, moveTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
+        handlers.put(SketchTool.RESHAPE, reshapeTool);
         handlers.put(SketchTool.TRANSFORM_MOVE, transformMoveTool);
         handlers.put(SketchTool.TRANSFORM_RESIZE, transformResizeTool);
         handlers.put(SketchTool.TRANSFORM_ROTATE, transformRotateTool);
@@ -260,6 +267,9 @@ public class SketchView extends View {
         if (sketchTool != SketchTool.GALLERY_MOVE) {
             galleryMoveTool.deselect();
         }
+        if (sketchTool != SketchTool.RESHAPE) {
+            reshapeTool.deselect();
+        }
         if (sketchTool != SketchTool.TRANSFORM_MOVE) {
             transformMoveTool.deselect();
         }
@@ -356,7 +366,9 @@ public class SketchView extends View {
     }
 
     public void handleNewLegCrossSection(Station from, Station to) {
-        crossSections.startPositioningOnLeg(from, to);
+        // the section is cut where the leg was tapped or pressed, not half way along
+        crossSections.startPositioningOnLeg(from, to, legTouchOnView);
+        legTouchOnView = null;
     }
 
     public void launchCrossSectionEditor(CrossSectionDetail detail) {
@@ -438,6 +450,7 @@ public class SketchView extends View {
             eraseTool.cancel();
             deleteInstanceTool.cancel();
             galleryMoveTool.cancel();
+            reshapeTool.cancel();
             transformMoveTool.cancel();
             transformResizeTool.cancel();
             transformRotateTool.cancel();
@@ -524,6 +537,7 @@ public class SketchView extends View {
             return false;
         }
         state.getSketch().abandonActivePath();
+        legTouchOnView = touchPointOnView;
         LegContextMenu.show(
                 this, (int) event.getX(), (int) event.getY(), activity, from, leg.getDestination());
         menuShownInThisTouch = true;
@@ -912,8 +926,10 @@ public class SketchView extends View {
     }
 
     /**
-     * Tells what the finger is on, for the info tool: the name of a station, or the length, azimuth
-     * and inclination of a leg. A tap on nothing says nothing.
+     * Tells what the finger is on, for the info tool: the name of a station, what a line, area,
+     * symbol or text is (with the length of a line, and the surface and perimeter of an area), or
+     * the length, azimuth and inclination of a leg. A tap on an area away from its edge describes
+     * the area, but only once nothing nearer was found. A tap on nothing says nothing.
      */
     private void showInfoAt(MotionEvent motionEvent) {
         Coord2D touchPointOnView = new Coord2D(motionEvent.getX(), motionEvent.getY());
@@ -922,23 +938,75 @@ public class SketchView extends View {
         if (station != null) {
             text = getContext().getString(R.string.sketch_info_station, station.getName());
         } else {
-            Leg leg = selector.findLegAt(touchPointOnView);
-            Station from = leg == null ? null : state.getSurvey().getOriginatingStation(leg);
-            if (from != null) {
-                text =
-                        getContext()
-                                .getString(
-                                        R.string.sketch_info_leg,
-                                        from.getName(),
-                                        leg.getDestination().getName(),
-                                        leg.getDistance(),
-                                        leg.getAzimuth(),
-                                        leg.getInclination());
+            SketchDetail detail = selector.findDetailAt(touchPointOnView);
+            if (detail != null) {
+                text = describeDetail(detail);
+            }
+            if (text == null) {
+                text = describeLegAt(touchPointOnView);
+            }
+            if (text == null) {
+                AreaDetail area = selector.findAreaUnder(touchPointOnView);
+                text = area == null ? null : describeDetail(area);
             }
         }
         if (text != null) {
             Toast.makeText(getContext(), text, Toast.LENGTH_LONG).show();
         }
+    }
+
+    private String describeLegAt(Coord2D touchPointOnView) {
+        Leg leg = selector.findLegAt(touchPointOnView);
+        Station from = leg == null ? null : state.getSurvey().getOriginatingStation(leg);
+        if (from == null) {
+            return null;
+        }
+        return getContext()
+                .getString(
+                        R.string.sketch_info_leg,
+                        from.getName(),
+                        leg.getDestination().getName(),
+                        leg.getDistance(),
+                        leg.getAzimuth(),
+                        leg.getInclination());
+    }
+
+    /** What a detail is and how big it is, in metres, or null for the kinds that say nothing. */
+    private String describeDetail(SketchDetail detail) {
+        Context context = getContext();
+        if (detail instanceof LineDetail) {
+            LineDetail line = (LineDetail) detail;
+            return context.getString(
+                    R.string.sketch_info_line,
+                    context.getString(line.getLineType().getStringId()),
+                    getLength(line.getPath(), line.isClosed()));
+        } else if (detail instanceof AreaDetail) {
+            AreaDetail area = (AreaDetail) detail;
+            return context.getString(
+                    R.string.sketch_info_area,
+                    context.getString(area.getAreaType().getStringId()),
+                    area.toRegion().getArea(),
+                    getLength(area.getOutline(), true));
+        } else if (detail instanceof SymbolDetail) {
+            Symbol symbol = ((SymbolDetail) detail).getSymbol();
+            return context.getString(
+                    R.string.sketch_info_symbol, context.getString(symbol.getStringId()));
+        } else if (detail instanceof TextDetail) {
+            return context.getString(R.string.sketch_info_text, ((TextDetail) detail).getText());
+        }
+        return null;
+    }
+
+    /** The length of a path in metres, with the closing segment back to the start if closed. */
+    private static float getLength(List<Coord2D> path, boolean isClosed) {
+        float length = 0;
+        for (int i = 1; i < path.size(); i++) {
+            length += path.get(i).minus(path.get(i - 1)).mag();
+        }
+        if (isClosed && path.size() > 2) {
+            length += path.get(0).minus(path.get(path.size() - 1)).mag();
+        }
+        return length;
     }
 
     /**
@@ -1043,6 +1111,7 @@ public class SketchView extends View {
         Leg leg = selector.findLegAt(touchPointOnView);
         Station from = leg == null ? null : state.getSurvey().getOriginatingStation(leg);
         if (from != null) {
+            legTouchOnView = touchPointOnView;
             handleNewLegCrossSection(from, leg.getDestination());
             return;
         }

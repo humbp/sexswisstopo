@@ -198,6 +198,12 @@
     <string name="sketch_factory_reset_message">As opções de desenho (cor, símbolo, tipos de linha e de área, borracha) voltam aos valores de fábrica e o seu padrão é esquecido. Os desenhos não são alterados.</string>
     <string name="sketch_factory_reset_done">Definições de fábrica repostas</string>
     <string name="sketch_toolbar_edit">Ferramenta de edição</string>
+    <string name="sketch_toolbar_transform_move">Mover um desenho</string>
+    <string name="sketch_toolbar_transform_resize">Redimensionar um desenho</string>
+    <string name="sketch_toolbar_transform_rotate">Rodar um desenho</string>
+    <string name="sketch_transform_move_instruction">Arraste em qualquer sítio para o mover</string>
+    <string name="sketch_transform_resize_instruction">Arraste para a direita ou para cima para aumentar, para a esquerda ou para baixo para reduzir</string>
+    <string name="sketch_transform_rotate_instruction">Arraste à volta para o rodar</string>
     <string name="sketch_toolbar_cross_section">Ferramenta de secção</string>
     <string name="sketch_toolbar_delete_instance">Eliminar um elemento</string>
     <string name="sketch_toolbar_delete_drawing">Eliminar todo o desenho</string>

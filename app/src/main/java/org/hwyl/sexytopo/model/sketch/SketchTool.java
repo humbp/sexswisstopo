@@ -26,6 +26,12 @@ public enum SketchTool {
     CROSS_SECTION(R.id.buttonCrossSection),
     /** Deletes the whole of whatever is tapped, never just a fragment. */
     DELETE_INSTANCE(R.id.buttonDeleteInstance),
+    /** Picks a piece of the drawing, then moves it by a drag that starts anywhere. */
+    TRANSFORM_MOVE(R.id.buttonTransformMove),
+    /** Picks a piece of the drawing, then resizes it by a drag that starts anywhere. */
+    TRANSFORM_RESIZE(R.id.buttonTransformResize),
+    /** Picks a piece of the drawing, then turns it by a drag round it. */
+    TRANSFORM_ROTATE(R.id.buttonTransformRotate),
     /** Selects a branch of the survey, a gallery, and drags it with what is drawn around it. */
     GALLERY_MOVE(R.id.buttonGalleryMove),
     // not currently on the toolbar

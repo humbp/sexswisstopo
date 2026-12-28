@@ -221,6 +221,12 @@
     <string name="sketch_factory_reset_message">The drawing options (colour, symbol, line and area types, eraser) go back to the factory values, and your standard is forgotten. Your drawings are not touched.</string>
     <string name="sketch_factory_reset_done">Factory settings restored</string>
     <string name="sketch_toolbar_edit">Edit tool</string>
+    <string name="sketch_toolbar_transform_move">Move a drawing</string>
+    <string name="sketch_toolbar_transform_resize">Resize a drawing</string>
+    <string name="sketch_toolbar_transform_rotate">Turn a drawing</string>
+    <string name="sketch_transform_move_instruction">Drag anywhere to move it</string>
+    <string name="sketch_transform_resize_instruction">Drag right or up to enlarge it, left or down to shrink it</string>
+    <string name="sketch_transform_rotate_instruction">Drag round it to turn it</string>
     <string name="sketch_toolbar_cross_section">Cross-section tool</string>
     <string name="sketch_toolbar_delete_instance">Delete one item</string>
     <string name="sketch_toolbar_delete_drawing">Delete the whole drawing</string>

@@ -198,6 +198,12 @@
     <string name="sketch_factory_reset_message">Opcje rysowania (kolor, symbol, typy linii i obszarów, gumka) wracają do wartości fabrycznych, a Twoje ustawienia domyślne zostają zapomniane. Rysunki pozostają bez zmian.</string>
     <string name="sketch_factory_reset_done">Przywrócono ustawienia fabryczne</string>
     <string name="sketch_toolbar_edit">Narzędzie edycji</string>
+    <string name="sketch_toolbar_transform_move">Przesuń rysunek</string>
+    <string name="sketch_toolbar_transform_resize">Zmień rozmiar rysunku</string>
+    <string name="sketch_toolbar_transform_rotate">Obróć rysunek</string>
+    <string name="sketch_transform_move_instruction">Przeciągnij w dowolnym miejscu, aby przesunąć</string>
+    <string name="sketch_transform_resize_instruction">Przeciągnij w prawo lub w górę, aby powiększyć, w lewo lub w dół, aby zmniejszyć</string>
+    <string name="sketch_transform_rotate_instruction">Przeciągnij wokół, aby obrócić</string>
     <string name="sketch_toolbar_cross_section">Narzędzie przekroju</string>
     <string name="sketch_toolbar_delete_instance">Usuń jeden element</string>
     <string name="sketch_toolbar_delete_drawing">Usuń cały rysunek</string>

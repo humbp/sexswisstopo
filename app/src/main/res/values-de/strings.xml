@@ -198,6 +198,12 @@
     <string name="sketch_factory_reset_message">Die Zeichenoptionen (Farbe, Symbol, Linien- und Flächentypen, Radierer) kehren zu den Werkswerten zurück, dein Standard geht verloren. Deine Zeichnungen bleiben unverändert.</string>
     <string name="sketch_factory_reset_done">Werkseinstellungen wiederhergestellt</string>
     <string name="sketch_toolbar_edit">Bearbeiten-Werkzeug</string>
+    <string name="sketch_toolbar_transform_move">Zeichnung verschieben</string>
+    <string name="sketch_toolbar_transform_resize">Zeichnung skalieren</string>
+    <string name="sketch_toolbar_transform_rotate">Zeichnung drehen</string>
+    <string name="sketch_transform_move_instruction">Beliebig ziehen, um zu verschieben</string>
+    <string name="sketch_transform_resize_instruction">Nach rechts oder oben ziehen vergrößert, nach links oder unten verkleinert</string>
+    <string name="sketch_transform_rotate_instruction">Um die Zeichnung herum ziehen, um sie zu drehen</string>
     <string name="sketch_toolbar_cross_section">Querschnitt-Werkzeug</string>
     <string name="sketch_toolbar_delete_instance">Ein Element löschen</string>
     <string name="sketch_toolbar_delete_drawing">Ganze Zeichnung löschen</string>

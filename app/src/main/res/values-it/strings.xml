@@ -198,6 +198,12 @@
     <string name="sketch_factory_reset_message">Le opzioni di disegno (colore, simbolo, tipi di linea e di area, gomma) tornano ai valori di fabbrica e il tuo standard viene dimenticato. I disegni non vengono toccati.</string>
     <string name="sketch_factory_reset_done">Impostazioni di fabbrica ripristinate</string>
     <string name="sketch_toolbar_edit">Strumento di modifica</string>
+    <string name="sketch_toolbar_transform_move">Sposta un disegno</string>
+    <string name="sketch_toolbar_transform_resize">Ridimensiona un disegno</string>
+    <string name="sketch_toolbar_transform_rotate">Ruota un disegno</string>
+    <string name="sketch_transform_move_instruction">Trascina ovunque per spostarlo</string>
+    <string name="sketch_transform_resize_instruction">Trascina a destra o in alto per ingrandire, a sinistra o in basso per ridurre</string>
+    <string name="sketch_transform_rotate_instruction">Trascina intorno per ruotarlo</string>
     <string name="sketch_toolbar_cross_section">Strumento sezione</string>
     <string name="sketch_toolbar_delete_instance">Elimina un elemento</string>
     <string name="sketch_toolbar_delete_drawing">Elimina tutto il disegno</string>

@@ -25,7 +25,13 @@ public enum SketchMode {
             R.string.sketch_mode_modify,
             R.drawable.select,
             SketchTool.MOVE,
-            new int[] {R.id.buttonMove, R.id.buttonEdit}),
+            new int[] {
+                R.id.buttonMove,
+                R.id.buttonEdit,
+                R.id.buttonTransformMove,
+                R.id.buttonTransformResize,
+                R.id.buttonTransformRotate
+            }),
     DELETE(
             R.id.modeDelete,
             R.string.sketch_mode_delete,
@@ -123,6 +129,9 @@ public enum SketchMode {
             case MOVE:
             case EDIT:
             case SELECT:
+            case TRANSFORM_MOVE:
+            case TRANSFORM_RESIZE:
+            case TRANSFORM_ROTATE:
                 return MODIFY;
             case ERASE:
             case DELETE_INSTANCE:

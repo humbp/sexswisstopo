@@ -198,6 +198,12 @@
     <string name="sketch_factory_reset_message">Les options de dessin (couleur, symbole, types de traits et de surfaces, gomme) reviennent aux valeurs d\'usine et votre standard est oublié. Vos dessins ne sont pas modifiés.</string>
     <string name="sketch_factory_reset_done">Réglages d\'usine rétablis</string>
     <string name="sketch_toolbar_edit">Outil de modification</string>
+    <string name="sketch_toolbar_transform_move">Déplacer un dessin</string>
+    <string name="sketch_toolbar_transform_resize">Dimensionner un dessin</string>
+    <string name="sketch_toolbar_transform_rotate">Orienter un dessin</string>
+    <string name="sketch_transform_move_instruction">Faites glisser n\'importe où pour le déplacer</string>
+    <string name="sketch_transform_resize_instruction">Glissez à droite ou vers le haut pour agrandir, à gauche ou vers le bas pour réduire</string>
+    <string name="sketch_transform_rotate_instruction">Glissez autour du dessin pour le tourner</string>
     <string name="sketch_toolbar_cross_section">Outil de coupe</string>
     <string name="sketch_toolbar_delete_instance">Supprimer un élément</string>
     <string name="sketch_toolbar_delete_drawing">Supprimer tout le dessin</string>

@@ -118,6 +118,15 @@ public class SketchView extends View {
     private final SelectTool selectTool = new SelectTool(state, selector, host);
     private final GalleryTool galleryMoveTool =
             new GalleryTool(viewport, state, selector, host, moveTool);
+    private final TransformTool transformMoveTool =
+            new TransformTool(
+                    TransformTool.Kind.MOVE, viewport, state, sketchRenderer, host, moveTool);
+    private final TransformTool transformResizeTool =
+            new TransformTool(
+                    TransformTool.Kind.RESIZE, viewport, state, sketchRenderer, host, moveTool);
+    private final TransformTool transformRotateTool =
+            new TransformTool(
+                    TransformTool.Kind.ROTATE, viewport, state, sketchRenderer, host, moveTool);
     private final MoveDetailTool moveDetailTool =
             new MoveDetailTool(viewport, state, sketchRenderer, host);
     private final ResizeDetailTool resizeDetailTool =
@@ -140,6 +149,9 @@ public class SketchView extends View {
         handlers.put(SketchTool.EDIT, moveTool);
         handlers.put(SketchTool.CROSS_SECTION, moveTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
+        handlers.put(SketchTool.TRANSFORM_MOVE, transformMoveTool);
+        handlers.put(SketchTool.TRANSFORM_RESIZE, transformResizeTool);
+        handlers.put(SketchTool.TRANSFORM_ROTATE, transformRotateTool);
         handlers.put(SketchTool.SYMBOL, symbolTool);
         handlers.put(SketchTool.CUSTOM_SYMBOL, customSymbolTool);
         handlers.put(SketchTool.TEXT, textTool);
@@ -238,6 +250,15 @@ public class SketchView extends View {
     public void setSketchTool(SketchTool sketchTool) {
         if (sketchTool != SketchTool.GALLERY_MOVE) {
             galleryMoveTool.deselect();
+        }
+        if (sketchTool != SketchTool.TRANSFORM_MOVE) {
+            transformMoveTool.deselect();
+        }
+        if (sketchTool != SketchTool.TRANSFORM_RESIZE) {
+            transformResizeTool.deselect();
+        }
+        if (sketchTool != SketchTool.TRANSFORM_ROTATE) {
+            transformRotateTool.deselect();
         }
         state.setSketchTool(sketchTool);
     }
@@ -408,6 +429,9 @@ public class SketchView extends View {
             eraseTool.cancel();
             deleteInstanceTool.cancel();
             galleryMoveTool.cancel();
+            transformMoveTool.cancel();
+            transformResizeTool.cancel();
+            transformRotateTool.cancel();
             return true;
         }
 

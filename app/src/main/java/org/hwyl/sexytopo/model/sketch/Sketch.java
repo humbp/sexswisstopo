@@ -52,6 +52,9 @@ public class Sketch extends Shape {
     // how far each moved part of the survey is shifted in this drawing, by its first station's name
     private final Map<String, Coord2D> galleryOffsets = new LinkedHashMap<>();
 
+    // how to tell which gallery a new detail belongs to; not part of the sketch's saved state
+    private Function<SketchDetail, String> layerResolver;
+
     private float crossSectionScale = DEFAULT_XSECTION_SCALE;
 
     private boolean isSaved = true;
@@ -158,10 +161,37 @@ public class Sketch extends Shape {
     }
 
     private void addSketchDetail(SketchDetail sketchDetail) {
+        if (sketchDetail instanceof DeletedDetail) {
+            for (SketchDetail replacement :
+                    ((DeletedDetail) sketchDetail).getReplacementDetails()) {
+                assignLayer(replacement);
+            }
+        } else {
+            assignLayer(sketchDetail);
+        }
         setSaved(false);
         sketchHistory.add(sketchDetail);
         undoneHistory.clear();
         updateBoundingBox(sketchDetail);
+    }
+
+    /**
+     * Say how to tell which gallery a new detail belongs to, as the name of the station it is drawn
+     * beside. Without it, details are not tied to a gallery when they are drawn.
+     */
+    public void setLayerResolver(Function<SketchDetail, String> layerResolver) {
+        this.layerResolver = layerResolver;
+    }
+
+    private void assignLayer(SketchDetail detail) {
+        if (layerResolver == null
+                || detail.getLayer() != null
+                || detail instanceof GalleryMove
+                || detail instanceof DeletedDetail
+                || detail instanceof CrossSectionDetail) {
+            return;
+        }
+        detail.setLayer(layerResolver.apply(detail));
     }
 
     // Drops the in-progress path without committing it to the sketch or undo history.
@@ -701,6 +731,9 @@ public class Sketch extends Shape {
      */
     public void deleteDetails(
             List<SketchDetail> sketchDetails, List<SketchDetail> replacementDetails) {
+        for (SketchDetail replacement : replacementDetails) {
+            assignLayer(replacement);
+        }
         DeletedDetail deletedDetail = new DeletedDetail(sketchDetails, replacementDetails);
         if (groupedDeletion != null && isLastInHistory(groupedDeletion)) {
             deletedDetail = groupedDeletion.followedBy(deletedDetail);
@@ -753,7 +786,9 @@ public class Sketch extends Shape {
         List<SketchDetail> moved = new ArrayList<>();
         for (Map.Entry<SketchDetail, Coord2D> entry : shifts.entrySet()) {
             original.add(entry.getKey());
-            moved.add(entry.getKey().translate(entry.getValue()));
+            SketchDetail copy = entry.getKey().translate(entry.getValue());
+            copy.setLayer(entry.getKey().getLayer());
+            moved.add(copy);
         }
         GalleryMove galleryMove = new GalleryMove(deltas, new DeletedDetail(original, moved));
         applyGalleryMove(galleryMove, true);

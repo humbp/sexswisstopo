@@ -34,6 +34,7 @@ public class SketchJsonTranslater {
     public static final String AREA_TYPE_TAG = "area-type";
     public static final String LINE_TYPE_TAG = "line-type";
     public static final String HOLES_TAG = "holes";
+    public static final String LAYER_TAG = "layer";
     public static final String POINTS_TAG = "points";
     public static final String COLOUR_TAG = "colour";
     public static final String SYMBOLS_TAG = "symbols";
@@ -233,6 +234,10 @@ public class SketchJsonTranslater {
         }
         json.put(POINTS_TAG, points);
 
+        if (lineDetail.getLayer() != null) {
+            json.put(LAYER_TAG, lineDetail.getLayer());
+        }
+
         return json;
     }
 
@@ -247,7 +252,9 @@ public class SketchJsonTranslater {
             path.add(toCoord2D(object));
         }
 
-        return new LineDetail(path, colour, lineType);
+        LineDetail lineDetail = new LineDetail(path, colour, lineType);
+        lineDetail.setLayer(json.optString(LAYER_TAG, null));
+        return lineDetail;
     }
 
     public static JSONObject toJson(AreaDetail areaDetail) throws JSONException {
@@ -264,6 +271,10 @@ public class SketchJsonTranslater {
                 holes.put(toJson(hole));
             }
             json.put(HOLES_TAG, holes);
+        }
+
+        if (areaDetail.getLayer() != null) {
+            json.put(LAYER_TAG, areaDetail.getLayer());
         }
 
         return json;
@@ -293,7 +304,9 @@ public class SketchJsonTranslater {
             }
         }
 
-        return new AreaDetail(outline, holes, areaType, colour);
+        AreaDetail areaDetail = new AreaDetail(outline, holes, areaType, colour);
+        areaDetail.setLayer(json.optString(LAYER_TAG, null));
+        return areaDetail;
     }
 
     private static List<Coord2D> toContour(JSONArray array) throws JSONException {
@@ -316,6 +329,10 @@ public class SketchJsonTranslater {
             json.put(ANGLE_TAG, symbolDetail.getAngle());
         }
 
+        if (symbolDetail.getLayer() != null) {
+            json.put(LAYER_TAG, symbolDetail.getLayer());
+        }
+
         return json;
     }
 
@@ -329,6 +346,7 @@ public class SketchJsonTranslater {
         float angle = (float) (json.has(ANGLE_TAG) ? json.getDouble(ANGLE_TAG) : 0);
 
         SymbolDetail symbolDetail = new SymbolDetail(location, symbol, colour, size, angle);
+        symbolDetail.setLayer(json.optString(LAYER_TAG, null));
         return symbolDetail;
     }
 
@@ -340,6 +358,10 @@ public class SketchJsonTranslater {
         json.put(COLOUR_TAG, textDetail.getColour().toString());
         json.put(SIZE_TAG, textDetail.getSize());
 
+        if (textDetail.getLayer() != null) {
+            json.put(LAYER_TAG, textDetail.getLayer());
+        }
+
         return json;
     }
 
@@ -349,6 +371,7 @@ public class SketchJsonTranslater {
         String text = json.getString(TEXT_TAG);
         float scale = (float) (json.has(SIZE_TAG) ? json.getDouble(SIZE_TAG) : 0);
         TextDetail textDetail = new TextDetail(location, text, colour, scale);
+        textDetail.setLayer(json.optString(LAYER_TAG, null));
 
         return textDetail;
     }

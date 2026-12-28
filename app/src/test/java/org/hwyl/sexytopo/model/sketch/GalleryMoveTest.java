@@ -95,4 +95,47 @@ public class GalleryMoveTest {
         Assert.assertEquals(new Coord2D(10, 5), sketch.getGalleryOffsets().get("B"));
         Assert.assertEquals(new Coord2D(1, 1), sketch.getGalleryOffsets().get("C"));
     }
+
+    @Test
+    public void testNewDetailsAreTiedToTheStationTheResolverNames() {
+        Sketch sketch = new Sketch();
+        sketch.setLayerResolver(detail -> "B");
+        sketch.addTextDetail(new Coord2D(1, 1), "text", Colour.BLACK, 1);
+
+        Assert.assertEquals("B", sketch.getTextDetails().get(0).getLayer());
+    }
+
+    @Test
+    public void testDetailsDrawnWithoutAResolverAreNotTied() {
+        Sketch sketch = new Sketch();
+        sketch.addTextDetail(new Coord2D(1, 1), "text", Colour.BLACK, 1);
+
+        Assert.assertNull(sketch.getTextDetails().get(0).getLayer());
+    }
+
+    @Test
+    public void testMovedDetailsKeepTheirLayer() {
+        Sketch sketch = new Sketch();
+        sketch.setLayerResolver(detail -> "B");
+        sketch.addTextDetail(new Coord2D(1, 1), "text", Colour.BLACK, 1);
+        TextDetail text = sketch.getTextDetails().get(0);
+
+        sketch.moveGallery("B", new Coord2D(2, 2), Collections.singletonList(text));
+
+        Assert.assertEquals(1, sketch.getTextDetails().size());
+        Assert.assertEquals("B", sketch.getTextDetails().get(0).getLayer());
+    }
+
+    @Test
+    public void testLayersSurviveAJsonRoundTrip() throws Exception {
+        Survey survey = new Survey();
+        Sketch sketch = new Sketch();
+        sketch.setLayerResolver(detail -> "B");
+        sketch.addTextDetail(new Coord2D(1, 1), "text", Colour.BLACK, 1);
+
+        String json = SketchJsonTranslater.translate(sketch, survey, "test", 1);
+        Sketch restored = SketchJsonTranslater.translate(survey, json);
+
+        Assert.assertEquals("B", restored.getTextDetails().get(0).getLayer());
+    }
 }

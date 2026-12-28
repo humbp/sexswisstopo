@@ -203,6 +203,17 @@ public class SketchView extends View {
 
     public void setSketch(Sketch sketch) {
         state.setSketch(sketch);
+        // only the plan has galleries that move, so only there are details tied to them
+        sketch.setLayerResolver(
+                state.getProjectionType() == Projection2D.PLAN ? this::findLayerOf : null);
+    }
+
+    private String findLayerOf(SketchDetail detail) {
+        Space<Coord2D> shown = state.getProjection();
+        if (shown == null) {
+            return null;
+        }
+        return GalleryLayout.findAnchor(state.getSurvey(), shown, detail);
     }
 
     public void setIsDarkModeActive(boolean isDarkModeActive) {

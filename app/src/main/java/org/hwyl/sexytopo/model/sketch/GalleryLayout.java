@@ -87,10 +87,42 @@ public final class GalleryLayout {
     }
 
     /**
-     * The details drawn around a gallery, which move with it. A detail belongs to the gallery if it
-     * is nearer to the gallery's own legs and splays than to any other leg or splay, as shown now.
-     * A cross-section is judged by the point it is anchored to. The leading leg is the one that
-     * leads into the gallery from the fork, or null.
+     * The name of the station that a new detail is drawn beside, which ties it to that station's
+     * gallery from then on. It is the station the nearest leg leads to, or for a splay the station
+     * it starts from, as shown now. Null if the survey has no legs shown.
+     */
+    public static String findAnchor(Survey survey, Space<Coord2D> shown, SketchDetail detail) {
+        Leg nearestLeg = null;
+        double best = Double.MAX_VALUE;
+        for (Map.Entry<Leg, Line<Coord2D>> entry : shown.getLegMap().entrySet()) {
+            Coord2D start = entry.getValue().getStart();
+            Coord2D end = entry.getValue().getEnd();
+            Coord2D middle = new Coord2D((start.x + end.x) / 2, (start.y + end.y) / 2);
+            double distance =
+                    Math.min(
+                            detail.getDistanceFrom(middle),
+                            Math.min(detail.getDistanceFrom(start), detail.getDistanceFrom(end)));
+            if (distance < best) {
+                best = distance;
+                nearestLeg = entry.getKey();
+            }
+        }
+        if (nearestLeg == null) {
+            return null;
+        }
+        Station station =
+                nearestLeg.hasDestination()
+                        ? nearestLeg.getDestination()
+                        : survey.getOriginatingStation(nearestLeg);
+        return station == null ? null : station.getName();
+    }
+
+    /**
+     * The details drawn around a gallery, which move with it. One that was drawn beside a station
+     * is tied to that station's gallery. One with no such tie belongs to the gallery if it is
+     * nearer to the gallery's own legs and splays than to any other leg or splay, as shown now. A
+     * cross-section is judged by the point it is anchored to. The leading leg is the one that leads
+     * into the gallery from the fork, or null.
      */
     public static List<SketchDetail> findAttachedDetails(
             Sketch sketch, Space<Coord2D> shown, Collection<Station> gallery, Leg leadingLeg) {
@@ -113,13 +145,28 @@ public final class GalleryLayout {
             return attached;
         }
 
+        Set<String> galleryNames = new HashSet<>();
+        for (Station station : gallery) {
+            galleryNames.add(station.getName());
+        }
+        Set<String> knownNames = new HashSet<>();
+        for (Station station : shown.getStationMap().keySet()) {
+            knownNames.add(station.getName());
+        }
+
         List<SketchDetail> candidates = new ArrayList<>();
         candidates.addAll(sketch.getLineDetails());
         candidates.addAll(sketch.getAreaDetails());
         candidates.addAll(sketch.getSymbolDetails());
         candidates.addAll(sketch.getTextDetails());
         for (SketchDetail detail : candidates) {
-            if (isNearer(detail::getDistanceFrom, inside, outside)) {
+            String layer = detail.getLayer();
+            if (layer != null && knownNames.contains(layer)) {
+                // drawn beside a station of the survey, so it goes with that station's gallery
+                if (galleryNames.contains(layer)) {
+                    attached.add(detail);
+                }
+            } else if (isNearer(detail::getDistanceFrom, inside, outside)) {
                 attached.add(detail);
             }
         }

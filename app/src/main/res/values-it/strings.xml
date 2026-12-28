@@ -933,5 +933,29 @@
     <string name="killing_comms_process">Terminazione del processo di comunicazione</string>
     <string name="setup_error_load_symbol_svg">Errore nel caricamento del simbolo SVG %1$s</string>
     <string name="release_notes_unavailable">Le note di rilascio non sono disponibili.</string>
+    <string name="settings_sync_title">Due tablet</string>
+    <string name="settings_sync_summary">Collega un secondo tablet per condividere il rilievo e il disegno</string>
+    <string name="settings_sync_role_title">Ruolo di questo tablet</string>
+    <string name="sync_role_off">Non collegato</string>
+    <string name="sync_role_master">Master (strumento, stazioni, bordi)</string>
+    <string name="sync_role_slave">Slave (dettagli e sezioni)</string>
+    <string name="settings_sync_master_title">Tablet master</string>
+    <string name="settings_sync_master_none">Nessuno scelto</string>
+    <string name="settings_sync_status_title">Stato del collegamento (tocca per riconnettere)</string>
+    <string name="sync_choose_master">Scegli il tablet master</string>
+    <string name="sync_no_paired">Nessun dispositivo Bluetooth associato. Associa prima i due tablet nelle impostazioni di Android.</string>
+    <string name="sync_state_off">Non collegato</string>
+    <string name="sync_state_waiting">In attesa dello slave</string>
+    <string name="sync_state_connecting">Connessione al master</string>
+    <string name="sync_state_linked">Collegati</string>
+    <string name="sync_state_problem">Problema</string>
+    <string name="sync_problem_bluetooth_off">Il Bluetooth è spento</string>
+    <string name="sync_problem_permission">Manca il permesso Bluetooth</string>
+    <string name="sync_problem_no_master">Nessun tablet master scelto</string>
+    <string name="sync_problem_version">L\'altro tablet ha una versione incompatibile</string>
+    <string name="sync_problem_roles">I due tablet hanno lo stesso ruolo</string>
+    <string name="sync_problem_not_empty">Apri un rilievo vuoto sul tablet slave per prendere quello del master</string>
+    <string name="sync_toast_linked">Collegato a %s</string>
+    <string name="sync_toast_lost">Collegamento tra i tablet perso</string>
 
 </resources>

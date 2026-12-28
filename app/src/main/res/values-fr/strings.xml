@@ -934,5 +934,29 @@
     <string name="killing_comms_process">Processus de communication terminé</string>
     <string name="setup_error_load_symbol_svg">Erreur lors du chargement du symbole SVG %1$s</string>
     <string name="release_notes_unavailable">Les notes de version ne sont pas disponibles.</string>
+    <string name="settings_sync_title">Deux tablettes</string>
+    <string name="settings_sync_summary">Relier une seconde tablette pour partager la topo et le dessin</string>
+    <string name="settings_sync_role_title">Rôle de cette tablette</string>
+    <string name="sync_role_off">Non reliée</string>
+    <string name="sync_role_master">Maître (disto, stations, bordures)</string>
+    <string name="sync_role_slave">Esclave (détails et coupes)</string>
+    <string name="settings_sync_master_title">Tablette maître</string>
+    <string name="settings_sync_master_none">Aucune choisie</string>
+    <string name="settings_sync_status_title">État de la liaison (toucher pour reconnecter)</string>
+    <string name="sync_choose_master">Choisir la tablette maître</string>
+    <string name="sync_no_paired">Aucun appareil Bluetooth appairé. Appaire d\'abord les deux tablettes dans les réglages Android.</string>
+    <string name="sync_state_off">Non reliée</string>
+    <string name="sync_state_waiting">En attente de l\'esclave</string>
+    <string name="sync_state_connecting">Connexion à la tablette maître</string>
+    <string name="sync_state_linked">Reliées</string>
+    <string name="sync_state_problem">Problème</string>
+    <string name="sync_problem_bluetooth_off">Le Bluetooth est désactivé</string>
+    <string name="sync_problem_permission">Autorisation Bluetooth manquante</string>
+    <string name="sync_problem_no_master">Aucune tablette maître choisie</string>
+    <string name="sync_problem_version">L\'autre tablette a une version incompatible</string>
+    <string name="sync_problem_roles">Les deux tablettes ont le même rôle</string>
+    <string name="sync_problem_not_empty">Ouvre une topo vide sur la tablette esclave pour reprendre celle du maître</string>
+    <string name="sync_toast_linked">Reliée à %s</string>
+    <string name="sync_toast_lost">Liaison entre les tablettes perdue</string>
 
 </resources>

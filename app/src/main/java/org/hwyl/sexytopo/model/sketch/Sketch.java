@@ -1,12 +1,16 @@
 package org.hwyl.sexytopo.model.sketch;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -17,6 +21,7 @@ import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.model.common.Shape;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.survey.Station;
+import org.hwyl.sexytopo.model.survey.Survey;
 
 public class Sketch extends Shape {
 
@@ -51,6 +56,13 @@ public class Sketch extends Shape {
 
     // how far each moved part of the survey is shifted in this drawing, by its first station's name
     private final Map<String, Coord2D> galleryOffsets = new LinkedHashMap<>();
+
+    // the ids of details taken out of the sketch, so a merge with another copy of it doesn't bring
+    // them back; kept for as long as the sketch is
+    private final Set<String> removedIds = new LinkedHashSet<>();
+
+    // when the offsets or styles of galleries were last changed here, in milliseconds
+    private long viewStamp = 0;
 
     // how each gallery is shown, by the name of its first station; only for drawing
     private final Map<String, GalleryStyle> galleryStyles = new LinkedHashMap<>();
@@ -100,6 +112,8 @@ public class Sketch extends Shape {
         this.crossSectionScale = sketch.crossSectionScale;
         this.galleryOffsets.putAll(sketch.galleryOffsets);
         this.galleryStyles.putAll(sketch.galleryStyles);
+        this.removedIds.addAll(sketch.removedIds);
+        this.viewStamp = sketch.viewStamp;
         setLineDetails(new ArrayList<>(sketch.getLineDetails()));
         setAreaDetails(new ArrayList<>(sketch.getAreaDetails()));
         setSymbolDetails(new ArrayList<>(sketch.getSymbolDetails()));
@@ -787,11 +801,140 @@ public class Sketch extends Shape {
         } else {
             galleryStyles.put(stationName, style);
         }
+        viewStamp = System.currentTimeMillis();
         setSaved(false);
     }
 
     public Map<String, Coord2D> getGalleryOffsets() {
         return Collections.unmodifiableMap(galleryOffsets);
+    }
+
+    /**
+     * Put the cross-sections on the stations of the given survey with the same names, for when the
+     * survey's stations have been replaced by those of another copy of it.
+     */
+    public void rebindCrossSections(Survey survey) {
+        for (int i = 0; i < crossSectionDetails.size(); i++) {
+            crossSectionDetails.set(i, crossSectionDetails.get(i).rebound(survey));
+        }
+        recalculateBoundingBox();
+    }
+
+    /**
+     * Make this sketch hold what the other does, in place, forgetting its own details and undo
+     * history. The details are shared, not copied.
+     */
+    public void replaceWith(Sketch other) {
+        crossSectionScale = other.crossSectionScale;
+        galleryOffsets.clear();
+        galleryOffsets.putAll(other.galleryOffsets);
+        galleryStyles.clear();
+        galleryStyles.putAll(other.galleryStyles);
+        removedIds.clear();
+        removedIds.addAll(other.removedIds);
+        viewStamp = other.viewStamp;
+        sketchHistory.clear();
+        undoneHistory.clear();
+        isGroupingDeletions = false;
+        groupedDeletion = null;
+        activePath = null;
+        startJoin = null;
+        endJoin = null;
+        setLineDetails(new ArrayList<>(other.lineDetails));
+        setAreaDetails(new ArrayList<>(other.areaDetails));
+        setSymbolDetails(new ArrayList<>(other.symbolDetails));
+        setTextDetails(new ArrayList<>(other.textDetails));
+        setCrossSectionDetails(new ArrayList<>(other.crossSectionDetails));
+        setSaved(false);
+    }
+
+    /** The ids of the details taken out of this sketch, for merging it with another copy. */
+    public Set<String> getRemovedIds() {
+        return Collections.unmodifiableSet(removedIds);
+    }
+
+    public void setRemovedIds(Collection<String> ids) {
+        removedIds.clear();
+        removedIds.addAll(ids);
+    }
+
+    /** When the galleries were last moved or restyled here, in milliseconds; 0 if never. */
+    public long getViewStamp() {
+        return viewStamp;
+    }
+
+    public void setViewStamp(long viewStamp) {
+        this.viewStamp = viewStamp;
+    }
+
+    /**
+     * Bring in what another copy of this sketch has that this one lacks, and take out what the
+     * other has taken out. A detail is told by its id, so nothing is doubled, and one removed on
+     * either side stays removed. The galleries' offsets and styles go with the copy that was
+     * changed last, or with the other if both are the same age and it has priority. Details that
+     * are changed by a merge are not in the undo history. Returns whether this sketch changed.
+     */
+    public boolean mergeFrom(Sketch other, boolean otherHasPriority) {
+        boolean changed = false;
+        int removedBefore = removedIds.size();
+        removedIds.addAll(other.removedIds);
+        changed |= removedIds.size() != removedBefore;
+
+        changed |= lineDetails.removeIf(detail -> removedIds.contains(detail.getId()));
+        changed |= areaDetails.removeIf(detail -> removedIds.contains(detail.getId()));
+        changed |= symbolDetails.removeIf(detail -> removedIds.contains(detail.getId()));
+        changed |= textDetails.removeIf(detail -> removedIds.contains(detail.getId()));
+        changed |= crossSectionDetails.removeIf(detail -> removedIds.contains(detail.getId()));
+
+        changed |= addMissing(lineDetails, other.lineDetails);
+        changed |= addMissing(areaDetails, other.areaDetails);
+        changed |= addMissing(symbolDetails, other.symbolDetails);
+        changed |= addMissing(textDetails, other.textDetails);
+        changed |= addMissing(crossSectionDetails, other.crossSectionDetails);
+
+        // a cross-section on both sides may have been drawn in on both
+        for (CrossSectionDetail mine : crossSectionDetails) {
+            for (CrossSectionDetail theirs : other.crossSectionDetails) {
+                if (mine.getId().equals(theirs.getId()) && mine != theirs) {
+                    changed |= mine.getSketch().mergeFrom(theirs.getSketch(), otherHasPriority);
+                }
+            }
+        }
+
+        if (other.viewStamp > viewStamp || (other.viewStamp == viewStamp && otherHasPriority)) {
+            boolean differs =
+                    !galleryOffsets.equals(other.galleryOffsets)
+                            || !galleryStyles.equals(other.galleryStyles);
+            if (differs) {
+                galleryOffsets.clear();
+                galleryOffsets.putAll(other.galleryOffsets);
+                galleryStyles.clear();
+                galleryStyles.putAll(other.galleryStyles);
+                changed = true;
+            }
+            viewStamp = other.viewStamp;
+        }
+
+        if (changed) {
+            recalculateBoundingBox();
+            setSaved(false);
+        }
+        return changed;
+    }
+
+    private <T extends SketchDetail> boolean addMissing(List<T> mine, List<T> theirs) {
+        Set<String> known = new HashSet<>();
+        for (T detail : mine) {
+            known.add(detail.getId());
+        }
+        boolean added = false;
+        for (T detail : theirs) {
+            if (!known.contains(detail.getId()) && !removedIds.contains(detail.getId())) {
+                mine.add(detail);
+                added = true;
+            }
+        }
+        return added;
     }
 
     public void setGalleryOffsets(Map<String, Coord2D> offsets) {
@@ -844,6 +987,7 @@ public class Sketch extends Shape {
                 galleryOffsets.put(name, updated);
             }
         }
+        viewStamp = System.currentTimeMillis();
 
         DeletedDetail details = galleryMove.getMovedDetails();
         List<SketchDetail> toRemove =
@@ -897,6 +1041,7 @@ public class Sketch extends Shape {
     private void removeDetailFromSketch(SketchDetail sketchDetail) {
         // this is a separate function to deleteDetail because former is user-called and handles
         // undo history etc. whereas this actually removes the data
+        removedIds.add(sketchDetail.getId());
         if (sketchDetail instanceof LineDetail) {
             lineDetails.remove(sketchDetail);
         } else if (sketchDetail instanceof AreaDetail) {
@@ -913,6 +1058,7 @@ public class Sketch extends Shape {
     }
 
     public void restoreDetailToSketch(SketchDetail sketchDetail) {
+        removedIds.remove(sketchDetail.getId());
         if (sketchDetail instanceof LineDetail) {
             lineDetails.add((LineDetail) sketchDetail);
         } else if (sketchDetail instanceof AreaDetail) {

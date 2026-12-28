@@ -1,6 +1,7 @@
 package org.hwyl.sexytopo.control.io.basic;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,9 @@ public class SketchJsonTranslater {
     public static final String LINE_TYPE_TAG = "line-type";
     public static final String HOLES_TAG = "holes";
     public static final String LAYER_TAG = "layer";
+    public static final String ID_TAG = "id";
+    public static final String REMOVED_TAG = "removed";
+    public static final String VIEW_STAMP_TAG = "view-stamp";
     public static final String GALLERY_STYLES_TAG = "gallery-styles";
     public static final String OPACITY_TAG = "opacity";
     public static final String POINTS_TAG = "points";
@@ -136,11 +140,33 @@ public class SketchJsonTranslater {
         }
         json.put(GALLERY_STYLES_TAG, styleArray);
 
+        json.put(REMOVED_TAG, toJsonArray(sketch.getRemovedIds()));
+        json.put(VIEW_STAMP_TAG, sketch.getViewStamp());
+
         JSONObject settings = new JSONObject();
         settings.put(CROSS_SECTION_SCALE_TAG, sketch.getCrossSectionScale());
         json.put(SETTINGS_TAG, settings);
 
         return json;
+    }
+
+    private static JSONArray toJsonArray(Collection<String> strings) {
+        JSONArray array = new JSONArray();
+        for (String string : strings) {
+            array.put(string);
+        }
+        return array;
+    }
+
+    private static List<String> toStrings(JSONObject json, String tag) {
+        List<String> strings = new ArrayList<>();
+        JSONArray array = json.optJSONArray(tag);
+        if (array != null) {
+            for (int i = 0; i < array.length(); i++) {
+                strings.add(array.optString(i));
+            }
+        }
+        return strings;
     }
 
     public static Sketch toSketch(Survey survey, JSONObject json) {
@@ -252,6 +278,9 @@ public class SketchJsonTranslater {
             Log.e(R.string.file_load_sketch_paths_error, e);
         }
 
+        sketch.setRemovedIds(toStrings(json, REMOVED_TAG));
+        sketch.setViewStamp(json.optLong(VIEW_STAMP_TAG, 0));
+
         if (json.has(SETTINGS_TAG)) {
             JSONObject settings = json.optJSONObject(SETTINGS_TAG);
             if (settings != null && settings.has(CROSS_SECTION_SCALE_TAG)) {
@@ -278,6 +307,7 @@ public class SketchJsonTranslater {
         }
         json.put(POINTS_TAG, points);
 
+        json.put(ID_TAG, lineDetail.getId());
         if (lineDetail.getLayer() != null) {
             json.put(LAYER_TAG, lineDetail.getLayer());
         }
@@ -298,6 +328,9 @@ public class SketchJsonTranslater {
 
         LineDetail lineDetail = new LineDetail(path, colour, lineType);
         lineDetail.setLayer(json.optString(LAYER_TAG, null));
+        if (json.has(ID_TAG)) {
+            lineDetail.setId(json.getString(ID_TAG));
+        }
         return lineDetail;
     }
 
@@ -317,6 +350,7 @@ public class SketchJsonTranslater {
             json.put(HOLES_TAG, holes);
         }
 
+        json.put(ID_TAG, areaDetail.getId());
         if (areaDetail.getLayer() != null) {
             json.put(LAYER_TAG, areaDetail.getLayer());
         }
@@ -350,6 +384,9 @@ public class SketchJsonTranslater {
 
         AreaDetail areaDetail = new AreaDetail(outline, holes, areaType, colour);
         areaDetail.setLayer(json.optString(LAYER_TAG, null));
+        if (json.has(ID_TAG)) {
+            areaDetail.setId(json.getString(ID_TAG));
+        }
         return areaDetail;
     }
 
@@ -373,6 +410,7 @@ public class SketchJsonTranslater {
             json.put(ANGLE_TAG, symbolDetail.getAngle());
         }
 
+        json.put(ID_TAG, symbolDetail.getId());
         if (symbolDetail.getLayer() != null) {
             json.put(LAYER_TAG, symbolDetail.getLayer());
         }
@@ -391,6 +429,9 @@ public class SketchJsonTranslater {
 
         SymbolDetail symbolDetail = new SymbolDetail(location, symbol, colour, size, angle);
         symbolDetail.setLayer(json.optString(LAYER_TAG, null));
+        if (json.has(ID_TAG)) {
+            symbolDetail.setId(json.getString(ID_TAG));
+        }
         return symbolDetail;
     }
 
@@ -402,6 +443,7 @@ public class SketchJsonTranslater {
         json.put(COLOUR_TAG, textDetail.getColour().toString());
         json.put(SIZE_TAG, textDetail.getSize());
 
+        json.put(ID_TAG, textDetail.getId());
         if (textDetail.getLayer() != null) {
             json.put(LAYER_TAG, textDetail.getLayer());
         }
@@ -416,6 +458,9 @@ public class SketchJsonTranslater {
         float scale = (float) (json.has(SIZE_TAG) ? json.getDouble(SIZE_TAG) : 0);
         TextDetail textDetail = new TextDetail(location, text, colour, scale);
         textDetail.setLayer(json.optString(LAYER_TAG, null));
+        if (json.has(ID_TAG)) {
+            textDetail.setId(json.getString(ID_TAG));
+        }
 
         return textDetail;
     }
@@ -423,6 +468,7 @@ public class SketchJsonTranslater {
     public static JSONObject toJson(CrossSectionDetail crossSectionDetail) throws JSONException {
 
         JSONObject json = new JSONObject();
+        json.put(ID_TAG, crossSectionDetail.getId());
         json.put(STATION_ID_TAG, crossSectionDetail.getCrossSection().getStation().getName());
         json.put(POSITION_TAG, toJson(crossSectionDetail.getPosition()));
         json.put(ANGLE_TAG, crossSectionDetail.getCrossSection().getAngle());
@@ -482,6 +528,9 @@ public class SketchJsonTranslater {
 
         CrossSectionDetail crossSectionDetail =
                 new CrossSectionDetail(crossSection, position, subSketch);
+        if (json.has(ID_TAG)) {
+            crossSectionDetail.setId(json.getString(ID_TAG));
+        }
 
         return crossSectionDetail;
     }
@@ -519,6 +568,7 @@ public class SketchJsonTranslater {
             symbolDetailArray.put(toJson(symbolDetail));
         }
         json.put(SYMBOLS_TAG, symbolDetailArray);
+        json.put(REMOVED_TAG, toJsonArray(sketch.getRemovedIds()));
 
         return json;
     }
@@ -582,6 +632,8 @@ public class SketchJsonTranslater {
         } catch (Exception e) {
             Log.e(R.string.file_load_sketch_labels_error, e);
         }
+
+        sketch.setRemovedIds(toStrings(json, REMOVED_TAG));
 
         return sketch;
     }

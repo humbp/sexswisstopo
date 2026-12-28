@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ListPreference
+        android:key="pref_sync_role"
+        android:title="@string/settings_sync_role_title"
+        android:entries="@array/settings_sync_role_entries"
+        android:entryValues="@array/settings_sync_role_values"
+        android:defaultValue="off"
+        app:useSimpleSummaryProvider="true" />
+
+    <Preference
+        android:key="pref_sync_master"
+        android:title="@string/settings_sync_master_title" />
+
+    <Preference
+        android:key="pref_sync_status"
+        android:title="@string/settings_sync_status_title" />
+
+</PreferenceScreen>

@@ -151,6 +151,24 @@ public class Survey {
         this.origin = origin;
     }
 
+    /**
+     * Make this survey's stations, legs and trip those of the other, in place, so that whatever
+     * holds this survey sees the new data. The name, the directory and the sketches stay, and so
+     * does the active station if the other survey has one of that name.
+     */
+    public void replaceDataWith(Survey other) {
+        String activeName = activeStation == null ? null : activeStation.getName();
+        origin = other.origin;
+        trip = other.trip;
+        legsInChronoOrder.clear();
+        legsInChronoOrder.addAll(other.legsInChronoOrder);
+        stationsToSurveyConnections.clear();
+        stationsToSurveyConnections.putAll(other.stationsToSurveyConnections);
+        Station kept = activeName == null ? null : getStationByName(activeName);
+        activeStation = kept == null ? origin : kept;
+        setSaved(false);
+    }
+
     public boolean isOrigin(Station station) {
         return station == origin;
     }

@@ -1,7 +1,13 @@
 package org.hwyl.sexytopo.control.activity;
 
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -11,6 +17,7 @@ import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -22,9 +29,13 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import java.util.ArrayList;
+import java.util.List;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.survey.amalgamation.LegAmalgamationAlgorithm;
+import org.hwyl.sexytopo.control.sync.SyncManager;
+import org.hwyl.sexytopo.control.sync.SyncPreferences;
 import org.hwyl.sexytopo.model.survey.Licence;
 
 public class SettingsActivity extends SexyTopoActivity
@@ -467,6 +478,138 @@ public class SettingsActivity extends SexyTopoActivity
             if (preference != null) {
                 preference.setVisible(visible);
             }
+        }
+    }
+
+    public static class SyncFragment extends PreferenceFragmentCompat
+            implements SyncManager.Listener {
+
+        @Override
+        public void onCreatePreferences(final Bundle savedInstanceState, final String rootKey) {
+            setPreferencesFromResource(R.xml.preferences_sync, rootKey);
+            Context appContext = requireContext().getApplicationContext();
+
+            ListPreference role = findPreference(SyncPreferences.ROLE_KEY);
+            if (role != null) {
+                role.setOnPreferenceChangeListener(
+                        (preference, newValue) -> {
+                            // the new value is saved once this returns, so start afterwards
+                            new Handler(Looper.getMainLooper())
+                                    .post(() -> SyncManager.getInstance(appContext).start());
+                            return true;
+                        });
+            }
+
+            Preference master = findPreference(SyncPreferences.MASTER_KEY);
+            if (master != null) {
+                master.setOnPreferenceClickListener(
+                        preference -> {
+                            chooseMaster();
+                            return true;
+                        });
+            }
+
+            Preference status = findPreference(SyncPreferences.STATUS_KEY);
+            if (status != null) {
+                status.setOnPreferenceClickListener(
+                        preference -> {
+                            SyncManager.getInstance(appContext).start();
+                            return true;
+                        });
+            }
+
+            showMaster();
+        }
+
+        @Override
+        public void onStart() {
+            super.onStart();
+            SyncManager manager = SyncManager.getInstance(requireContext());
+            manager.addListener(this);
+            onSyncStateChanged(manager.getState(), manager.getDetail());
+        }
+
+        @Override
+        public void onStop() {
+            super.onStop();
+            SyncManager.getInstance(requireContext()).removeListener(this);
+        }
+
+        @Override
+        public void onSyncStateChanged(SyncManager.State state, String detail) {
+            Preference status = findPreference(SyncPreferences.STATUS_KEY);
+            if (status == null) {
+                return;
+            }
+            int stateName;
+            switch (state) {
+                case WAITING:
+                    stateName = R.string.sync_state_waiting;
+                    break;
+                case CONNECTING:
+                    stateName = R.string.sync_state_connecting;
+                    break;
+                case LINKED:
+                    stateName = R.string.sync_state_linked;
+                    break;
+                case PROBLEM:
+                    stateName = R.string.sync_state_problem;
+                    break;
+                default:
+                    stateName = R.string.sync_state_off;
+                    break;
+            }
+            String text = getString(stateName);
+            if (detail != null && !detail.isEmpty()) {
+                text += ": " + detail;
+            }
+            status.setSummary(text);
+        }
+
+        private void showMaster() {
+            Preference master = findPreference(SyncPreferences.MASTER_KEY);
+            if (master == null) {
+                return;
+            }
+            String name = SyncPreferences.getMasterName(requireContext());
+            master.setSummary(
+                    name.isEmpty() ? getString(R.string.settings_sync_master_none) : name);
+        }
+
+        @SuppressLint("MissingPermission")
+        private void chooseMaster() {
+            Context appContext = requireContext().getApplicationContext();
+            List<BluetoothDevice> devices = new ArrayList<>();
+            List<String> names = new ArrayList<>();
+            try {
+                BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                if (adapter != null) {
+                    for (BluetoothDevice device : adapter.getBondedDevices()) {
+                        devices.add(device);
+                        String name = device.getName();
+                        names.add(name == null ? device.getAddress() : name);
+                    }
+                }
+            } catch (SecurityException e) {
+                devices.clear(); // permission not given yet
+            }
+            if (devices.isEmpty()) {
+                Toast.makeText(appContext, R.string.sync_no_paired, Toast.LENGTH_LONG).show();
+                return;
+            }
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.sync_choose_master)
+                    .setItems(
+                            names.toArray(new String[0]),
+                            (dialog, which) -> {
+                                BluetoothDevice device = devices.get(which);
+                                SyncPreferences.setMaster(
+                                        appContext, device.getAddress(), names.get(which));
+                                showMaster();
+                                SyncManager.getInstance(appContext).start();
+                            })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
         }
     }
 

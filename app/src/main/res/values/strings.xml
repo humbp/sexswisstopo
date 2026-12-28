@@ -980,4 +980,28 @@
     <string name="setup_error_load_symbol_svg">Error loading symbol SVG %1$s</string>
     <string name="release_notes_unavailable">Release notes are not available.</string>
 
+    <string name="settings_sync_title">Two tablets</string>
+    <string name="settings_sync_summary">Link a second tablet to share the survey and the drawing</string>
+    <string name="settings_sync_role_title">Role of this tablet</string>
+    <string name="sync_role_off">Not linked</string>
+    <string name="sync_role_master">Master (instrument, stations, borders)</string>
+    <string name="sync_role_slave">Slave (details and cross-sections)</string>
+    <string name="settings_sync_master_title">Master tablet</string>
+    <string name="settings_sync_master_none">None chosen</string>
+    <string name="settings_sync_status_title">Link status (tap to reconnect)</string>
+    <string name="sync_choose_master">Choose the master tablet</string>
+    <string name="sync_no_paired">No paired Bluetooth device. Pair the two tablets in the Android settings first.</string>
+    <string name="sync_state_off">Not linked</string>
+    <string name="sync_state_waiting">Waiting for the slave</string>
+    <string name="sync_state_connecting">Connecting to the master</string>
+    <string name="sync_state_linked">Linked</string>
+    <string name="sync_state_problem">Problem</string>
+    <string name="sync_problem_bluetooth_off">Bluetooth is off</string>
+    <string name="sync_problem_permission">Bluetooth permission missing</string>
+    <string name="sync_problem_no_master">No master tablet chosen</string>
+    <string name="sync_problem_version">The other tablet runs an incompatible version</string>
+    <string name="sync_problem_roles">Both tablets have the same role</string>
+    <string name="sync_problem_not_empty">Open an empty survey on the slave tablet to take over the master\'s survey</string>
+    <string name="sync_toast_linked">Linked to %s</string>
+    <string name="sync_toast_lost">Link between the tablets lost</string>
 </resources>

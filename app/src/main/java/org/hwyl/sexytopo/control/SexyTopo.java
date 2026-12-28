@@ -9,6 +9,7 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import org.hwyl.sexytopo.comms.BluetoothEventLogger;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
+import org.hwyl.sexytopo.control.sync.SyncManager;
 import org.hwyl.sexytopo.model.sketch.Symbol;
 
 public class SexyTopo extends Application {
@@ -37,6 +38,8 @@ public class SexyTopo extends Application {
 
         resources = getResources();
         Symbol.setResources(resources);
+
+        SyncManager.getInstance(context).start();
     }
 
     public void handleUncaughtException(Thread thread, Throwable e) {

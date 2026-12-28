@@ -934,5 +934,29 @@
     <string name="killing_comms_process">Lösch-Kommandoabfolge</string>
     <string name="setup_error_load_symbol_svg">Fehler beim Laden von SVG-Symbol %1$s</string>
     <string name="release_notes_unavailable">Versionshinweise sind nicht verfügbar.</string>
+    <string name="settings_sync_title">Zwei Tablets</string>
+    <string name="settings_sync_summary">Zweites Tablet verbinden, um Vermessung und Zeichnung zu teilen</string>
+    <string name="settings_sync_role_title">Rolle dieses Tablets</string>
+    <string name="sync_role_off">Nicht verbunden</string>
+    <string name="sync_role_master">Master (Messgerät, Stationen, Ränder)</string>
+    <string name="sync_role_slave">Slave (Details und Querschnitte)</string>
+    <string name="settings_sync_master_title">Master-Tablet</string>
+    <string name="settings_sync_master_none">Keines gewählt</string>
+    <string name="settings_sync_status_title">Verbindungsstatus (antippen zum Neuverbinden)</string>
+    <string name="sync_choose_master">Master-Tablet wählen</string>
+    <string name="sync_no_paired">Kein gekoppeltes Bluetooth-Gerät. Koppeln Sie zuerst die beiden Tablets in den Android-Einstellungen.</string>
+    <string name="sync_state_off">Nicht verbunden</string>
+    <string name="sync_state_waiting">Warten auf den Slave</string>
+    <string name="sync_state_connecting">Verbindung zum Master</string>
+    <string name="sync_state_linked">Verbunden</string>
+    <string name="sync_state_problem">Problem</string>
+    <string name="sync_problem_bluetooth_off">Bluetooth ist aus</string>
+    <string name="sync_problem_permission">Bluetooth-Berechtigung fehlt</string>
+    <string name="sync_problem_no_master">Kein Master-Tablet gewählt</string>
+    <string name="sync_problem_version">Das andere Tablet hat eine inkompatible Version</string>
+    <string name="sync_problem_roles">Beide Tablets haben dieselbe Rolle</string>
+    <string name="sync_problem_not_empty">Öffnen Sie auf dem Slave-Tablet eine leere Vermessung, um die des Masters zu übernehmen</string>
+    <string name="sync_toast_linked">Verbunden mit %s</string>
+    <string name="sync_toast_lost">Verbindung zwischen den Tablets verloren</string>
 
 </resources>

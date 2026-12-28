@@ -933,5 +933,29 @@
     <string name="killing_comms_process">Zabijanie procesu komunikacji</string>
     <string name="setup_error_load_symbol_svg">Błąd wczytywania symbolu SVG %1$s</string>
     <string name="release_notes_unavailable">Informacje o wersji są niedostępne.</string>
+    <string name="settings_sync_title">Dwa tablety</string>
+    <string name="settings_sync_summary">Połącz drugi tablet, aby dzielić pomiar i rysunek</string>
+    <string name="settings_sync_role_title">Rola tego tabletu</string>
+    <string name="sync_role_off">Niepołączony</string>
+    <string name="sync_role_master">Master (przyrząd, stanowiska, krawędzie)</string>
+    <string name="sync_role_slave">Slave (szczegóły i przekroje)</string>
+    <string name="settings_sync_master_title">Tablet master</string>
+    <string name="settings_sync_master_none">Nie wybrano</string>
+    <string name="settings_sync_status_title">Stan połączenia (dotknij, aby połączyć ponownie)</string>
+    <string name="sync_choose_master">Wybierz tablet master</string>
+    <string name="sync_no_paired">Brak sparowanych urządzeń Bluetooth. Najpierw sparuj oba tablety w ustawieniach Androida.</string>
+    <string name="sync_state_off">Niepołączony</string>
+    <string name="sync_state_waiting">Oczekiwanie na slave</string>
+    <string name="sync_state_connecting">Łączenie z masterem</string>
+    <string name="sync_state_linked">Połączone</string>
+    <string name="sync_state_problem">Problem</string>
+    <string name="sync_problem_bluetooth_off">Bluetooth jest wyłączony</string>
+    <string name="sync_problem_permission">Brak uprawnienia Bluetooth</string>
+    <string name="sync_problem_no_master">Nie wybrano tabletu master</string>
+    <string name="sync_problem_version">Drugi tablet ma niezgodną wersję</string>
+    <string name="sync_problem_roles">Oba tablety mają tę samą rolę</string>
+    <string name="sync_problem_not_empty">Otwórz pusty pomiar na tablecie slave, aby przejąć pomiar mastera</string>
+    <string name="sync_toast_linked">Połączono z %s</string>
+    <string name="sync_toast_lost">Utracono połączenie między tabletami</string>
 
 </resources>

@@ -17,6 +17,7 @@ import org.hwyl.sexytopo.control.io.basic.Saver;
 import org.hwyl.sexytopo.control.io.basic.ScratchAutosave;
 import org.hwyl.sexytopo.control.preferences.InputMode;
 import org.hwyl.sexytopo.control.survey.SurveyUpdater;
+import org.hwyl.sexytopo.control.sync.SyncManager;
 import org.hwyl.sexytopo.model.calibration.CalibrationReading;
 import org.hwyl.sexytopo.model.calibration.CalibrationReadingList;
 import org.hwyl.sexytopo.model.survey.Leg;
@@ -90,6 +91,7 @@ public class SurveyManager {
     }
 
     public void autosave() {
+        SyncManager.getInstance(context).notifyLocalChange();
         new AutosaveTask().execute(context);
     }
 
@@ -105,6 +107,7 @@ public class SurveyManager {
     }
 
     public void broadcastSurveyUpdated() {
+        SyncManager.getInstance(context).notifyLocalChange();
         broadcast(new Intent(SexyTopoConstants.SURVEY_UPDATED_EVENT));
     }
 

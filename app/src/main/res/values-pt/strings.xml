@@ -933,5 +933,29 @@
     <string name="killing_comms_process">Matando processo de comunicação</string>
     <string name="setup_error_load_symbol_svg">Erro ao carregar o símbolo SVG %1$s</string>
     <string name="release_notes_unavailable">As notas da versão não estão disponíveis.</string>
+    <string name="settings_sync_title">Dois tablets</string>
+    <string name="settings_sync_summary">Ligar um segundo tablet para partilhar a topografia e o desenho</string>
+    <string name="settings_sync_role_title">Função deste tablet</string>
+    <string name="sync_role_off">Sem ligação</string>
+    <string name="sync_role_master">Mestre (instrumento, estações, bordos)</string>
+    <string name="sync_role_slave">Escravo (detalhes e cortes)</string>
+    <string name="settings_sync_master_title">Tablet mestre</string>
+    <string name="settings_sync_master_none">Nenhum escolhido</string>
+    <string name="settings_sync_status_title">Estado da ligação (tocar para religar)</string>
+    <string name="sync_choose_master">Escolher o tablet mestre</string>
+    <string name="sync_no_paired">Nenhum dispositivo Bluetooth emparelhado. Emparelhe primeiro os dois tablets nas definições do Android.</string>
+    <string name="sync_state_off">Sem ligação</string>
+    <string name="sync_state_waiting">A aguardar o escravo</string>
+    <string name="sync_state_connecting">A ligar ao mestre</string>
+    <string name="sync_state_linked">Ligados</string>
+    <string name="sync_state_problem">Problema</string>
+    <string name="sync_problem_bluetooth_off">O Bluetooth está desligado</string>
+    <string name="sync_problem_permission">Falta a permissão de Bluetooth</string>
+    <string name="sync_problem_no_master">Nenhum tablet mestre escolhido</string>
+    <string name="sync_problem_version">O outro tablet tem uma versão incompatível</string>
+    <string name="sync_problem_roles">Os dois tablets têm a mesma função</string>
+    <string name="sync_problem_not_empty">Abra uma topografia vazia no tablet escravo para assumir a do mestre</string>
+    <string name="sync_toast_linked">Ligado a %s</string>
+    <string name="sync_toast_lost">Ligação entre os tablets perdida</string>
 
 </resources>

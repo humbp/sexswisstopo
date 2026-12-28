@@ -6,6 +6,7 @@ Agent / developer documentation for this project lives in `docs/dev/`:
 - `docs/dev/quick_reference.md` — cheat sheet: key classes, data flows, supported devices/formats
 - `docs/dev/survey_data_model.md` — detailed guide to the survey graph model (stations, legs, splays, deletion semantics)
 - `docs/dev/sketch_model.md` — sketch drawing layer (detail types, undo/redo, symbols, serialization, rendering)
+- `docs/dev/sync.md` — two-tablet master/slave synchronisation over Bluetooth (snapshots, merging, roles)
 
 Start with `overview.md`.
 

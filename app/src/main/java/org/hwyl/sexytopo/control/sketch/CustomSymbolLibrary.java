@@ -3,6 +3,7 @@ package org.hwyl.sexytopo.control.sketch;
 import java.util.ArrayList;
 import java.util.List;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
+import org.hwyl.sexytopo.control.sync.SurveySnapshot;
 import org.hwyl.sexytopo.model.sketch.CustomSymbol;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -48,6 +49,15 @@ public final class CustomSymbolLibrary {
         symbols.add(symbol);
         save(symbols);
         SketchPreferences.setSelectedCustomSymbolId(symbol.getId());
+    }
+
+    /** Add the symbols of another tablet's library that this one lacks. */
+    public static void mergeIn(List<CustomSymbol> theirs) {
+        List<CustomSymbol> mine = load();
+        List<CustomSymbol> merged = SurveySnapshot.mergeSymbols(mine, theirs);
+        if (merged.size() != mine.size()) {
+            save(merged);
+        }
     }
 
     public static void remove(String id) {

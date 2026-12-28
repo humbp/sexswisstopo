@@ -165,6 +165,14 @@ public class CrossSection {
         return new CrossSection(station, toStation, fraction, newAngle, orientation);
     }
 
+    /**
+     * The same cross-section on the equivalent stations of another copy of the survey, with the
+     * second station null for one at a station.
+     */
+    public CrossSection withStations(Station newStation, Station newToStation) {
+        return new CrossSection(newStation, newToStation, fraction, angle, orientation);
+    }
+
     /** The same cross-section on a leg, cutting it at another point along its length. */
     public CrossSection withFraction(float newFraction) {
         if (!isOnLeg()) {

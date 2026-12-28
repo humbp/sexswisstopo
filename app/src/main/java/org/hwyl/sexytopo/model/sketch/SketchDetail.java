@@ -1,5 +1,6 @@
 package org.hwyl.sexytopo.model.sketch;
 
+import java.util.UUID;
 import org.hwyl.sexytopo.model.common.Shape;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 
@@ -7,10 +8,23 @@ public abstract class SketchDetail extends Shape {
 
     private final Colour colour;
     private String layer;
+    private String id = UUID.randomUUID().toString();
 
     protected SketchDetail(Colour colour) {
         super();
         this.colour = colour;
+    }
+
+    /**
+     * Tells this detail apart from every other, on this tablet and on another, so that two copies
+     * of a sketch can be merged. A changed detail is a new detail with its own id.
+     */
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     /**

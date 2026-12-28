@@ -933,5 +933,29 @@
     <string name="killing_comms_process">Matando proceso de comunicación</string>
     <string name="setup_error_load_symbol_svg">Error al cargar el símbolo SVG %1$s</string>
     <string name="release_notes_unavailable">Las notas de la versión no están disponibles.</string>
+    <string name="settings_sync_title">Dos tabletas</string>
+    <string name="settings_sync_summary">Enlazar una segunda tableta para compartir la topografía y el dibujo</string>
+    <string name="settings_sync_role_title">Función de esta tableta</string>
+    <string name="sync_role_off">Sin enlazar</string>
+    <string name="sync_role_master">Maestra (instrumento, estaciones, bordes)</string>
+    <string name="sync_role_slave">Esclava (detalles y secciones)</string>
+    <string name="settings_sync_master_title">Tableta maestra</string>
+    <string name="settings_sync_master_none">Ninguna elegida</string>
+    <string name="settings_sync_status_title">Estado del enlace (tocar para reconectar)</string>
+    <string name="sync_choose_master">Elegir la tableta maestra</string>
+    <string name="sync_no_paired">Ningún dispositivo Bluetooth emparejado. Empareja primero las dos tabletas en los ajustes de Android.</string>
+    <string name="sync_state_off">Sin enlazar</string>
+    <string name="sync_state_waiting">Esperando a la esclava</string>
+    <string name="sync_state_connecting">Conectando con la maestra</string>
+    <string name="sync_state_linked">Enlazadas</string>
+    <string name="sync_state_problem">Problema</string>
+    <string name="sync_problem_bluetooth_off">El Bluetooth está desactivado</string>
+    <string name="sync_problem_permission">Falta el permiso de Bluetooth</string>
+    <string name="sync_problem_no_master">No se ha elegido tableta maestra</string>
+    <string name="sync_problem_version">La otra tableta tiene una versión incompatible</string>
+    <string name="sync_problem_roles">Las dos tabletas tienen la misma función</string>
+    <string name="sync_problem_not_empty">Abre una topografía vacía en la tableta esclava para tomar la de la maestra</string>
+    <string name="sync_toast_linked">Enlazada con %s</string>
+    <string name="sync_toast_lost">Enlace entre las tabletas perdido</string>
 
 </resources>

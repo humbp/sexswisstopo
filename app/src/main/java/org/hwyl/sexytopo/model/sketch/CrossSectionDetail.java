@@ -6,6 +6,8 @@ import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Line;
 import org.hwyl.sexytopo.model.geometry.Space;
 import org.hwyl.sexytopo.model.survey.LegFilter;
+import org.hwyl.sexytopo.model.survey.Station;
+import org.hwyl.sexytopo.model.survey.Survey;
 
 public class CrossSectionDetail extends PointDetail {
 
@@ -118,6 +120,31 @@ public class CrossSectionDetail extends PointDetail {
         }
         return new CrossSectionDetail(
                 crossSection.withFraction(newFraction), getPosition(), sketch);
+    }
+
+    /**
+     * The same detail, with the same id, sub-sketch and position, on the stations of the given
+     * survey that have the same names as its stations. It is this detail if the stations are
+     * already those, or if the survey lacks one of them.
+     */
+    public CrossSectionDetail rebound(Survey survey) {
+        Station station = survey.getStationByName(crossSection.getStation().getName());
+        Station toStation = null;
+        if (crossSection.isOnLeg()) {
+            toStation = survey.getStationByName(crossSection.getToStation().getName());
+        }
+        boolean missing = station == null || (crossSection.isOnLeg() && toStation == null);
+        boolean unchanged =
+                station == crossSection.getStation() && toStation == crossSection.getToStation();
+        if (missing || unchanged) {
+            return this;
+        }
+        CrossSectionDetail rebound =
+                new CrossSectionDetail(
+                        crossSection.withStations(station, toStation), getPosition(), sketch);
+        rebound.setId(getId());
+        rebound.setLayer(getLayer());
+        return rebound;
     }
 
     @Override

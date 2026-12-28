@@ -200,6 +200,8 @@ It then passes the event to the current tool's `ToolHandler`, looked up in a map
 
 **Cross-sections** are one vertical slice, `CrossSectionLayer`, because drawing and touch share state there. Drawing records where each handle is, for touch to hit-test, and the move and rotate gestures keep the in-progress drag or angle, for drawing to preview. The layer owns its paints, its drawing, hit-testing, the position, move and rotate tools, and opening the editor. It draws each section's legs and centre mark through `SurveyDataRenderer`, and its sub-sketch through `SketchRenderer`. Its host adds `getViewContext` to `ToolHost`.
 
+The cross-section editor (`CrossSectionActivity`, with `CrossSectionView`) draws the splays of a section on a leg in two colours, one per station, and a bar of four buttons chooses whose are shown: the first station (upstream), the second (downstream), both, or neither (`CrossSectionView.StationFilter`). `CrossSection.getProjectionOf` gives the splays of one station, each station's part is drawn in its own pass through `SurveyDataRenderer.drawLegs`, and the bar is hidden for a section at a station, which has only its own splays. The tools are in the top row of the toolbar and the colours under them.
+
 `CrossSectionView` changes the view's behaviour by overriding `getViewContext`, `isLegInPlane`, `isCompassShown`, `checkForChangedSurvey` and `onDraw`.
 
 ## Key Files

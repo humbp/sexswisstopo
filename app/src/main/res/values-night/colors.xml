@@ -55,4 +55,6 @@
     <color name="preferenceTextColor">@color/md_white</color>
     <color name="preferenceSecondaryTextColor">@color/md_dark_body_text</color>
 
+    <color name="cross_section_upstream">#6CA8FF</color>
+    <color name="cross_section_downstream">#FFB366</color>
 </resources>

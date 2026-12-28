@@ -113,6 +113,18 @@ public class CrossSection {
         return projection;
     }
 
+    /**
+     * The splays of one of the two stations of a cross-section on a leg, drawn from the point where
+     * the plane cuts the leg, so that each station's part of the section can be shown or hidden on
+     * its own.
+     */
+    public Space<Coord2D> getProjectionOf(Station splayStation) {
+        Space<Coord2D> projection = new Space<>();
+        projection.addStation(splayStation, Coord2D.ORIGIN);
+        addSplaysFrom(projection, splayStation);
+        return projection;
+    }
+
     private void addSplaysFrom(Space<Coord2D> projection, Station splayStation) {
         Projection2D projectionType = getProjectionType();
 

@@ -133,4 +133,6 @@
     <color name="preferenceTextColor">@color/md_black</color>
     <color name="preferenceSecondaryTextColor">@color/md_grey_400</color>
 
+    <color name="cross_section_upstream">#2F80ED</color>
+    <color name="cross_section_downstream">#F2994A</color>
 </resources>

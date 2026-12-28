@@ -971,5 +971,9 @@
     <string name="sync_role_auto">Automatisch (das mit dem Messgerät gekoppelte Tablet ist der Master)</string>
     <string name="sync_resolved_master">Master-Tablet</string>
     <string name="sync_resolved_slave">Slave-Tablet</string>
+    <string name="xsection_filter_upstream">Vorher %1$s</string>
+    <string name="xsection_filter_downstream">Nachher %1$s</string>
+    <string name="xsection_filter_both">Beide</string>
+    <string name="xsection_filter_none">Keine</string>
 
 </resources>

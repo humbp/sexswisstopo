@@ -4,13 +4,18 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.util.AttributeSet;
+import androidx.core.content.ContextCompat;
+import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.geometry.Space2DUtils;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Line;
 import org.hwyl.sexytopo.model.geometry.Projection2D;
+import org.hwyl.sexytopo.model.geometry.Space;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.LegFilter;
+import org.hwyl.sexytopo.model.survey.Station;
+import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
  * Overrides parent provide a slightly more minimal editing experience for the cross-section sketch
@@ -24,7 +29,30 @@ public class CrossSectionView extends SketchView {
     /** Fallback zoom when there are no splays to measure. */
     private static final float DEFAULT_FALLBACK_ZOOM = 60.0f;
 
+    /**
+     * Which stations' splays are shown in a cross-section on a leg: the first station (upstream),
+     * the second (downstream), both, or neither, to see only what has been drawn.
+     */
+    public enum StationFilter {
+        BOTH,
+        UPSTREAM,
+        DOWNSTREAM,
+        NONE;
+
+        boolean showsUpstream() {
+            return this == BOTH || this == UPSTREAM;
+        }
+
+        boolean showsDownstream() {
+            return this == BOTH || this == DOWNSTREAM;
+        }
+    }
+
     private boolean autoFitted = false;
+
+    private CrossSection crossSection = null;
+
+    private StationFilter stationFilter = StationFilter.BOTH;
 
     private CrossSection.Orientation orientation = CrossSection.Orientation.VERTICAL;
 
@@ -39,9 +67,50 @@ public class CrossSectionView extends SketchView {
 
     /** Tells the view which cross-section is being edited, so it can show it appropriately. */
     public void setCrossSection(CrossSection crossSection) {
+        this.crossSection = crossSection;
         this.orientation = crossSection.getOrientation();
         this.legPlaneProjection = crossSection.getProjectionType();
         invalidate();
+    }
+
+    /** Chooses whose splays are shown, for a cross-section on a leg. */
+    public void setStationFilter(StationFilter filter) {
+        this.stationFilter = filter;
+        invalidate();
+    }
+
+    public StationFilter getStationFilter() {
+        return stationFilter;
+    }
+
+    /**
+     * For a cross-section on a leg, draws the splays of each station that is chosen in its own
+     * colour, so that they can be told apart. Any other cross-section is drawn as usual.
+     */
+    @Override
+    protected void drawSurveyData(Survey survey, Canvas canvas, Space<Coord2D> space, int alpha) {
+        if (crossSection == null
+                || !crossSection.isOnLeg()
+                || crossSection.getCentreLeg() == null) {
+            super.drawSurveyData(survey, canvas, space, alpha);
+            return;
+        }
+        Station upstream = crossSection.getStation();
+        Station downstream = crossSection.getToStation();
+        if (stationFilter.showsUpstream()) {
+            drawStationSplays(canvas, survey, upstream, R.color.cross_section_upstream, alpha);
+        }
+        if (stationFilter.showsDownstream()) {
+            drawStationSplays(canvas, survey, downstream, R.color.cross_section_downstream, alpha);
+        }
+    }
+
+    private void drawStationSplays(
+            Canvas canvas, Survey survey, Station station, int colourResource, int alpha) {
+        Space<Coord2D> space = crossSection.getProjectionOf(station);
+        int colour = ContextCompat.getColor(getContext(), colourResource);
+        surveyDataRenderer.drawLegs(canvas, space, alpha, this::isLegInPlane, colour);
+        surveyDataRenderer.drawStations(canvas, survey, space, alpha, null);
     }
 
     /** A horizontal section is drawn like the plan, with north at the top, so it has a compass. */

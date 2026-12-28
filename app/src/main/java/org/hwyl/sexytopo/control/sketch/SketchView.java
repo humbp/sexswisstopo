@@ -78,7 +78,7 @@ public class SketchView extends View {
     private final SketchRenderer sketchRenderer =
             new SketchRenderer(viewport, () -> activity.isDebugMode());
 
-    private final SurveyDataRenderer surveyDataRenderer = new SurveyDataRenderer(viewport, state);
+    final SurveyDataRenderer surveyDataRenderer = new SurveyDataRenderer(viewport, state);
 
     private final GalleryLinkRenderer galleryLinks = new GalleryLinkRenderer(viewport);
 
@@ -754,7 +754,7 @@ public class SketchView extends View {
         overlays.drawGrid(canvas, getWidth(), getHeight());
     }
 
-    private void drawSurveyData(Survey survey, Canvas canvas, Space<Coord2D> space, int alpha) {
+    protected void drawSurveyData(Survey survey, Canvas canvas, Space<Coord2D> space, int alpha) {
         surveyDataRenderer.drawLegs(canvas, space, alpha, this::isLegInPlane);
         galleryLinks.draw(canvas, survey, activity.getSketch(survey), space, alpha);
         surveyDataRenderer.drawStations(canvas, survey, space, alpha, crossSections::drawIndicator);

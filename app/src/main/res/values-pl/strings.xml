@@ -970,5 +970,9 @@
     <string name="sync_role_auto">Automatycznie (tablet sparowany z przyrządem jest masterem)</string>
     <string name="sync_resolved_master">Tablet master</string>
     <string name="sync_resolved_slave">Tablet slave</string>
+    <string name="xsection_filter_upstream">Wcześniej %1$s</string>
+    <string name="xsection_filter_downstream">Dalej %1$s</string>
+    <string name="xsection_filter_both">Obie</string>
+    <string name="xsection_filter_none">Żadna</string>
 
 </resources>

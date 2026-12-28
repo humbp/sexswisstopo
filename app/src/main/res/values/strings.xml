@@ -1017,4 +1017,8 @@
     <string name="sync_role_auto">Automatic (the tablet paired with the instrument is the master)</string>
     <string name="sync_resolved_master">Master tablet</string>
     <string name="sync_resolved_slave">Slave tablet</string>
+    <string name="xsection_filter_upstream">Upstream %1$s</string>
+    <string name="xsection_filter_downstream">Downstream %1$s</string>
+    <string name="xsection_filter_both">Both</string>
+    <string name="xsection_filter_none">None</string>
 </resources>

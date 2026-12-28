@@ -970,5 +970,9 @@
     <string name="sync_role_auto">Automático (la tableta emparejada con el instrumento es la maestra)</string>
     <string name="sync_resolved_master">Tableta maestra</string>
     <string name="sync_resolved_slave">Tableta esclava</string>
+    <string name="xsection_filter_upstream">Anterior %1$s</string>
+    <string name="xsection_filter_downstream">Siguiente %1$s</string>
+    <string name="xsection_filter_both">Ambas</string>
+    <string name="xsection_filter_none">Ninguna</string>
 
 </resources>

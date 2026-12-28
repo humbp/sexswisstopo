@@ -970,5 +970,9 @@
     <string name="sync_role_auto">Automático (o tablet emparelhado com o instrumento é o mestre)</string>
     <string name="sync_resolved_master">Tablet mestre</string>
     <string name="sync_resolved_slave">Tablet escravo</string>
+    <string name="xsection_filter_upstream">A montante %1$s</string>
+    <string name="xsection_filter_downstream">A jusante %1$s</string>
+    <string name="xsection_filter_both">Ambas</string>
+    <string name="xsection_filter_none">Nenhuma</string>
 
 </resources>

@@ -5,6 +5,7 @@ import java.util.Map;
 import org.hwyl.sexytopo.control.io.basic.SketchJsonTranslater;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Line;
+import org.hwyl.sexytopo.model.geometry.Space;
 import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
@@ -74,6 +75,25 @@ public class CrossSectionOnLegTest {
 
         assertCoord(0, 0, crossSection.getProjection().getStationMap().get(from));
         assertCoord(0, 0, crossSection.getProjection().getStationMap().get(to));
+    }
+
+    @Test
+    public void testProjectionOfOneStationHasOnlyThatStationAndItsSplays() {
+        joinWithLeg(4, 90, 0);
+        from.addOnwardLeg(new Leg(2, 0, 0));
+        to.addOnwardLeg(new Leg(3, 180, 0));
+        to.addOnwardLeg(new Leg(1, 90, 45));
+        CrossSection crossSection = CrossSection.onLeg(from, to, 0.5f, 90);
+
+        Space<Coord2D> upstream = crossSection.getProjectionOf(from);
+        Space<Coord2D> downstream = crossSection.getProjectionOf(to);
+
+        Assert.assertEquals(1, upstream.getStationMap().size());
+        Assert.assertTrue(upstream.getStationMap().containsKey(from));
+        Assert.assertEquals(1, upstream.getLegMap().size());
+        Assert.assertEquals(1, downstream.getStationMap().size());
+        Assert.assertTrue(downstream.getStationMap().containsKey(to));
+        Assert.assertEquals(2, downstream.getLegMap().size());
     }
 
     @Test

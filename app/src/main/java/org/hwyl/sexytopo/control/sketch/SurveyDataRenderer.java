@@ -53,6 +53,7 @@ class SurveyDataRenderer {
     private final Paint legPaint = new Paint();
     private final Paint latestLegPaint = new Paint();
     private final Paint splayPaint = new Paint();
+    private final Paint tintedSplayPaint = new Paint();
 
     private final Paint fadedLegPaint = new Paint();
     private final Paint fadedLatestLegPaint = new Paint();
@@ -67,6 +68,7 @@ class SurveyDataRenderer {
                 legPaint,
                 latestLegPaint,
                 splayPaint,
+                tintedSplayPaint,
                 fadedLegPaint,
                 fadedLatestLegPaint,
                 fadedSplayPaint
@@ -157,6 +159,21 @@ class SurveyDataRenderer {
      * shown, so a linked survey's legs are never highlighted.
      */
     void drawLegs(Canvas canvas, Space<Coord2D> space, int baseAlpha, Predicate<Leg> isInPlane) {
+        drawLegs(canvas, space, baseAlpha, isInPlane, null);
+    }
+
+    /** As above, with the splays drawn in the colour given, if there is one. */
+    void drawLegs(
+            Canvas canvas,
+            Space<Coord2D> space,
+            int baseAlpha,
+            Predicate<Leg> isInPlane,
+            Integer splayColour) {
+
+        if (splayColour != null) {
+            tintedSplayPaint.setStrokeWidth(splayPaint.getStrokeWidth());
+            tintedSplayPaint.setColor(splayColour);
+        }
 
         boolean highlightLatestLeg = GeneralPreferences.isHighlightLatestLegModeOn();
 
@@ -205,6 +222,9 @@ class SurveyDataRenderer {
             Paint paint;
             if (leg == latestLeg) {
                 paint = fade ? fadedLatestLegPaint : latestLegPaint;
+            } else if (!leg.hasDestination() && splayColour != null) {
+                tintedSplayPaint.setAlpha(fade ? FADED_ALPHA : SOLID_ALPHA);
+                paint = tintedSplayPaint;
             } else if (!leg.hasDestination()) {
                 paint = fade ? fadedSplayPaint : splayPaint;
             } else {

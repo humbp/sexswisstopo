@@ -970,5 +970,9 @@
     <string name="sync_role_auto">Automatico (il tablet associato allo strumento è il master)</string>
     <string name="sync_resolved_master">Tablet master</string>
     <string name="sync_resolved_slave">Tablet slave</string>
+    <string name="xsection_filter_upstream">Monte %1$s</string>
+    <string name="xsection_filter_downstream">Valle %1$s</string>
+    <string name="xsection_filter_both">Entrambe</string>
+    <string name="xsection_filter_none">Nessuna</string>
 
 </resources>

@@ -971,5 +971,9 @@
     <string name="sync_role_auto">Automatique (la tablette appairée au disto est la maître)</string>
     <string name="sync_resolved_master">Tablette maître</string>
     <string name="sync_resolved_slave">Tablette esclave</string>
+    <string name="xsection_filter_upstream">Amont %1$s</string>
+    <string name="xsection_filter_downstream">Aval %1$s</string>
+    <string name="xsection_filter_both">Les deux</string>
+    <string name="xsection_filter_none">Aucune</string>
 
 </resources>

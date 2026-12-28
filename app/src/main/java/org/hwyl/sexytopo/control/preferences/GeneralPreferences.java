@@ -119,6 +119,11 @@ public class GeneralPreferences {
         return getString("pref_theme", "auto");
     }
 
+    /** Whether the private tally of which controls are used is being kept. */
+    public static boolean isUsageStatsEnabled() {
+        return getBoolean("pref_usage_stats_enabled", true);
+    }
+
     public static boolean isDevModeOn() {
         return getBoolean("pref_developer_mode", false);
     }

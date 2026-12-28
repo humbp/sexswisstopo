@@ -1004,4 +1004,14 @@
     <string name="sync_problem_not_empty">Open an empty survey on the slave tablet to take over the master\'s survey</string>
     <string name="sync_toast_linked">Linked to %s</string>
     <string name="sync_toast_lost">Link between the tablets lost</string>
+    <string name="settings_usage_stats_enabled_title">Keep usage statistics</string>
+    <string name="settings_usage_stats_enabled_summary">Counts which buttons and screens are used, on this tablet only</string>
+    <string name="settings_usage_stats_show_title">Usage statistics</string>
+    <string name="settings_usage_stats_show_summary">See, share or clear the tally</string>
+    <string name="usage_stats_title">Usage statistics</string>
+    <string name="usage_stats_empty">Nothing recorded yet.</string>
+    <string name="usage_stats_share">Share</string>
+    <string name="usage_stats_reset">Clear</string>
+    <string name="usage_stats_reset_done">Statistics cleared</string>
+    <string name="usage_stats_share_title">Share the statistics</string>
 </resources>

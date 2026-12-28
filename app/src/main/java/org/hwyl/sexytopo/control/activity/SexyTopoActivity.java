@@ -16,6 +16,7 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.provider.DocumentsContract;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -76,6 +77,7 @@ import org.hwyl.sexytopo.control.io.translation.ImportManager;
 import org.hwyl.sexytopo.control.io.translation.SelectableExporters;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.preferences.InputMode;
+import org.hwyl.sexytopo.control.stats.UsageStats;
 import org.hwyl.sexytopo.control.table.LegDialogs;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.survey.Station;
@@ -85,6 +87,9 @@ import org.hwyl.sexytopo.testutils.ExampleSurveyCreator;
 
 /** Base class for all activities that use the action bar. */
 public abstract class SexyTopoActivity extends AppCompatActivity {
+
+    // when this screen was last shown, for the time spent on it
+    private long screenSince = 0;
 
     // the top bar views that act like tabs
     private static final int[] VIEW_MENU_ITEM_IDS = {
@@ -156,6 +161,12 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        UsageStats.recordTime(
+                "time_on_screen:" + getClass().getSimpleName(),
+                SystemClock.elapsedRealtime() - screenSince);
+        if (UsageStats.get() != null) {
+            UsageStats.get().flush();
+        }
         // Not everything that changes the survey triggers an autosave (e.g. sketching), so catch
         // anything outstanding whenever a screen is left - including when leaving the app
         if (getSurvey() != null) {
@@ -213,6 +224,8 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        UsageStats.record("screen:" + getClass().getSimpleName());
+        screenSince = SystemClock.elapsedRealtime();
         setTheme();
         setOrientation();
     }
@@ -363,6 +376,7 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
 
         int itemId = item.getItemId();
+        UsageStats.recordMenu(getResources(), itemId);
 
         // this has to be a big hairy if-else chain instead of a switch statement
         // (itemId is no longer a constant in later Android versions)

@@ -20,6 +20,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.Menu;
@@ -52,6 +53,7 @@ import org.hwyl.sexytopo.control.sketch.EraseOptionsDialog;
 import org.hwyl.sexytopo.control.sketch.GalleryDialogs;
 import org.hwyl.sexytopo.control.sketch.GalleryStyleDialogs;
 import org.hwyl.sexytopo.control.sketch.SketchView;
+import org.hwyl.sexytopo.control.stats.UsageStats;
 import org.hwyl.sexytopo.control.survey.SurveyStats;
 import org.hwyl.sexytopo.control.table.LegDialogs;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
@@ -148,6 +150,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private int buttonHighlightColour = Colour.RED.intValue;
 
     private SketchMode currentMode = SketchMode.CREATE;
+    // when the current mode was entered or the screen shown, for the time spent in it
+    private long modeSince = 0;
     private boolean modeMenuOpen = false;
     private boolean toolbarFolded = false;
 
@@ -237,9 +241,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
         setSketchButtonsStatus();
         updateToolbarForMode();
+        modeSince = SystemClock.elapsedRealtime();
     }
 
     public void onPause() {
+        recordModeTime();
         super.onPause();
         unregisterCompassSensor();
         unregisterReceivers();
@@ -444,7 +450,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
+        UsageStats.recordMenu(getResources(), itemId);
         if (itemId == R.id.action_undo_sketch) {
+            UsageStats.record("undo_after:" + sketchView.getSketchTool());
             sketchView.undo();
             return true;
         } else if (itemId == R.id.action_redo_sketch) {
@@ -569,6 +577,10 @@ public abstract class SketchActivity extends SurveyEditorActivity
         sketchView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
 
         SketchTool alreadySelectedTool = sketchView.getSketchTool();
+        UsageStats.recordControl("sketch", getResources(), itemId);
+        if (itemId == R.id.buttonUndo) {
+            UsageStats.record("undo_after:" + alreadySelectedTool);
+        }
 
         // ********** Handle special commands **********
 
@@ -1054,7 +1066,15 @@ public abstract class SketchActivity extends SurveyEditorActivity
         currentMode = mode != null ? mode : SketchMode.CREATE;
     }
 
+    private void recordModeTime() {
+        long now = SystemClock.elapsedRealtime();
+        UsageStats.recordTime("time_in_mode:" + currentMode, now - modeSince);
+        modeSince = now;
+    }
+
     private void selectMode(SketchMode mode) {
+        recordModeTime();
+        UsageStats.record("mode:" + mode);
         currentMode = mode;
         modeMenuOpen = false;
         closePopUpToolbars();

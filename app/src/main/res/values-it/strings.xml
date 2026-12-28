@@ -957,5 +957,15 @@
     <string name="sync_problem_not_empty">Apri un rilievo vuoto sul tablet slave per prendere quello del master</string>
     <string name="sync_toast_linked">Collegato a %s</string>
     <string name="sync_toast_lost">Collegamento tra i tablet perso</string>
+    <string name="settings_usage_stats_enabled_title">Tieni le statistiche d\'uso</string>
+    <string name="settings_usage_stats_enabled_summary">Conta quali pulsanti e schermate si usano, solo su questo tablet</string>
+    <string name="settings_usage_stats_show_title">Statistiche d\'uso</string>
+    <string name="settings_usage_stats_show_summary">Vedi, condividi o cancella il conteggio</string>
+    <string name="usage_stats_title">Statistiche d\'uso</string>
+    <string name="usage_stats_empty">Ancora nulla di registrato.</string>
+    <string name="usage_stats_share">Condividi</string>
+    <string name="usage_stats_reset">Cancella</string>
+    <string name="usage_stats_reset_done">Statistiche cancellate</string>
+    <string name="usage_stats_share_title">Condividi le statistiche</string>
 
 </resources>

@@ -7,4 +7,15 @@
         android:summary="@string/settings_key_developer_mode_summary"
         android:defaultValue="false"/>
 
+    <CheckBoxPreference
+        android:key="pref_usage_stats_enabled"
+        android:title="@string/settings_usage_stats_enabled_title"
+        android:summary="@string/settings_usage_stats_enabled_summary"
+        android:defaultValue="true"/>
+
+    <Preference
+        android:key="pref_usage_stats_show"
+        android:title="@string/settings_usage_stats_show_title"
+        android:summary="@string/settings_usage_stats_show_summary" />
+
 </PreferenceScreen>

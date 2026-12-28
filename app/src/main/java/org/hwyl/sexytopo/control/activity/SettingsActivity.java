@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
@@ -33,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
+import org.hwyl.sexytopo.control.stats.UsageStats;
 import org.hwyl.sexytopo.control.survey.amalgamation.LegAmalgamationAlgorithm;
 import org.hwyl.sexytopo.control.sync.SyncManager;
 import org.hwyl.sexytopo.control.sync.SyncPreferences;
@@ -614,9 +616,66 @@ public class SettingsActivity extends SexyTopoActivity
     }
 
     public static class DeveloperFragment extends PreferenceFragmentCompat {
+        private static final int MAX_STATS_LINES = 60;
+
         @Override
         public void onCreatePreferences(final Bundle savedInstanceState, final String rootKey) {
             setPreferencesFromResource(R.xml.preferences_developer, rootKey);
+
+            Preference show = findPreference("pref_usage_stats_show");
+            if (show != null) {
+                show.setOnPreferenceClickListener(
+                        preference -> {
+                            showUsageStats();
+                            return true;
+                        });
+            }
+        }
+
+        private void showUsageStats() {
+            UsageStats stats = UsageStats.get();
+            if (stats == null || stats.getEntries().isEmpty()) {
+                Toast.makeText(requireContext(), R.string.usage_stats_empty, Toast.LENGTH_SHORT)
+                        .show();
+                return;
+            }
+            StringBuilder text = new StringBuilder();
+            int shown = 0;
+            for (UsageStats.Entry entry : stats.getEntries()) {
+                if (shown++ == MAX_STATS_LINES) {
+                    break;
+                }
+                text.append(entry.getCount()).append("  ").append(entry.getKey());
+                if (entry.getMillis() > 0) {
+                    text.append("  (").append(entry.getMillis() / 1000).append(" s)");
+                }
+                text.append('\n');
+            }
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.usage_stats_title)
+                    .setMessage(text.toString())
+                    .setPositiveButton(
+                            R.string.usage_stats_share,
+                            (dialog, which) -> {
+                                Intent send = new Intent(Intent.ACTION_SEND);
+                                send.setType("text/plain");
+                                send.putExtra(Intent.EXTRA_TEXT, stats.toCsv());
+                                startActivity(
+                                        Intent.createChooser(
+                                                send, getString(R.string.usage_stats_share_title)));
+                            })
+                    .setNegativeButton(
+                            R.string.usage_stats_reset,
+                            (dialog, which) -> {
+                                stats.reset();
+                                Toast.makeText(
+                                                requireContext(),
+                                                R.string.usage_stats_reset_done,
+                                                Toast.LENGTH_SHORT)
+                                        .show();
+                            })
+                    .setNeutralButton(R.string.ok, null)
+                    .show();
         }
     }
 }

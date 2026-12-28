@@ -958,5 +958,15 @@
     <string name="sync_problem_not_empty">Öffnen Sie auf dem Slave-Tablet eine leere Vermessung, um die des Masters zu übernehmen</string>
     <string name="sync_toast_linked">Verbunden mit %s</string>
     <string name="sync_toast_lost">Verbindung zwischen den Tablets verloren</string>
+    <string name="settings_usage_stats_enabled_title">Nutzungsstatistik führen</string>
+    <string name="settings_usage_stats_enabled_summary">Zählt, welche Tasten und Bildschirme genutzt werden, nur auf diesem Tablet</string>
+    <string name="settings_usage_stats_show_title">Nutzungsstatistik</string>
+    <string name="settings_usage_stats_show_summary">Ansehen, teilen oder löschen</string>
+    <string name="usage_stats_title">Nutzungsstatistik</string>
+    <string name="usage_stats_empty">Noch nichts aufgezeichnet.</string>
+    <string name="usage_stats_share">Teilen</string>
+    <string name="usage_stats_reset">Löschen</string>
+    <string name="usage_stats_reset_done">Statistik gelöscht</string>
+    <string name="usage_stats_share_title">Statistik teilen</string>
 
 </resources>

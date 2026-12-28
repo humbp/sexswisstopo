@@ -957,5 +957,15 @@
     <string name="sync_problem_not_empty">Abre una topografía vacía en la tableta esclava para tomar la de la maestra</string>
     <string name="sync_toast_linked">Enlazada con %s</string>
     <string name="sync_toast_lost">Enlace entre las tabletas perdido</string>
+    <string name="settings_usage_stats_enabled_title">Llevar estadísticas de uso</string>
+    <string name="settings_usage_stats_enabled_summary">Cuenta qué botones y pantallas se usan, solo en esta tableta</string>
+    <string name="settings_usage_stats_show_title">Estadísticas de uso</string>
+    <string name="settings_usage_stats_show_summary">Ver, compartir o borrar el recuento</string>
+    <string name="usage_stats_title">Estadísticas de uso</string>
+    <string name="usage_stats_empty">Todavía no hay nada registrado.</string>
+    <string name="usage_stats_share">Compartir</string>
+    <string name="usage_stats_reset">Borrar</string>
+    <string name="usage_stats_reset_done">Estadísticas borradas</string>
+    <string name="usage_stats_share_title">Compartir las estadísticas</string>
 
 </resources>

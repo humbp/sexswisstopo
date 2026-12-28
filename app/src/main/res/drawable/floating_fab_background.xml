@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The round button that opens the tool wheel: pale, ringed in the brand colour. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/modeTileSelected" />
+    <stroke
+        android:width="5dp"
+        android:color="@color/panelBackground" />
+</shape>

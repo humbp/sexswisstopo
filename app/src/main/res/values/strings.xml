@@ -243,6 +243,9 @@
     <string name="sketch_erase_filter_text">Text</string>
     <string name="sketch_erase_filter_cross_sections">Cross-sections</string>
     <string name="sketch_mode_menu">Main menu</string>
+    <string name="sketch_tool_wheel">Tools</string>
+    <string name="sketch_pill_colour">Colour</string>
+    <string name="sketch_pill_type">Type</string>
     <string name="sketch_mode_create">Create</string>
     <string name="sketch_mode_modify">Modify</string>
     <string name="sketch_mode_delete">Delete</string>

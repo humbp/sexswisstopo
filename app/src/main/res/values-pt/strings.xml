@@ -220,6 +220,9 @@
     <string name="sketch_erase_filter_text">Textos</string>
     <string name="sketch_erase_filter_cross_sections">Secções</string>
     <string name="sketch_mode_menu">Menu principal</string>
+    <string name="sketch_tool_wheel">Ferramentas</string>
+    <string name="sketch_pill_colour">Cor</string>
+    <string name="sketch_pill_type">Tipo</string>
     <string name="sketch_mode_create">Criar</string>
     <string name="sketch_mode_modify">Modificar</string>
     <string name="sketch_mode_delete">Eliminar</string>

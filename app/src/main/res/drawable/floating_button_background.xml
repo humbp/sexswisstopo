@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round tile behind the controls that float over the sketch: slightly see-through, so the
+     drawing stays visible under them. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/floatingControl" />
+    <corners android:radius="14dp" />
+</shape>

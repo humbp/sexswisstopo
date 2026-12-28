@@ -10,6 +10,7 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RectShape;
@@ -40,11 +41,14 @@ import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import org.apache.commons.lang3.ArrayUtils;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.components.SwipeModeBar;
+import org.hwyl.sexytopo.control.components.ToolWheelView;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.sketch.CompassView;
 import org.hwyl.sexytopo.control.sketch.CustomSymbolDialogs;
@@ -155,6 +159,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private boolean modeMenuOpen = false;
     private boolean toolbarFolded = false;
 
+    // the floating controls of the portrait layout, which the landscape one doesn't have
+    private boolean floatingLayout = false;
+    private boolean colourBarOpen = false;
+    private ToolWheelView toolWheel;
+
     // the pop-up toolbars above the sketch toolbar; at most one is open at a time
     private static final int[] POP_UP_TOOLBAR_IDS =
             new int[] {R.id.symbolToolbar, R.id.lineTypeToolbar, R.id.areaTypeToolbar};
@@ -212,6 +221,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         sketchView = findViewById(R.id.sketchView);
         sketchView.setActivity(this);
         compassView = findViewById(R.id.compassView);
+        setUpFloatingControls();
 
         // Needs to be threaded so it is only run once we know height and width
         sketchView.post(this::setViewLocation);
@@ -665,6 +675,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 if (!sketchView.getSketchTool().usesColour()) {
                     selectSketchTool(SketchTool.LINE);
                 }
+                colourBarOpen = false;
+                updateToolbarForMode();
                 return true;
             }
         }
@@ -896,6 +908,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
                         AppCompatResources.getDrawable(this, lineType.getDrawableId())));
 
         sketchView.setLineType(lineType);
+        updateFloatingControls();
     }
 
     private void initialiseAreaTypeToolbar() {
@@ -929,6 +942,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
                         }));
 
         sketchView.setAreaType(areaType);
+        updateFloatingControls();
     }
 
     /** One of an area type's icons, in its auto colour if it has one. */
@@ -993,6 +1007,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
                         applyAutoColour(symbol.createDrawable(), symbol.getAutoColour())));
 
         sketchView.setCurrentSymbol(symbol);
+        updateFloatingControls();
     }
 
     /**
@@ -1091,6 +1106,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
      * use, and hides the colours and pickers. The layouts without a main menu are left alone.
      */
     private void updateToolbarForMode() {
+        updateFloatingControls();
         View modeCurrentButton = findViewById(R.id.modeCurrent);
         if (modeCurrentButton == null) {
             return;
@@ -1100,19 +1116,21 @@ public abstract class SketchActivity extends SurveyEditorActivity
         int selectedId = tool.getId();
         int[] currentIds = currentMode.getToolButtonIds();
         boolean selectedIsInMode = ArrayUtils.contains(currentIds, selectedId);
+        // with the floating controls the bottom bar is never shown, so folding it means nothing
+        boolean folded = toolbarFolded && !floatingLayout;
 
         for (SketchMode mode : SketchMode.values()) {
             for (int id : mode.getToolButtonIds()) {
                 boolean show =
-                        mode == currentMode
-                                && (!toolbarFolded || !selectedIsInMode || id == selectedId);
+                        mode == currentMode && (!folded || !selectedIsInMode || id == selectedId);
                 findViewById(id).setVisibility(show ? View.VISIBLE : View.GONE);
             }
         }
 
-        boolean showColours = !toolbarFolded && tool.usesColour();
+        boolean showColours =
+                tool.usesColour() && (floatingLayout ? colourBarOpen : !toolbarFolded);
         findViewById(R.id.colourBar).setVisibility(showColours ? View.VISIBLE : View.GONE);
-        if (toolbarFolded) {
+        if (folded) {
             closePopUpToolbars();
         }
 
@@ -1120,7 +1138,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         ((TextView) findViewById(R.id.modeTitle))
                 .setText(modeName.toUpperCase(Locale.getDefault()));
 
-        boolean showStandard = !toolbarFolded && SketchPreferences.hasOptions(tool);
+        boolean showStandard = !folded && SketchPreferences.hasOptions(tool);
         findViewById(R.id.buttonStandard).setVisibility(showStandard ? View.VISIBLE : View.GONE);
 
         ImageButton fold = findViewById(R.id.buttonFoldBar);
@@ -1142,6 +1160,186 @@ public abstract class SketchActivity extends SurveyEditorActivity
         for (SketchMode mode : SketchMode.values()) {
             findViewById(mode.getButtonId()).setSelected(mode == currentMode);
         }
+    }
+
+    /**
+     * Sets up the controls that float over the drawing: the round button that opens the wheel of
+     * tools, and the strip under the sketch with the colour and the type of line, area or symbol.
+     * The layouts without them are left alone.
+     */
+    private void setUpFloatingControls() {
+        View wheelButton = findViewById(R.id.buttonToolWheel);
+        if (wheelButton == null) {
+            return;
+        }
+        floatingLayout = true;
+        toolWheel = findViewById(R.id.toolWheel);
+
+        wheelButton.setOnClickListener(view -> openToolWheel());
+        findViewById(R.id.pillColour)
+                .setOnClickListener(
+                        view -> {
+                            colourBarOpen = !colourBarOpen;
+                            updateToolbarForMode();
+                        });
+        findViewById(R.id.pillType).setOnClickListener(view -> openTypePicker());
+
+        toolWheel.setListener(
+                new ToolWheelView.Listener() {
+                    @Override
+                    public void onItemSelected(int id) {
+                        handleAction(id);
+                    }
+
+                    @Override
+                    public void onCentreSelected() {
+                        selectMode(currentMode.next());
+                        openToolWheel();
+                    }
+                });
+    }
+
+    /**
+     * Shows what is in use on the floating controls: the tool on the round button, the colour and
+     * the type on the strip. The strip only shows what the tool in use can be set with.
+     */
+    private void updateFloatingControls() {
+        if (!floatingLayout || sketchView == null) {
+            return;
+        }
+        SketchTool tool = sketchView.getSketchTool();
+
+        ImageButton wheelButton = findViewById(R.id.buttonToolWheel);
+        setIconFromButton(wheelButton, tool.getId());
+
+        ImageButton colourButton = findViewById(R.id.pillColour);
+        boolean usesColour = tool.usesColour();
+        colourButton.setVisibility(usesColour ? View.VISIBLE : View.GONE);
+        if (usesColour) {
+            GradientDrawable swatch = new GradientDrawable();
+            swatch.setShape(GradientDrawable.OVAL);
+            swatch.setColor(SketchPreferences.getSelectedBrushColour().getColour().intValue);
+            swatch.setStroke(
+                    Math.round(3 * getResources().getDisplayMetrics().density),
+                    ContextCompat.getColor(this, R.color.modeTileText));
+            colourButton.setImageDrawable(swatch);
+        } else {
+            colourBarOpen = false;
+        }
+
+        ImageButton typeButton = findViewById(R.id.pillType);
+        int typeButtonId = getTypeButtonId(tool);
+        typeButton.setVisibility(typeButtonId != 0 ? View.VISIBLE : View.GONE);
+        if (typeButtonId != 0) {
+            setIconFromButton(typeButton, typeButtonId);
+        }
+
+        findViewById(R.id.pill)
+                .setVisibility(usesColour || typeButtonId != 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * The toolbar button whose icon shows the type chosen for a tool, or 0 if the tool has no type
+     * to choose.
+     */
+    private int getTypeButtonId(SketchTool tool) {
+        switch (tool) {
+            case LINE:
+                return R.id.buttonLine;
+            case AREA:
+                return R.id.buttonArea;
+            case SYMBOL:
+                return R.id.buttonSymbol;
+            case ERASE:
+                return R.id.buttonErase;
+            case DELETE_INSTANCE:
+                return R.id.buttonDeleteInstance;
+            default:
+                return 0;
+        }
+    }
+
+    /** Opens the choice of types for the tool in use, or the size and filters of an eraser. */
+    private void openTypePicker() {
+        SketchTool tool = sketchView.getSketchTool();
+        UsageStats.record("type_picker:" + tool);
+        switch (tool) {
+            case LINE:
+                togglePopUpToolbar(R.id.lineTypeToolbar);
+                break;
+            case AREA:
+                togglePopUpToolbar(R.id.areaTypeToolbar);
+                break;
+            case SYMBOL:
+                togglePopUpToolbar(R.id.symbolToolbar);
+                break;
+            case ERASE:
+            case DELETE_INSTANCE:
+                EraseOptionsDialog.show(this, tool == SketchTool.ERASE);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void openToolWheel() {
+        if (toolWheel == null) {
+            return;
+        }
+        UsageStats.record("tool_wheel_open:" + currentMode);
+        closePopUpToolbars();
+        colourBarOpen = false;
+        updateToolbarForMode();
+
+        List<ToolWheelView.Item> items = new ArrayList<>();
+        for (int id : currentMode.getToolButtonIds()) {
+            View button = findViewById(id);
+            if (button instanceof ImageButton) {
+                CharSequence description = button.getContentDescription();
+                items.add(
+                        new ToolWheelView.Item(
+                                id,
+                                copyOf(((ImageButton) button).getDrawable()),
+                                description == null ? "" : description.toString()));
+            }
+        }
+        if (SketchPreferences.hasOptions(sketchView.getSketchTool())) {
+            items.add(
+                    new ToolWheelView.Item(
+                            R.id.buttonStandard,
+                            AppCompatResources.getDrawable(this, R.drawable.gallery_reset),
+                            getString(R.string.sketch_standard)));
+        }
+
+        View wheelButton = findViewById(R.id.buttonToolWheel);
+        float anchorX = wheelButton.getLeft() + wheelButton.getWidth() / 2f;
+        float anchorY = wheelButton.getTop() + wheelButton.getHeight() / 2f;
+        String modeName = getString(currentMode.getLabelId()) + " \u203A";
+        toolWheel.open(
+                items,
+                sketchView.getSketchTool().getId(),
+                AppCompatResources.getDrawable(this, currentMode.getIconId()),
+                modeName,
+                anchorX,
+                anchorY);
+    }
+
+    private void setIconFromButton(ImageButton target, int sourceButtonId) {
+        View source = findViewById(sourceButtonId);
+        if (source instanceof ImageButton) {
+            target.setImageDrawable(copyOf(((ImageButton) source).getDrawable()));
+        }
+    }
+
+    /**
+     * A copy of an icon that can be drawn at another size, as the icons of the toolbar buttons are
+     * also drawn there.
+     */
+    private Drawable copyOf(Drawable drawable) {
+        if (drawable == null || drawable.getConstantState() == null) {
+            return drawable;
+        }
+        return drawable.getConstantState().newDrawable(getResources()).mutate();
     }
 
     private void confirmDeleteDrawing() {
@@ -1225,6 +1423,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 button.getBackground().clearColorFilter();
             }
         }
+        updateFloatingControls();
     }
 
     @Override

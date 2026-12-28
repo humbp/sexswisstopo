@@ -23,9 +23,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.hwyl.sexytopo.BuildConfig;
 import org.hwyl.sexytopo.R;
+import org.hwyl.sexytopo.comms.InstrumentType;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.SexyTopo;
 import org.hwyl.sexytopo.control.SurveyManager;
+import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.sketch.CustomSymbolLibrary;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.survey.Survey;
@@ -120,8 +122,9 @@ public final class SyncManager {
     @SuppressLint("MissingPermission")
     public synchronized void start() {
         stop();
-        role = SyncPreferences.getRole(context);
-        if (role == SyncPreferences.Role.OFF) {
+        SyncPreferences.Role setting = SyncPreferences.getRole(context);
+        if (setting == SyncPreferences.Role.OFF) {
+            role = setting;
             setState(State.OFF, "");
             return;
         }
@@ -133,6 +136,14 @@ public final class SyncManager {
         if (!hasBluetoothPermission()) {
             setState(State.PROBLEM, context.getString(R.string.sync_problem_permission));
             return;
+        }
+        role = setting;
+        if (setting == SyncPreferences.Role.AUTO) {
+            // the tablet with the instrument takes the readings, so it is the master
+            role =
+                    hasInstrument(adapter)
+                            ? SyncPreferences.Role.MASTER
+                            : SyncPreferences.Role.SLAVE;
         }
         running = true;
         lastSent = null;
@@ -172,6 +183,31 @@ public final class SyncManager {
                         mainHandler.postDelayed(sendRunnable, SEND_DELAY_MS);
                     }
                 });
+    }
+
+    /** The role in use: the one chosen, or for automatic the one it came to. */
+    public SyncPreferences.Role getActiveRole() {
+        return role;
+    }
+
+    /** Whether this tablet has been paired with a survey instrument. */
+    @SuppressLint("MissingPermission")
+    private boolean hasInstrument(BluetoothAdapter adapter) {
+        String remembered = GeneralPreferences.getRememberedDeviceAddress();
+        if (remembered != null && !remembered.isEmpty()) {
+            return true;
+        }
+        try {
+            for (BluetoothDevice device : adapter.getBondedDevices()) {
+                InstrumentType type = InstrumentType.byDevice(device);
+                if (type != InstrumentType.OTHER && type != InstrumentType.NONE) {
+                    return true;
+                }
+            }
+        } catch (SecurityException e) {
+            return false;
+        }
+        return false;
     }
 
     private boolean hasBluetoothPermission() {

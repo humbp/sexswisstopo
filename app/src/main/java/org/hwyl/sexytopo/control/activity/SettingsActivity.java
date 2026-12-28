@@ -562,6 +562,12 @@ public class SettingsActivity extends SexyTopoActivity
                     break;
             }
             String text = getString(stateName);
+            SyncPreferences.Role active = SyncManager.getInstance(requireContext()).getActiveRole();
+            if (active == SyncPreferences.Role.MASTER) {
+                text = getString(R.string.sync_resolved_master) + " - " + text;
+            } else if (active == SyncPreferences.Role.SLAVE) {
+                text = getString(R.string.sync_resolved_slave) + " - " + text;
+            }
             if (detail != null && !detail.isEmpty()) {
                 text += ": " + detail;
             }

@@ -17,6 +17,7 @@ public final class SyncPreferences {
 
     public enum Role {
         OFF,
+        AUTO,
         MASTER,
         SLAVE;
 

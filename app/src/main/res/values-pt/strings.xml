@@ -967,5 +967,8 @@
     <string name="usage_stats_reset">Limpar</string>
     <string name="usage_stats_reset_done">Estatísticas limpas</string>
     <string name="usage_stats_share_title">Partilhar as estatísticas</string>
+    <string name="sync_role_auto">Automático (o tablet emparelhado com o instrumento é o mestre)</string>
+    <string name="sync_resolved_master">Tablet mestre</string>
+    <string name="sync_resolved_slave">Tablet escravo</string>
 
 </resources>

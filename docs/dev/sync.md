@@ -11,6 +11,11 @@ whole snapshots over Bluetooth whenever something changes.
 - Slave: keeps calling the master chosen in Settings, Two tablets. It cannot change the master's
   stations. On the first link its survey must be empty (see below); it then takes over the master's.
 
+The role can be set to automatic, in which case the tablet that has been paired with a survey
+instrument (a remembered device, or a paired device that `InstrumentType` recognises) is the master
+and the other is the slave. It is worked out when the link is started, so after pairing an
+instrument, tap the link status in Settings to start again.
+
 The role, the master's address and the link key are in `SyncPreferences`. Settings are in
 `SettingsActivity.SyncFragment`.
 

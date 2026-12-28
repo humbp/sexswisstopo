@@ -968,5 +968,8 @@
     <string name="usage_stats_reset">Effacer</string>
     <string name="usage_stats_reset_done">Statistiques effacées</string>
     <string name="usage_stats_share_title">Partager les statistiques</string>
+    <string name="sync_role_auto">Automatique (la tablette appairée au disto est la maître)</string>
+    <string name="sync_resolved_master">Tablette maître</string>
+    <string name="sync_resolved_slave">Tablette esclave</string>
 
 </resources>

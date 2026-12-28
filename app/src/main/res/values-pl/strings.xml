@@ -967,5 +967,8 @@
     <string name="usage_stats_reset">Wyczyść</string>
     <string name="usage_stats_reset_done">Statystyki wyczyszczono</string>
     <string name="usage_stats_share_title">Udostępnij statystyki</string>
+    <string name="sync_role_auto">Automatycznie (tablet sparowany z przyrządem jest masterem)</string>
+    <string name="sync_resolved_master">Tablet master</string>
+    <string name="sync_resolved_slave">Tablet slave</string>
 
 </resources>

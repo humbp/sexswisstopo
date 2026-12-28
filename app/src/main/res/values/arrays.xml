@@ -2,11 +2,13 @@
 <resources>
     <string-array name="settings_sync_role_entries">
         <item>@string/sync_role_off</item>
+        <item>@string/sync_role_auto</item>
         <item>@string/sync_role_master</item>
         <item>@string/sync_role_slave</item>
     </string-array>
     <string-array name="settings_sync_role_values">
         <item>off</item>
+        <item>auto</item>
         <item>master</item>
         <item>slave</item>
     </string-array>

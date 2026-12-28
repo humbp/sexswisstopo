@@ -967,5 +967,8 @@
     <string name="usage_stats_reset">Borrar</string>
     <string name="usage_stats_reset_done">Estadísticas borradas</string>
     <string name="usage_stats_share_title">Compartir las estadísticas</string>
+    <string name="sync_role_auto">Automático (la tableta emparejada con el instrumento es la maestra)</string>
+    <string name="sync_resolved_master">Tableta maestra</string>
+    <string name="sync_resolved_slave">Tableta esclava</string>
 
 </resources>

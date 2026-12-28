@@ -968,5 +968,8 @@
     <string name="usage_stats_reset">Löschen</string>
     <string name="usage_stats_reset_done">Statistik gelöscht</string>
     <string name="usage_stats_share_title">Statistik teilen</string>
+    <string name="sync_role_auto">Automatisch (das mit dem Messgerät gekoppelte Tablet ist der Master)</string>
+    <string name="sync_resolved_master">Master-Tablet</string>
+    <string name="sync_resolved_slave">Slave-Tablet</string>
 
 </resources>

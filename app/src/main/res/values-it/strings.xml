@@ -967,5 +967,8 @@
     <string name="usage_stats_reset">Cancella</string>
     <string name="usage_stats_reset_done">Statistiche cancellate</string>
     <string name="usage_stats_share_title">Condividi le statistiche</string>
+    <string name="sync_role_auto">Automatico (il tablet associato allo strumento è il master)</string>
+    <string name="sync_resolved_master">Tablet master</string>
+    <string name="sync_resolved_slave">Tablet slave</string>
 
 </resources>

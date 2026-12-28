@@ -23,8 +23,8 @@ import org.hwyl.sexytopo.model.survey.Survey;
  * is a branch from a fork, as in GalleryLayout, and the trunk before the first fork. Where a
  * gallery's passage is covered by another that is higher up, its walls are drawn as underlying
  * walls, in a colour that tells the galleries beneath apart, and its other details are left out.
- * When a gallery has been moved, the part of it that lay underneath stays where it was, faint, with
- * an arrow to the same part of the moved gallery.
+ * When a gallery has been moved, its first stretch stays where it was, as faint dashed walls only,
+ * with an arrow to the same stretch of the moved gallery, so that it can be joined up again.
  *
  * <p>How high a gallery is comes from the altitudes of its legs. A passage is taken to cover the
  * ground within reach of its legs, where the reach is the typical splay length at each station.
@@ -80,6 +80,8 @@ public final class GalleryUnderlay {
     private static final float MIN_REACH = 0.4f;
     private static final float MAX_REACH = 6.0f;
     private static final Colour ARROW_COLOUR = Colour.GREEN;
+    // how much of a moved gallery stays behind where it was, in metres from its start
+    private static final float GHOST_LENGTH = 6;
     // for the second gallery down and below: the first keeps the colour of its walls
     private static final Colour[] STACK_COLOURS = {
         Colour.MAGENTA, Colour.GREEN, Colour.BLUE, Colour.ORANGE
@@ -108,6 +110,10 @@ public final class GalleryUnderlay {
         Coord2D offset = Coord2D.ORIGIN;
         float zSum;
         int zCount;
+        // the walls drawn in this gallery, which an underlying gallery needs to be seen through
+        final List<List<Coord2D>> borders = new ArrayList<>();
+        // the colour the user has given this gallery, if any, which its dashes keep
+        Colour manualColour;
         Gallery root = this;
         int rank;
 
@@ -156,7 +162,7 @@ public final class GalleryUnderlay {
         if (!underlay.buildGalleries(survey, shown)) {
             return null;
         }
-        return underlay.analyse(sketch);
+        return underlay.analyse(sketch, survey);
     }
 
     // ********** The galleries **********
@@ -299,7 +305,7 @@ public final class GalleryUnderlay {
         float[] t = new float[1];
         for (Segment segment : gallery.segments) {
             float distance = distanceAlong(segment, p, gallery.offset, t);
-            if (distance <= segment.radius) {
+            if (distance <= segment.radius && hasBorderNear(gallery, p, 2 * segment.radius)) {
                 float altitude = altitudeAt(segment, t[0]);
                 if (Float.isNaN(best) || altitude > best) {
                     best = altitude;
@@ -307,6 +313,30 @@ public final class GalleryUnderlay {
             }
         }
         return best;
+    }
+
+    /** Whether a wall of the gallery has been drawn within the range of a point. */
+    private static boolean hasBorderNear(Gallery gallery, Coord2D p, float range) {
+        for (List<Coord2D> border : gallery.borders) {
+            for (int i = 0; i + 1 < border.size(); i++) {
+                if (distanceToSegment(p, border.get(i), border.get(i + 1)) <= range) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static float distanceToSegment(Coord2D p, Coord2D a, Coord2D b) {
+        float dx = b.x - a.x;
+        float dy = b.y - a.y;
+        float lengthSquared = dx * dx + dy * dy;
+        float along = 0;
+        if (lengthSquared > 0) {
+            along = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared;
+            along = Math.max(0, Math.min(1, along));
+        }
+        return (float) Math.hypot(p.x - (a.x + along * dx), p.y - (a.y + along * dy));
     }
 
     private Gallery nearestGallery(Coord2D p) {
@@ -404,6 +434,9 @@ public final class GalleryUnderlay {
 
     /** The colour of the underlying walls of a gallery, or null for the colour of the line. */
     private static Colour wallColour(Gallery gallery) {
+        if (gallery.manualColour != null) {
+            return gallery.manualColour;
+        }
         if (gallery.rank < 2) {
             return null;
         }
@@ -417,13 +450,25 @@ public final class GalleryUnderlay {
 
     // ********** The sketch **********
 
-    private Result analyse(Sketch sketch) {
+    private Result analyse(Sketch sketch, Survey survey) {
+        takeManualColours(survey, sketch);
+
+        // a gallery only hides what is under it once it has walls of its own, so first find them
+        Map<LineDetail, Gallery> owners = new IdentityHashMap<>();
         for (LineDetail line : sketch.getLineDetails()) {
-            if (line.getLineType().isWall()) {
-                Wall wall = analyseWall(line);
-                if (wall != null) {
-                    walls.put(line, wall);
+            List<Coord2D> path = line.getPath();
+            if (line.getLineType().isWall() && path.size() >= 2) {
+                Gallery owner = ownerOf(path);
+                if (owner != null) {
+                    owners.put(line, owner);
+                    owner.borders.add(path);
                 }
+            }
+        }
+        for (LineDetail line : sketch.getLineDetails()) {
+            Gallery owner = owners.get(line);
+            if (owner != null) {
+                walls.put(line, analyseWall(line, owner));
             }
         }
         rankStacks();
@@ -484,15 +529,21 @@ public final class GalleryUnderlay {
         return new Result(lines, areas, symbols, texts, ghost, arrows);
     }
 
-    private Wall analyseWall(LineDetail line) {
+    /** Note which galleries the user has given a colour of their own. */
+    private void takeManualColours(Survey survey, Sketch sketch) {
+        if (sketch.getGalleryStyles().isEmpty() || survey.getOrigin() == null) {
+            return;
+        }
+        GalleryStyling styling = new GalleryStyling(survey, null, sketch.getGalleryStyles());
+        for (Gallery gallery : galleries) {
+            String name =
+                    gallery.start == null ? survey.getOrigin().getName() : gallery.start.getName();
+            gallery.manualColour = styling.styleAt(name).getColour();
+        }
+    }
+
+    private Wall analyseWall(LineDetail line, Gallery owner) {
         List<Coord2D> path = line.getPath();
-        if (path.size() < 2) {
-            return null;
-        }
-        Gallery owner = ownerOf(path);
-        if (owner == null) {
-            return null;
-        }
         Wall wall = new Wall(owner);
         wall.under = new boolean[path.size()];
         for (int i = 0; i < path.size(); i++) {
@@ -507,14 +558,13 @@ public final class GalleryUnderlay {
         if (isMoved) {
             wall.basePoints = new ArrayList<>();
             wall.ghostUnder = new boolean[path.size()];
+            Coord2D start = owner.segments.isEmpty() ? null : owner.segments.get(0).a;
             for (int i = 0; i < path.size(); i++) {
                 Coord2D base = path.get(i).minus(owner.offset);
                 wall.basePoints.add(base);
-                List<Gallery> above = coveredBy(owner, base, false);
-                wall.ghostUnder[i] = !above.isEmpty();
-                for (Gallery gallery : above) {
-                    join(owner, gallery);
-                }
+                wall.ghostUnder[i] =
+                        start != null
+                                && Math.hypot(base.x - start.x, base.y - start.y) <= GHOST_LENGTH;
             }
         }
         return wall;
@@ -556,17 +606,22 @@ public final class GalleryUnderlay {
         for (Run run : runsOf(line.getPath(), wall.under)) {
             if (run.flagged) {
                 lines.add(
-                        new LineDetail(
-                                run.points,
-                                colour == null ? line.getColour() : colour,
-                                LineType.UNDERLYING_WALL));
+                        withLayerOf(
+                                line,
+                                new LineDetail(
+                                        run.points,
+                                        colour == null ? line.getColour() : colour,
+                                        LineType.UNDERLYING_WALL)));
             } else {
-                lines.add(new LineDetail(run.points, line.getColour(), line.getLineType()));
+                lines.add(
+                        withLayerOf(
+                                line,
+                                new LineDetail(run.points, line.getColour(), line.getLineType())));
             }
         }
     }
 
-    /** What stays behind where a moved gallery lay under another: its walls, to be drawn faint. */
+    /** What stays behind where a moved gallery started: its first walls only, to be drawn faint. */
     private void addGhost(
             LineDetail line,
             Wall wall,
@@ -581,10 +636,12 @@ public final class GalleryUnderlay {
                 continue;
             }
             ghostLines.add(
-                    new LineDetail(
-                            run.points,
-                            colour == null ? line.getColour() : colour,
-                            LineType.UNDERLYING_WALL));
+                    withLayerOf(
+                            line,
+                            new LineDetail(
+                                    run.points,
+                                    colour == null ? line.getColour() : colour,
+                                    LineType.UNDERLYING_WALL)));
             List<Coord2D> points = ghostPoints.get(wall.owner);
             if (points == null) {
                 points = new ArrayList<>();
@@ -592,6 +649,12 @@ public final class GalleryUnderlay {
             }
             points.addAll(run.points);
         }
+    }
+
+    /** The new line, in the gallery the old one was drawn in. */
+    private static LineDetail withLayerOf(LineDetail old, LineDetail line) {
+        line.setLayer(old.getLayer());
+        return line;
     }
 
     private static Coord2D centreOf(List<Coord2D> points) {

@@ -40,7 +40,7 @@ public final class GalleryStyling {
     private final Map<String, Station> stations = new HashMap<>();
     private final Map<Integer, Layer> layers = new LinkedHashMap<>();
 
-    private GalleryStyling(Survey survey, Space<Coord2D> shown, Map<String, GalleryStyle> styles) {
+    GalleryStyling(Survey survey, Space<Coord2D> shown, Map<String, GalleryStyle> styles) {
         this.survey = survey;
         this.shown = shown;
         this.styles = styles;
@@ -85,7 +85,7 @@ public final class GalleryStyling {
                         new LineDetail(
                                 line.getPath(),
                                 style.getColour() == null ? line.getColour() : style.getColour(),
-                                style.getLineType() == null
+                                keepsItsLineType(line, style)
                                         ? line.getLineType()
                                         : style.getLineType());
             }
@@ -115,6 +115,11 @@ public final class GalleryStyling {
         return sorted;
     }
 
+    /** A style's line type is not for underlying walls, which stay dashed whatever the style. */
+    private static boolean keepsItsLineType(LineDetail line, GalleryStyle style) {
+        return style.getLineType() == null || line.getLineType() == LineType.UNDERLYING_WALL;
+    }
+
     private Layer layer(int opacity) {
         Layer layer = layers.get(opacity);
         if (layer == null) {
@@ -134,7 +139,7 @@ public final class GalleryStyling {
     }
 
     /** The style given to a station, or to the nearest one before it that has one. */
-    private GalleryStyle styleAt(String stationName) {
+    GalleryStyle styleAt(String stationName) {
         GalleryStyle known = resolved.get(stationName);
         if (known != null) {
             return known;

@@ -171,6 +171,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 R.id.railZoom,
                 R.id.railInfo
             };
+    private static final float WHEEL_SWIPE_DP = 40;
     private static final long RAIL_TAP_MILLIS = 250;
     private static final long RAIL_DOUBLE_TAP_MILLIS = 350;
 
@@ -182,6 +183,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private boolean railLatchingThisPress = false;
     private boolean railIgnoreUp = false;
     private boolean railHintShown = false;
+    private float wheelSwipeStartX;
+    private float wheelSwipeStartY;
+    private boolean wheelSwiped = false;
     // what was in use before a held button took over, to go back to when it is let go
     private SketchMode railBaseMode = SketchMode.CREATE;
     private SketchTool railBaseTool = SketchTool.LINE;
@@ -1182,6 +1186,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         sketchView.suppressHotCorners();
 
         wheelButton.setOnClickListener(view -> openToolWheel());
+        wheelButton.setOnTouchListener(this::onWheelButtonTouch);
         for (int id : RAIL_IDS) {
             findViewById(id).setOnTouchListener((view, event) -> onRailTouch(view.getId(), event));
         }
@@ -1328,8 +1333,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
                     goBackTo(railLatchBaseMode, railLatchBaseTool);
                     return true;
                 }
-                railBaseMode = currentMode;
-                railBaseTool = sketchView.getSketchTool();
+                if (railHeldId == 0) {
+                    // with two buttons held, letting go of both goes back to what was before
+                    railBaseMode = currentMode;
+                    railBaseTool = sketchView.getSketchTool();
+                }
                 railHeldId = railId;
                 boolean isDoubleTap =
                         railId == railLastTapId && now - railLastTapEnd <= RAIL_DOUBLE_TAP_MILLIS;
@@ -1378,6 +1386,39 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 return true;
             default:
                 return true;
+        }
+    }
+
+    /**
+     * A sideways swipe over the round button steps to the next or the previous menu without opening
+     * the wheel, which makes the last menus quick to reach. A tap is left to the click listener,
+     * which opens the wheel.
+     */
+    private boolean onWheelButtonTouch(View view, MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                wheelSwipeStartX = event.getRawX();
+                wheelSwipeStartY = event.getRawY();
+                wheelSwiped = false;
+                return false;
+            case MotionEvent.ACTION_MOVE:
+                float threshold = WHEEL_SWIPE_DP * getResources().getDisplayMetrics().density;
+                float dx = event.getRawX() - wheelSwipeStartX;
+                float dy = event.getRawY() - wheelSwipeStartY;
+                if (!wheelSwiped && Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy)) {
+                    wheelSwiped = true;
+                    selectMode(dx < 0 ? currentMode.next() : currentMode.previous());
+                    sketchView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    showSimpleToast(currentMode.getLabelId());
+                }
+                return wheelSwiped;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                boolean swiped = wheelSwiped;
+                wheelSwiped = false;
+                return swiped;
+            default:
+                return false;
         }
     }
 

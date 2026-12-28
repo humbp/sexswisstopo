@@ -26,6 +26,7 @@ import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,8 +43,10 @@ import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.apache.commons.lang3.ArrayUtils;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
@@ -163,6 +166,36 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private boolean floatingLayout = false;
     private boolean colourBarOpen = false;
     private ToolWheelView toolWheel;
+
+    // the fixed buttons down the side: hold one to use it for as long as the finger stays on it,
+    // or double-tap it to keep it on until it is tapped again
+    private static final int[] RAIL_IDS =
+            new int[] {
+                R.id.railCreate,
+                R.id.railErase,
+                R.id.railModify,
+                R.id.railPan,
+                R.id.railZoom,
+                R.id.railInfo
+            };
+    private static final long RAIL_TAP_MILLIS = 250;
+    private static final long RAIL_DOUBLE_TAP_MILLIS = 350;
+
+    private int railHeldId = 0;
+    private int railLatchedId = 0;
+    private int railLastTapId = 0;
+    private long railLastTapEnd = 0;
+    private long railDownTime = 0;
+    private boolean railLatchingThisPress = false;
+    private boolean railIgnoreUp = false;
+    private boolean railHintShown = false;
+    // what was in use before a held button took over, to go back to when it is let go
+    private SketchMode railBaseMode = SketchMode.CREATE;
+    private SketchTool railBaseTool = SketchTool.LINE;
+    // and what was in use before a button was kept on, to go back to when it is switched off
+    private SketchMode railLatchBaseMode = SketchMode.CREATE;
+    private SketchTool railLatchBaseTool = SketchTool.LINE;
+    private final Map<SketchMode, SketchTool> lastToolInMode = new EnumMap<>(SketchMode.class);
 
     // the pop-up toolbars above the sketch toolbar; at most one is open at a time
     private static final int[] POP_UP_TOOLBAR_IDS =
@@ -1174,8 +1207,13 @@ public abstract class SketchActivity extends SurveyEditorActivity
         }
         floatingLayout = true;
         toolWheel = findViewById(R.id.toolWheel);
+        // the floating buttons cover most of the corners, and the pan button does their job
+        sketchView.suppressHotCorners();
 
         wheelButton.setOnClickListener(view -> openToolWheel());
+        for (int id : RAIL_IDS) {
+            findViewById(id).setOnTouchListener((view, event) -> onRailTouch(view.getId(), event));
+        }
         findViewById(R.id.pillColour)
                 .setOnClickListener(
                         view -> {
@@ -1210,7 +1248,13 @@ public abstract class SketchActivity extends SurveyEditorActivity
         SketchTool tool = sketchView.getSketchTool();
 
         ImageButton wheelButton = findViewById(R.id.buttonToolWheel);
-        setIconFromButton(wheelButton, tool.getId());
+        if (tool == SketchTool.ZOOM) {
+            wheelButton.setImageResource(R.drawable.zoom_in);
+        } else if (tool == SketchTool.INFO) {
+            wheelButton.setImageResource(R.drawable.ic_info);
+        } else {
+            setIconFromButton(wheelButton, tool.getId());
+        }
 
         ImageButton colourButton = findViewById(R.id.pillColour);
         boolean usesColour = tool.usesColour();
@@ -1236,6 +1280,136 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
         findViewById(R.id.pill)
                 .setVisibility(usesColour || typeButtonId != 0 ? View.VISIBLE : View.GONE);
+        updateRail();
+    }
+
+    /** Shows which side button is in use or held, and which is kept on. */
+    private void updateRail() {
+        if (!floatingLayout) {
+            return;
+        }
+        int toolRailId = getRailIdForTool(sketchView.getSketchTool());
+        for (int id : RAIL_IDS) {
+            View button = findViewById(id);
+            button.setSelected(id == toolRailId || id == railHeldId);
+            button.setActivated(id == railLatchedId);
+        }
+    }
+
+    private int getRailIdForTool(SketchTool tool) {
+        if (tool == SketchTool.ZOOM) {
+            return R.id.railZoom;
+        } else if (tool == SketchTool.INFO) {
+            return R.id.railInfo;
+        } else if (tool == SketchTool.MOVE) {
+            return R.id.railPan;
+        }
+        SketchMode mode = SketchMode.forTool(tool);
+        if (mode == SketchMode.CREATE) {
+            return R.id.railCreate;
+        } else if (mode == SketchMode.DELETE) {
+            return R.id.railErase;
+        } else if (mode == SketchMode.MODIFY) {
+            return R.id.railModify;
+        }
+        return 0;
+    }
+
+    /** The tool a side button puts in use: the one last used in its menu, if it has a menu. */
+    private SketchTool getToolForRail(int railId) {
+        if (railId == R.id.railCreate) {
+            return getLastToolInMode(SketchMode.CREATE, SketchTool.LINE);
+        } else if (railId == R.id.railErase) {
+            return getLastToolInMode(SketchMode.DELETE, SketchTool.ERASE);
+        } else if (railId == R.id.railModify) {
+            return getLastToolInMode(SketchMode.MODIFY, SketchTool.EDIT);
+        } else if (railId == R.id.railZoom) {
+            return SketchTool.ZOOM;
+        } else if (railId == R.id.railInfo) {
+            return SketchTool.INFO;
+        }
+        return SketchTool.MOVE;
+    }
+
+    private SketchTool getLastToolInMode(SketchMode mode, SketchTool fallback) {
+        SketchTool last = lastToolInMode.get(mode);
+        return last != null ? last : fallback;
+    }
+
+    /**
+     * A side button works while the finger is on it, so the other hand can use the tool at the same
+     * time, and the previous tool is back as soon as the finger lifts. A double tap keeps the tool
+     * on without the finger, until the button is tapped again.
+     */
+    private boolean onRailTouch(int railId, MotionEvent event) {
+        long now = SystemClock.uptimeMillis();
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                railDownTime = now;
+                railIgnoreUp = false;
+                railLatchingThisPress = false;
+                sketchView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                if (railId == railLatchedId) {
+                    // a tap on the button that is kept on switches it off
+                    UsageStats.record("rail_off:" + getToolForRail(railId));
+                    railLatchedId = 0;
+                    railIgnoreUp = true;
+                    goBackTo(railLatchBaseMode, railLatchBaseTool);
+                    return true;
+                }
+                railBaseMode = currentMode;
+                railBaseTool = sketchView.getSketchTool();
+                railHeldId = railId;
+                boolean isDoubleTap =
+                        railId == railLastTapId && now - railLastTapEnd <= RAIL_DOUBLE_TAP_MILLIS;
+                if (isDoubleTap) {
+                    if (railLatchedId == 0) {
+                        railLatchBaseMode = railBaseMode;
+                        railLatchBaseTool = railBaseTool;
+                    }
+                    railLatchedId = railId;
+                    railLatchingThisPress = true;
+                }
+                UsageStats.record(
+                        (isDoubleTap ? "rail_kept:" : "rail_held:") + getToolForRail(railId));
+                closePopUpToolbars();
+                colourBarOpen = false;
+                selectSketchTool(getToolForRail(railId));
+                return true;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (railIgnoreUp) {
+                    railIgnoreUp = false;
+                    return true;
+                }
+                if (railHeldId != railId) {
+                    return true;
+                }
+                railHeldId = 0;
+                if (railLatchingThisPress) {
+                    railLatchingThisPress = false;
+                    railLastTapId = 0;
+                    updateRail();
+                } else {
+                    boolean wasTap = now - railDownTime <= RAIL_TAP_MILLIS;
+                    railLastTapId = wasTap ? railId : 0;
+                    railLastTapEnd = now;
+                    goBackTo(railBaseMode, railBaseTool);
+                    if (wasTap && !railHintShown) {
+                        railHintShown = true;
+                        showSimpleToast(R.string.sketch_rail_hint);
+                    }
+                }
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    private void goBackTo(SketchMode mode, SketchTool tool) {
+        currentMode = mode;
+        closePopUpToolbars();
+        selectSketchTool(tool);
     }
 
     /**
@@ -1379,8 +1553,16 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
     private void selectSketchTool(SketchTool toSelect) {
 
-        SketchPreferences.setSelectedSketchTool(toSelect);
+        // zoom and info only last while their button is held or kept on
+        if (toSelect != SketchTool.ZOOM && toSelect != SketchTool.INFO) {
+            SketchPreferences.setSelectedSketchTool(toSelect);
+        }
         sketchView.setSketchTool(toSelect);
+
+        SketchMode modeOfTool = SketchMode.forTool(toSelect);
+        if (modeOfTool != null && toSelect != SketchTool.MOVE) {
+            lastToolInMode.put(modeOfTool, toSelect);
+        }
 
         if (!currentMode.offers(toSelect)) {
             SketchMode modeForTool = SketchMode.forTool(toSelect);

@@ -34,6 +34,10 @@ public enum SketchTool {
     TRANSFORM_ROTATE(R.id.buttonTransformRotate),
     /** Selects a branch of the survey, a gallery, and drags it with what is drawn around it. */
     GALLERY_MOVE(R.id.buttonGalleryMove),
+    /** Zooms by a drag up or down, held on from the side bar. Not on the toolbar. */
+    ZOOM(-1),
+    /** Pans like the move tool, and shows what a tap lands on. Not on the toolbar. */
+    INFO(-1),
     // not currently on the toolbar
     SELECT(-1, OFFERS_DETAIL_MENU, OPENS_LINKED_SURVEYS),
     POSITION_CROSS_SECTION(-1, ONE_USE),

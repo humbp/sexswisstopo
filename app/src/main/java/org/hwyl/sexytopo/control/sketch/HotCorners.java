@@ -26,6 +26,7 @@ class HotCorners {
     private int activeColour;
 
     private boolean isEnabled = true;
+    private boolean isSuppressed = false;
 
     /** Set up from the theme and current preferences. */
     void initialise(Context context) {
@@ -36,9 +37,17 @@ class HotCorners {
         paint.setAlpha(FADED_ALPHA);
     }
 
+    /**
+     * Turns the corners off whatever the preference says, for a layout whose floating controls sit
+     * over them and which has a pan button instead.
+     */
+    void setSuppressed(boolean suppressed) {
+        isSuppressed = suppressed;
+    }
+
     /** Whether hot corners are turned on and the event lies in one of them. */
     boolean isHit(MotionEvent event, int width, int height) {
-        if (!isEnabled) {
+        if (!isEnabled || isSuppressed) {
             return false;
         }
 
@@ -58,7 +67,7 @@ class HotCorners {
     /** Draw the corners, highlighted if a pan from one is in progress. */
     void draw(Canvas canvas, int width, int height, boolean isPanning) {
 
-        if (!isEnabled) {
+        if (!isEnabled || isSuppressed) {
             return;
         }
 

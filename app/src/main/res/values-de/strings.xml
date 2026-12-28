@@ -223,6 +223,13 @@
     <string name="sketch_tool_wheel">Werkzeuge</string>
     <string name="sketch_pill_colour">Farbe</string>
     <string name="sketch_pill_type">Typ</string>
+    <string name="sketch_rail_erase">Radieren</string>
+    <string name="sketch_rail_pan">Verschieben</string>
+    <string name="sketch_rail_zoom">Zoom</string>
+    <string name="sketch_rail_info">Info</string>
+    <string name="sketch_rail_hint">Halten, um es zu benutzen, oder doppelt tippen, um es eingeschaltet zu lassen</string>
+    <string name="sketch_info_station">Station %1$s</string>
+    <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, Azimut %4$.1f°, Neigung %5$.1f°</string>
     <string name="sketch_mode_create">Erstellen</string>
     <string name="sketch_mode_modify">Ändern</string>
     <string name="sketch_mode_delete">Löschen</string>

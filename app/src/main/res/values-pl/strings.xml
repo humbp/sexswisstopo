@@ -223,6 +223,13 @@
     <string name="sketch_tool_wheel">Narzędzia</string>
     <string name="sketch_pill_colour">Kolor</string>
     <string name="sketch_pill_type">Typ</string>
+    <string name="sketch_rail_erase">Gumka</string>
+    <string name="sketch_rail_pan">Przesuń</string>
+    <string name="sketch_rail_zoom">Zoom</string>
+    <string name="sketch_rail_info">Info</string>
+    <string name="sketch_rail_hint">Przytrzymaj, aby użyć, lub stuknij dwukrotnie, aby zostawić włączone</string>
+    <string name="sketch_info_station">Stacja %1$s</string>
+    <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azymut %4$.1f°, nachylenie %5$.1f°</string>
     <string name="sketch_mode_create">Utwórz</string>
     <string name="sketch_mode_modify">Edytuj</string>
     <string name="sketch_mode_delete">Usuń</string>

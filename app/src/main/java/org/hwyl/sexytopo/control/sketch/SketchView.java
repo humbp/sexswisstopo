@@ -12,6 +12,7 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -107,6 +108,7 @@ public class SketchView extends View {
     private final SketchSelector selector = new SketchSelector(viewport, state);
 
     private final MoveTool moveTool = new MoveTool(viewport, host);
+    private final ZoomTool zoomTool = new ZoomTool(viewport, host);
     private final LineTool lineTool = new LineTool(viewport, state, host);
     private final AreaTool areaTool = new AreaTool(viewport, state, host);
     private final EraseTool eraseTool = new EraseTool(viewport, state, crossSections, host, false);
@@ -147,6 +149,8 @@ public class SketchView extends View {
         handlers.put(SketchTool.DELETE_INSTANCE, deleteInstanceTool);
         // these pan like the move tool, and act on a tap
         handlers.put(SketchTool.EDIT, moveTool);
+        handlers.put(SketchTool.INFO, moveTool);
+        handlers.put(SketchTool.ZOOM, zoomTool);
         handlers.put(SketchTool.CROSS_SECTION, moveTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
         handlers.put(SketchTool.TRANSFORM_MOVE, transformMoveTool);
@@ -191,6 +195,11 @@ public class SketchView extends View {
         resizeDetailTool.initialise(getContext());
 
         isTwoFingerModeActive = GeneralPreferences.isTwoFingerModeActive();
+    }
+
+    /** Turns the hot corners off, for a layout where controls float over them. */
+    public void suppressHotCorners() {
+        hotCorners.setSuppressed(true);
     }
 
     public void setActivity(SketchActivity sketchActivity) {
@@ -869,6 +878,10 @@ public class SketchView extends View {
                 startCrossSectionAt(motionEvent);
                 return true;
             }
+            if (state.getSketchTool() == SketchTool.INFO) {
+                showInfoAt(motionEvent);
+                return true;
+            }
             if (!state.getSketchTool().opensLinkedSurveys() || !areConnectedSurveysShown()) {
                 return false;
             }
@@ -895,6 +908,36 @@ public class SketchView extends View {
         @Override
         public void onLongPress(MotionEvent motionEvent) {
             openMenuAt(motionEvent);
+        }
+    }
+
+    /**
+     * Tells what the finger is on, for the info tool: the name of a station, or the length, azimuth
+     * and inclination of a leg. A tap on nothing says nothing.
+     */
+    private void showInfoAt(MotionEvent motionEvent) {
+        Coord2D touchPointOnView = new Coord2D(motionEvent.getX(), motionEvent.getY());
+        String text = null;
+        Station station = selector.findStationAt(touchPointOnView);
+        if (station != null) {
+            text = getContext().getString(R.string.sketch_info_station, station.getName());
+        } else {
+            Leg leg = selector.findLegAt(touchPointOnView);
+            Station from = leg == null ? null : state.getSurvey().getOriginatingStation(leg);
+            if (from != null) {
+                text =
+                        getContext()
+                                .getString(
+                                        R.string.sketch_info_leg,
+                                        from.getName(),
+                                        leg.getDestination().getName(),
+                                        leg.getDistance(),
+                                        leg.getAzimuth(),
+                                        leg.getInclination());
+            }
+        }
+        if (text != null) {
+            Toast.makeText(getContext(), text, Toast.LENGTH_LONG).show();
         }
     }
 

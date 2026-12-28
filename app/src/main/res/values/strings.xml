@@ -894,6 +894,15 @@
     <string name="menu_reset_gallery">Put back at its origin from here</string>
     <string name="menu_move_gallery">Move from here</string>
     <string name="sketch_gallery_drag_hint">Gallery %s selected: drag it to move it</string>
+    <string name="sketch_toolbar_gallery_style">Look of a gallery</string>
+    <string name="menu_style_gallery">Look of the gallery from here</string>
+    <string name="sketch_gallery_style_title">Look of the gallery from %s</string>
+    <string name="sketch_gallery_style_colour">Colour</string>
+    <string name="sketch_gallery_style_opacity">Opacity: %1$d %%</string>
+    <string name="sketch_gallery_style_line_type">Line type</string>
+    <string name="sketch_gallery_style_as_drawn">As drawn</string>
+    <string name="sketch_gallery_style_reset">As drawn</string>
+    <string name="sketch_gallery_style_select_first">Select a gallery first, with Move a gallery</string>
     <string name="menu_xsection_create">New Cross-Section</string>
     <string name="menu_xsection_create_horizontal">New Horizontal Section</string>
     <string name="menu_xsection_create_vertical">New Vertical Section</string>

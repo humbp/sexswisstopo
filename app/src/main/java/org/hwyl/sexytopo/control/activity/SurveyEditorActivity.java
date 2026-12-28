@@ -152,6 +152,10 @@ public abstract class SurveyEditorActivity extends SexyTopoActivity {
         // Default: not applicable in some views
     }
 
+    public void onStyleGallery(Station station) {
+        // Default: not applicable in some views
+    }
+
     public void onMoveGallery(Station station) {
         // Default: not applicable in some views
     }

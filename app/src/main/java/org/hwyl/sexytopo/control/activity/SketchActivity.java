@@ -50,6 +50,7 @@ import org.hwyl.sexytopo.control.sketch.CustomSymbolDialogs;
 import org.hwyl.sexytopo.control.sketch.CustomSymbolLibrary;
 import org.hwyl.sexytopo.control.sketch.EraseOptionsDialog;
 import org.hwyl.sexytopo.control.sketch.GalleryDialogs;
+import org.hwyl.sexytopo.control.sketch.GalleryStyleDialogs;
 import org.hwyl.sexytopo.control.sketch.SketchView;
 import org.hwyl.sexytopo.control.survey.SurveyStats;
 import org.hwyl.sexytopo.control.table.LegDialogs;
@@ -126,6 +127,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 R.id.buttonDeleteDrawing,
                 R.id.buttonGalleryMove,
                 R.id.buttonGalleryReset,
+                R.id.buttonGalleryStyle,
                 R.id.buttonStandard,
                 R.id.buttonSaveStandard,
                 R.id.buttonFactoryReset
@@ -612,6 +614,14 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return true;
         } else if (itemId == R.id.buttonGalleryReset) {
             GalleryDialogs.showReset(this, sketchView);
+            return true;
+        } else if (itemId == R.id.buttonGalleryStyle) {
+            Station selected = sketchView.getSelectedGallery();
+            if (selected == null) {
+                showSimpleToast(R.string.sketch_gallery_style_select_first);
+            } else {
+                showGalleryStyle(selected);
+            }
             return true;
         } else if (itemId == R.id.buttonDeleteDrawing) {
             confirmDeleteDrawing();
@@ -1222,6 +1232,15 @@ public abstract class SketchActivity extends SurveyEditorActivity
     @Override
     public void onResetGallery(Station station) {
         sketchView.putGalleryBackAt(station);
+    }
+
+    @Override
+    public void onStyleGallery(Station station) {
+        showGalleryStyle(station);
+    }
+
+    private void showGalleryStyle(Station station) {
+        GalleryStyleDialogs.show(this, getSketch(), station.getName(), sketchView::invalidate);
     }
 
     @Override

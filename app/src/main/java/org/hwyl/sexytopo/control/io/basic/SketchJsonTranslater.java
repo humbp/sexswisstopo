@@ -14,6 +14,7 @@ import org.hwyl.sexytopo.model.sketch.AreaType;
 import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
+import org.hwyl.sexytopo.model.sketch.GalleryStyle;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
@@ -35,6 +36,8 @@ public class SketchJsonTranslater {
     public static final String LINE_TYPE_TAG = "line-type";
     public static final String HOLES_TAG = "holes";
     public static final String LAYER_TAG = "layer";
+    public static final String GALLERY_STYLES_TAG = "gallery-styles";
+    public static final String OPACITY_TAG = "opacity";
     public static final String POINTS_TAG = "points";
     public static final String COLOUR_TAG = "colour";
     public static final String SYMBOLS_TAG = "symbols";
@@ -117,6 +120,21 @@ public class SketchJsonTranslater {
             galleryArray.put(gallery);
         }
         json.put(GALLERIES_TAG, galleryArray);
+
+        JSONArray styleArray = new JSONArray();
+        for (Map.Entry<String, GalleryStyle> entry : sketch.getGalleryStyles().entrySet()) {
+            JSONObject style = new JSONObject();
+            style.put(STATION_ID_TAG, entry.getKey());
+            if (entry.getValue().getColour() != null) {
+                style.put(COLOUR_TAG, entry.getValue().getColour().toString());
+            }
+            style.put(OPACITY_TAG, entry.getValue().getOpacity());
+            if (entry.getValue().getLineType() != null) {
+                style.put(LINE_TYPE_TAG, entry.getValue().getLineType().toString());
+            }
+            styleArray.put(style);
+        }
+        json.put(GALLERY_STYLES_TAG, styleArray);
 
         JSONObject settings = new JSONObject();
         settings.put(CROSS_SECTION_SCALE_TAG, sketch.getCrossSectionScale());
@@ -203,6 +221,32 @@ public class SketchJsonTranslater {
                                     (float) object.getDouble(Y_TAG)));
                 }
                 sketch.setGalleryOffsets(offsets);
+            }
+        } catch (Exception e) {
+            Log.e(R.string.file_load_sketch_paths_error, e);
+        }
+
+        try {
+            // older sketch files predate gallery styles
+            if (json.has(GALLERY_STYLES_TAG)) {
+                Map<String, GalleryStyle> styles = new LinkedHashMap<>();
+                for (JSONObject object : IoUtils.toList(json.getJSONArray(GALLERY_STYLES_TAG))) {
+                    Colour colour =
+                            object.has(COLOUR_TAG)
+                                    ? Colour.valueOf(object.getString(COLOUR_TAG))
+                                    : null;
+                    LineType lineType =
+                            object.has(LINE_TYPE_TAG)
+                                    ? LineType.valueOf(object.getString(LINE_TYPE_TAG))
+                                    : null;
+                    styles.put(
+                            object.getString(STATION_ID_TAG),
+                            new GalleryStyle(
+                                    colour,
+                                    object.optInt(OPACITY_TAG, GalleryStyle.FULL_OPACITY),
+                                    lineType));
+                }
+                sketch.setGalleryStyles(styles);
             }
         } catch (Exception e) {
             Log.e(R.string.file_load_sketch_paths_error, e);

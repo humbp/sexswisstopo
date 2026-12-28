@@ -177,6 +177,10 @@ class GalleryTool implements ToolHandler {
         host.invalidate();
     }
 
+    Station getSelected() {
+        return selected;
+    }
+
     void deselect() {
         selected = null;
     }

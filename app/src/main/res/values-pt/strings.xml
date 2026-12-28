@@ -848,6 +848,15 @@
     <string name="menu_reset_gallery">Repor na origem a partir daqui</string>
     <string name="menu_move_gallery">Mover a partir daqui</string>
     <string name="sketch_gallery_drag_hint">Galeria %s selecionada: arrasta-a para a mover</string>
+    <string name="sketch_toolbar_gallery_style">Aspeto de uma galeria</string>
+    <string name="menu_style_gallery">Aspeto da galeria a partir daqui</string>
+    <string name="sketch_gallery_style_title">Aspeto da galeria a partir de %s</string>
+    <string name="sketch_gallery_style_colour">Cor</string>
+    <string name="sketch_gallery_style_opacity">Opacidade: %1$d %%</string>
+    <string name="sketch_gallery_style_line_type">Tipo de linha</string>
+    <string name="sketch_gallery_style_as_drawn">Como desenhado</string>
+    <string name="sketch_gallery_style_reset">Como desenhado</string>
+    <string name="sketch_gallery_style_select_first">Selecione primeiro uma galeria com Mover uma galeria</string>
     <string name="menu_xsection_create">Nova secção</string>
     <string name="menu_xsection_create_horizontal">Nova secção horizontal</string>
     <string name="menu_xsection_create_vertical">Nova secção vertical</string>

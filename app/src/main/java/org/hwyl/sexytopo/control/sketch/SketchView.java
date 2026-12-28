@@ -14,6 +14,7 @@ import android.view.ScaleGestureDetector;
 import android.view.View;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.Log;
@@ -30,6 +31,8 @@ import org.hwyl.sexytopo.model.sketch.BrushColour;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
 import org.hwyl.sexytopo.model.sketch.GalleryLayout;
+import org.hwyl.sexytopo.model.sketch.GalleryStyle;
+import org.hwyl.sexytopo.model.sketch.GalleryStyling;
 import org.hwyl.sexytopo.model.sketch.GalleryUnderlay;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
@@ -83,6 +86,11 @@ public class SketchView extends View {
     private GalleryUnderlay.Result cachedUnderlay;
     private long underlayFingerprint;
     private boolean underlayKnown = false;
+
+    // the same for the layers of styled galleries
+    private List<GalleryStyling.Layer> cachedLayers;
+    private long layersFingerprint;
+    private boolean cachedLayersKnown = false;
 
     private final OverlayRenderer overlays = new OverlayRenderer(viewport, state);
 
@@ -277,6 +285,11 @@ public class SketchView extends View {
     /** Put what is after the station, and the station, back where the survey puts it. */
     public void putGalleryBackAt(Station station) {
         galleryMoveTool.putBack(station);
+    }
+
+    /** The first station of the gallery now selected for moving, or null if there is none. */
+    public Station getSelectedGallery() {
+        return galleryMoveTool.getSelected();
     }
 
     /** How far each moved gallery is shifted, by the name of its first station. */
@@ -554,18 +567,41 @@ public class SketchView extends View {
         if (survey == state.getSurvey() && state.getProjectionType() == Projection2D.PLAN) {
             underlay = getUnderlay(survey, sketch, projection);
         }
-        if (underlay == null) {
+        List<LineDetail> lines = sketch.getLineDetails();
+        List<AreaDetail> areas = sketch.getAreaDetails();
+        List<SymbolDetail> symbols = sketch.getSymbolDetails();
+        List<TextDetail> texts = sketch.getTextDetails();
+        if (underlay != null) {
+            lines = underlay.lines;
+            areas = underlay.areas;
+            symbols = underlay.symbols;
+            texts = underlay.texts;
+        }
+
+        List<GalleryStyling.Layer> layers = null;
+        if (survey == state.getSurvey() && state.getProjectionType() == Projection2D.PLAN) {
+            layers = getStyledLayers(survey, sketch, projection, lines, areas, symbols, texts);
+        }
+
+        if (layers != null) {
+            boolean isFirst = true;
+            for (GalleryStyling.Layer layer : layers) {
+                sketchRenderer.draw(
+                        canvas,
+                        sketch.showingDetails(
+                                layer.lines, layer.areas, layer.symbols, layer.texts, isFirst),
+                        alpha * layer.opacity / GalleryStyle.FULL_OPACITY,
+                        hidden);
+                isFirst = false;
+            }
+        } else if (underlay == null) {
             sketchRenderer.draw(canvas, sketch, alpha, hidden);
         } else {
             sketchRenderer.draw(
-                    canvas,
-                    sketch.showingDetails(
-                            underlay.lines, underlay.areas, underlay.symbols, underlay.texts),
-                    alpha,
-                    hidden);
-            if (underlay.hasGhost()) {
-                sketchRenderer.draw(canvas, underlay.ghost, SketchPaints.FADED_ALPHA, null);
-            }
+                    canvas, sketch.showingDetails(lines, areas, symbols, texts), alpha, hidden);
+        }
+        if (underlay != null && underlay.hasGhost()) {
+            sketchRenderer.draw(canvas, underlay.ghost, SketchPaints.FADED_ALPHA, null);
         }
         drawSurveyData(survey, canvas, projection, alpha);
         if (underlay != null) {
@@ -584,6 +620,61 @@ public class SketchView extends View {
      */
     private GalleryUnderlay.Result getUnderlay(
             Survey survey, Sketch sketch, Space<Coord2D> projection) {
+        long fingerprint = fingerprintOf(sketch, projection);
+        if (!underlayKnown || fingerprint != underlayFingerprint) {
+            try {
+                cachedUnderlay = GalleryUnderlay.compute(survey, projection, sketch);
+            } catch (RuntimeException exception) {
+                // the drawing is better plain than not at all
+                Log.e(exception);
+                cachedUnderlay = null;
+            }
+            underlayFingerprint = fingerprint;
+            underlayKnown = true;
+        }
+        return cachedUnderlay;
+    }
+
+    /**
+     * The layers to draw the details in when some galleries have a style of their own, or null if
+     * none has. Like the underlay, this is worked out again only when something has changed.
+     */
+    private List<GalleryStyling.Layer> getStyledLayers(
+            Survey survey,
+            Sketch sketch,
+            Space<Coord2D> projection,
+            List<LineDetail> lines,
+            List<AreaDetail> areas,
+            List<SymbolDetail> symbols,
+            List<TextDetail> texts) {
+        if (sketch.getGalleryStyles().isEmpty()) {
+            cachedLayersKnown = false;
+            return null;
+        }
+        long fingerprint = fingerprintOf(sketch, projection);
+        if (!cachedLayersKnown || fingerprint != layersFingerprint) {
+            try {
+                cachedLayers =
+                        GalleryStyling.apply(
+                                survey,
+                                projection,
+                                sketch.getGalleryStyles(),
+                                lines,
+                                areas,
+                                symbols,
+                                texts);
+            } catch (RuntimeException exception) {
+                Log.e(exception);
+                cachedLayers = null;
+            }
+            layersFingerprint = fingerprint;
+            cachedLayersKnown = true;
+        }
+        return cachedLayers;
+    }
+
+    /** Something that changes whenever what the galleries are shown from changes. */
+    private static long fingerprintOf(Sketch sketch, Space<Coord2D> projection) {
         long fingerprint = System.identityHashCode(projection);
         fingerprint = fingerprint * 31 + System.identityHashCode(sketch);
         for (LineDetail detail : sketch.getLineDetails()) {
@@ -599,19 +690,8 @@ public class SketchView extends View {
             fingerprint = fingerprint * 31 + System.identityHashCode(detail);
         }
         fingerprint = fingerprint * 31 + sketch.getGalleryOffsets().hashCode();
-
-        if (!underlayKnown || fingerprint != underlayFingerprint) {
-            try {
-                cachedUnderlay = GalleryUnderlay.compute(survey, projection, sketch);
-            } catch (RuntimeException exception) {
-                // the drawing is better plain than not at all
-                Log.e(exception);
-                cachedUnderlay = null;
-            }
-            underlayFingerprint = fingerprint;
-            underlayKnown = true;
-        }
-        return cachedUnderlay;
+        fingerprint = fingerprint * 31 + sketch.getGalleryStyles().hashCode();
+        return fingerprint;
     }
 
     /** Draw the surveys linked to the current survey, faded. */

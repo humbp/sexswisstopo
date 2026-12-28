@@ -52,6 +52,9 @@ public class Sketch extends Shape {
     // how far each moved part of the survey is shifted in this drawing, by its first station's name
     private final Map<String, Coord2D> galleryOffsets = new LinkedHashMap<>();
 
+    // how each gallery is shown, by the name of its first station; only for drawing
+    private final Map<String, GalleryStyle> galleryStyles = new LinkedHashMap<>();
+
     // how to tell which gallery a new detail belongs to; not part of the sketch's saved state
     private Function<SketchDetail, String> layerResolver;
 
@@ -71,6 +74,16 @@ public class Sketch extends Shape {
             List<AreaDetail> areas,
             List<SymbolDetail> symbols,
             List<TextDetail> texts) {
+        return showingDetails(lines, areas, symbols, texts, true);
+    }
+
+    /** As above, but the line being drawn is only part of it if withActivePath is true. */
+    public Sketch showingDetails(
+            List<LineDetail> lines,
+            List<AreaDetail> areas,
+            List<SymbolDetail> symbols,
+            List<TextDetail> texts,
+            boolean withActivePath) {
         Sketch shown = new Sketch();
         shown.lineDetails = lines;
         shown.areaDetails = areas;
@@ -78,7 +91,7 @@ public class Sketch extends Shape {
         shown.textDetails = texts;
         shown.crossSectionDetails = crossSectionDetails;
         shown.crossSectionScale = crossSectionScale;
-        shown.activePath = activePath;
+        shown.activePath = withActivePath ? activePath : null;
         return shown;
     }
 
@@ -86,6 +99,7 @@ public class Sketch extends Shape {
         // shallow copies are OK here because lines are immutable
         this.crossSectionScale = sketch.crossSectionScale;
         this.galleryOffsets.putAll(sketch.galleryOffsets);
+        this.galleryStyles.putAll(sketch.galleryStyles);
         setLineDetails(new ArrayList<>(sketch.getLineDetails()));
         setAreaDetails(new ArrayList<>(sketch.getAreaDetails()));
         setSymbolDetails(new ArrayList<>(sketch.getSymbolDetails()));
@@ -754,6 +768,28 @@ public class Sketch extends Shape {
     }
 
     /** How far each moved gallery is shifted, by the name of its first station. */
+    public Map<String, GalleryStyle> getGalleryStyles() {
+        return Collections.unmodifiableMap(galleryStyles);
+    }
+
+    public void setGalleryStyles(Map<String, GalleryStyle> styles) {
+        galleryStyles.clear();
+        galleryStyles.putAll(styles);
+    }
+
+    /**
+     * Show the gallery that starts at a station in a style. A style that shows it as drawn takes
+     * the style away. Styles are not part of the undo history.
+     */
+    public void setGalleryStyle(String stationName, GalleryStyle style) {
+        if (style == null || style.isAsDrawn()) {
+            galleryStyles.remove(stationName);
+        } else {
+            galleryStyles.put(stationName, style);
+        }
+        setSaved(false);
+    }
+
     public Map<String, Coord2D> getGalleryOffsets() {
         return Collections.unmodifiableMap(galleryOffsets);
     }

@@ -848,6 +848,15 @@
     <string name="menu_reset_gallery">Cofnij do początku od tego miejsca</string>
     <string name="menu_move_gallery">Przesuń od tego miejsca</string>
     <string name="sketch_gallery_drag_hint">Wybrano galerię %s: przeciągnij ją, aby przesunąć</string>
+    <string name="sketch_toolbar_gallery_style">Wygląd galerii</string>
+    <string name="menu_style_gallery">Wygląd galerii od tego miejsca</string>
+    <string name="sketch_gallery_style_title">Wygląd galerii od %s</string>
+    <string name="sketch_gallery_style_colour">Kolor</string>
+    <string name="sketch_gallery_style_opacity">Krycie: %1$d %%</string>
+    <string name="sketch_gallery_style_line_type">Typ linii</string>
+    <string name="sketch_gallery_style_as_drawn">Jak narysowano</string>
+    <string name="sketch_gallery_style_reset">Jak narysowano</string>
+    <string name="sketch_gallery_style_select_first">Najpierw wybierz galerię przyciskiem Przesuń galerię</string>
     <string name="menu_xsection_create">Nowy przekrój</string>
     <string name="menu_xsection_create_horizontal">Nowy przekrój poziomy</string>
     <string name="menu_xsection_create_vertical">Nowy przekrój pionowy</string>

@@ -37,7 +37,7 @@ public enum SketchMode {
             R.string.sketch_mode_manage,
             R.drawable.manage,
             SketchTool.GALLERY_MOVE,
-            new int[] {R.id.buttonGalleryMove, R.id.buttonGalleryReset}),
+            new int[] {R.id.buttonGalleryMove, R.id.buttonGalleryReset, R.id.buttonGalleryStyle}),
     SETTINGS(
             R.id.modeSettings,
             R.string.sketch_mode_settings,

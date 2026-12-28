@@ -848,6 +848,15 @@
     <string name="menu_reset_gallery">Ab hier an den Ursprung zurücksetzen</string>
     <string name="menu_move_gallery">Ab hier verschieben</string>
     <string name="sketch_gallery_drag_hint">Galerie %s gewählt: zum Verschieben ziehen</string>
+    <string name="sketch_toolbar_gallery_style">Aussehen einer Galerie</string>
+    <string name="menu_style_gallery">Aussehen der Galerie ab hier</string>
+    <string name="sketch_gallery_style_title">Aussehen der Galerie ab %s</string>
+    <string name="sketch_gallery_style_colour">Farbe</string>
+    <string name="sketch_gallery_style_opacity">Deckkraft: %1$d %%</string>
+    <string name="sketch_gallery_style_line_type">Linientyp</string>
+    <string name="sketch_gallery_style_as_drawn">Wie gezeichnet</string>
+    <string name="sketch_gallery_style_reset">Wie gezeichnet</string>
+    <string name="sketch_gallery_style_select_first">Zuerst eine Galerie mit „Galerie verschieben“ auswählen</string>
     <string name="menu_xsection_create">Neuer Querschnitt</string>
     <string name="menu_xsection_create_horizontal">Neuer horizontaler Querschnitt</string>
     <string name="menu_xsection_create_vertical">Neuer vertikaler Querschnitt</string>

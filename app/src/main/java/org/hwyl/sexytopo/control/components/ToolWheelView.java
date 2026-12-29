@@ -28,11 +28,21 @@ public class ToolWheelView extends View {
         private final int id;
         private final Drawable icon;
         private final String label;
+        private final boolean isOuter;
 
         public Item(int id, Drawable icon, String label) {
+            this(id, icon, label, false);
+        }
+
+        /**
+         * An item of the outer arc, for the commands that are the same whichever menu is open,
+         * rather than the tools of the menu on the inner arc.
+         */
+        public Item(int id, Drawable icon, String label, boolean isOuter) {
             this.id = id;
             this.icon = icon;
             this.label = label;
+            this.isOuter = isOuter;
         }
     }
 
@@ -46,6 +56,7 @@ public class ToolWheelView extends View {
     }
 
     private static final float RADIUS_DP = 200;
+    private static final float OUTER_RADIUS_DP = 305;
     private static final float ITEM_RADIUS_DP = 30;
     private static final float CENTRE_RADIUS_DP = 36;
     private static final float START_ANGLE_DEGREES = 180;
@@ -122,10 +133,23 @@ public class ToolWheelView extends View {
     }
 
     private void layoutItems() {
-        int count = items.size();
-        float radius = RADIUS_DP * density;
-        for (int i = 0; i < count; i++) {
-            float fraction = count == 1 ? 0.5f : (float) i / (count - 1);
+        int innerCount = 0;
+        int outerCount = 0;
+        for (Item item : items) {
+            if (item.isOuter) {
+                outerCount++;
+            } else {
+                innerCount++;
+            }
+        }
+        int innerIndex = 0;
+        int outerIndex = 0;
+        for (int i = 0; i < items.size(); i++) {
+            boolean isOuter = items.get(i).isOuter;
+            int count = isOuter ? outerCount : innerCount;
+            int index = isOuter ? outerIndex++ : innerIndex++;
+            float radius = (isOuter ? OUTER_RADIUS_DP : RADIUS_DP) * density;
+            float fraction = count == 1 ? 0.5f : (float) index / (count - 1);
             double angle =
                     Math.toRadians(
                             START_ANGLE_DEGREES

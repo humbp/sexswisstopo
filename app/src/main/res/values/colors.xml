@@ -120,6 +120,7 @@
     <color name="crossSectionConnection">@color/md_silver</color>
     <color name="sketchDefault">@color/md_black</color>
     <color name="modeTile">#DADADA</color>
+    <color name="cutLine">#8E24AA</color>
     <color name="modeTileSelected">#FFFFFF</color>
     <color name="modeTileText">#1A1A1A</color>
     <color name="floatingControl">#E6DADADA</color>

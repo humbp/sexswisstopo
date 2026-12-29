@@ -250,6 +250,9 @@
     <string name="sketch_rail_pan">Pan</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
+    <string name="sketch_rail_cut">Cut</string>
+    <string name="sketch_cut_hint">Drag a line across the passage, or tap a station or a leg</string>
+    <string name="sketch_cut_line_nothing">The line crosses no station or leg</string>
     <string name="sketch_rail_hint">Hold a button to use it, or double-tap to keep it on</string>
     <string name="sketch_info_station">Station %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azimuth %4$.1f°, inclination %5$.1f°</string>

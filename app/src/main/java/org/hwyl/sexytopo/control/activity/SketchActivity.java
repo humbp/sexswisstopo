@@ -165,6 +165,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private static final int[] RAIL_IDS =
             new int[] {
                 R.id.railCreate,
+                R.id.railCut,
                 R.id.railErase,
                 R.id.railModify,
                 R.id.railPan,
@@ -1202,7 +1203,16 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 new ToolWheelView.Listener() {
                     @Override
                     public void onItemSelected(int id) {
-                        handleAction(id);
+                        if (id == R.id.railPan) {
+                            selectSketchTool(SketchTool.MOVE);
+                        } else if (id == R.id.railInfo) {
+                            selectSketchTool(SketchTool.INFO);
+                        } else if (id == R.id.buttonNextMode) {
+                            selectMode(SketchMode.SETTINGS);
+                            openToolWheel();
+                        } else {
+                            handleAction(id);
+                        }
                     }
 
                     @Override
@@ -1279,6 +1289,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return R.id.railInfo;
         } else if (tool == SketchTool.MOVE) {
             return R.id.railPan;
+        } else if (tool == SketchTool.CROSS_SECTION) {
+            return R.id.railCut;
         }
         SketchMode mode = SketchMode.forTool(tool);
         if (mode == SketchMode.CREATE) {
@@ -1299,6 +1311,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return getLastToolInMode(SketchMode.DELETE, SketchTool.ERASE);
         } else if (railId == R.id.railModify) {
             return getLastToolInMode(SketchMode.MODIFY, SketchTool.RESHAPE);
+        } else if (railId == R.id.railCut) {
+            return SketchTool.CROSS_SECTION;
         } else if (railId == R.id.railZoom) {
             return SketchTool.ZOOM;
         } else if (railId == R.id.railInfo) {
@@ -1501,6 +1515,17 @@ public abstract class SketchActivity extends SurveyEditorActivity
                             getString(R.string.sketch_standard)));
         }
 
+        // the same three on every menu: pan the view, tell what is touched, and the settings
+        items.add(wheelCommand(R.id.railPan, R.drawable.move, R.string.sketch_rail_pan));
+        items.add(wheelCommand(R.id.railInfo, R.drawable.ic_info, R.string.sketch_rail_info));
+        if (currentMode != SketchMode.SETTINGS) {
+            items.add(
+                    wheelCommand(
+                            R.id.buttonNextMode,
+                            SketchMode.SETTINGS.getIconId(),
+                            SketchMode.SETTINGS.getLabelId()));
+        }
+
         View wheelButton = findViewById(R.id.buttonToolWheel);
         float anchorX = wheelButton.getLeft() + wheelButton.getWidth() / 2f;
         float anchorY = wheelButton.getTop() + wheelButton.getHeight() / 2f;
@@ -1512,6 +1537,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 modeName,
                 anchorX,
                 anchorY);
+    }
+
+    private ToolWheelView.Item wheelCommand(int id, int iconId, int labelId) {
+        return new ToolWheelView.Item(
+                id, AppCompatResources.getDrawable(this, iconId), getString(labelId), true);
     }
 
     private void setIconFromButton(ImageButton target, int sourceButtonId) {

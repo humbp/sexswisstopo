@@ -111,8 +111,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="48dp"
+                android:minHeight="60dp"
                 android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
                 android:maxLines="2" />
 
             <Button
@@ -121,8 +123,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="48dp"
+                android:minHeight="60dp"
                 android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
                 android:maxLines="2" />
 
             <Button
@@ -131,8 +135,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="48dp"
+                android:minHeight="60dp"
                 android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
                 android:text="@string/xsection_filter_both"
                 android:maxLines="2" />
 
@@ -142,8 +148,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="48dp"
+                android:minHeight="60dp"
                 android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
                 android:text="@string/xsection_filter_none"
                 android:maxLines="2" />
 

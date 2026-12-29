@@ -227,6 +227,9 @@
     <string name="sketch_rail_pan">Déplacer</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Infos</string>
+    <string name="sketch_rail_cut">Coupe</string>
+    <string name="sketch_cut_hint">Tirez un trait à travers la galerie, ou touchez une station ou une visée</string>
+    <string name="sketch_cut_line_nothing">Le trait ne croise aucune station ni visée</string>
     <string name="sketch_rail_hint">Maintenir pour utiliser, ou double-toucher pour garder actif</string>
     <string name="sketch_info_station">Station %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s : %3$.2f m, azimut %4$.1f°, inclinaison %5$.1f°</string>

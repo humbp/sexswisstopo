@@ -227,6 +227,9 @@
     <string name="sketch_rail_pan">Verschieben</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
+    <string name="sketch_rail_cut">Schnitt</string>
+    <string name="sketch_cut_hint">Eine Linie quer durch den Gang ziehen oder eine Station oder Messung antippen</string>
+    <string name="sketch_cut_line_nothing">Die Linie kreuzt keine Station und keine Messung</string>
     <string name="sketch_rail_hint">Halten, um es zu benutzen, oder doppelt tippen, um es eingeschaltet zu lassen</string>
     <string name="sketch_info_station">Station %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, Azimut %4$.1f°, Neigung %5$.1f°</string>

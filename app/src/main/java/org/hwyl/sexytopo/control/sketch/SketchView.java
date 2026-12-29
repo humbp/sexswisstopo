@@ -112,6 +112,7 @@ public class SketchView extends View {
 
     private final MoveTool moveTool = new MoveTool(viewport, host);
     private final ZoomTool zoomTool = new ZoomTool(viewport, host);
+    private final CutLineTool cutLineTool = new CutLineTool(host, this::handleCutLine);
     private final LineTool lineTool = new LineTool(viewport, state, host);
     private final AreaTool areaTool = new AreaTool(viewport, state, host);
     private final EraseTool eraseTool = new EraseTool(viewport, state, crossSections, host, false);
@@ -157,7 +158,7 @@ public class SketchView extends View {
         handlers.put(SketchTool.EDIT, moveTool);
         handlers.put(SketchTool.INFO, moveTool);
         handlers.put(SketchTool.ZOOM, zoomTool);
-        handlers.put(SketchTool.CROSS_SECTION, moveTool);
+        handlers.put(SketchTool.CROSS_SECTION, cutLineTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
         handlers.put(SketchTool.RESHAPE, reshapeTool);
         handlers.put(SketchTool.TRANSFORM_MOVE, transformMoveTool);
@@ -451,6 +452,7 @@ public class SketchView extends View {
             deleteInstanceTool.cancel();
             galleryMoveTool.cancel();
             reshapeTool.cancel();
+            cutLineTool.cancel();
             transformMoveTool.cancel();
             transformResizeTool.cancel();
             transformRotateTool.cancel();
@@ -1093,6 +1095,25 @@ public class SketchView extends View {
      * Start putting a cross-section on the station or leg under the finger, if there is one and
      * this view can have one.
      */
+    /**
+     * A line has been dragged across the plan with the cut tool: put a cross-section where it cuts
+     * a station or a leg, facing the way it was dragged, ready to be placed with a tap.
+     */
+    private void handleCutLine(Coord2D startOnView, Coord2D endOnView) {
+        if (!getViewContext().canHaveLegCrossSections()
+                || state.getProjectionType() != Projection2D.PLAN) {
+            host.showToast(R.string.sketch_cross_section_not_here);
+            return;
+        }
+        SketchSelector.Cut cut = selector.findCut(startOnView, endOnView);
+        if (cut == null) {
+            host.showToast(R.string.sketch_cut_line_nothing);
+            return;
+        }
+        state.getSketch().abandonActivePath();
+        crossSections.startPositioningCut(cut.station, cut.toStation, cut.fraction, cut.angle);
+    }
+
     private void startCrossSectionAt(MotionEvent motionEvent) {
         if (!getViewContext().canHaveLegCrossSections()) {
             host.showToast(R.string.sketch_cross_section_not_here);
@@ -1115,6 +1136,6 @@ public class SketchView extends View {
             handleNewLegCrossSection(from, leg.getDestination());
             return;
         }
-        host.showToast(R.string.sketch_cross_section_tap_hint);
+        host.showToast(R.string.sketch_cut_hint);
     }
 }

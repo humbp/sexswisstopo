@@ -40,6 +40,7 @@ class SurveyDataRenderer {
     }
 
     private static final int STATION_STROKE_WIDTH_DP = 2;
+    private static final float SPLAY_END_DOT_DP = 3.5f;
     private static final int STATION_LABEL_OFFSET_DP = 10;
     // how long a name can hang in from off the left of the screen and still be drawn
     private static final int OFF_SCREEN_LABEL_ALLOWANCE_CHARACTERS = 40;
@@ -54,6 +55,8 @@ class SurveyDataRenderer {
     private final Paint latestLegPaint = new Paint();
     private final Paint splayPaint = new Paint();
     private final Paint tintedSplayPaint = new Paint();
+    private final Paint splayEndPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private boolean isSplayEndDotted = false;
 
     private final Paint fadedLegPaint = new Paint();
     private final Paint fadedLatestLegPaint = new Paint();
@@ -88,6 +91,11 @@ class SurveyDataRenderer {
     SurveyDataRenderer(Viewport viewport, SketchState state) {
         this.viewport = viewport;
         this.state = state;
+    }
+
+    /** Whether each splay ends in a dot, as in a cross-section, where the dots outline the wall. */
+    void setSplayEndDotted(boolean isDotted) {
+        this.isSplayEndDotted = isDotted;
     }
 
     /** Set the paints, sizes and icons up from the theme and current preferences. */
@@ -236,6 +244,11 @@ class SurveyDataRenderer {
             } else {
                 CanvasShapes.drawDashedLine(
                         canvas, new Coord2D(startX, startY), new Coord2D(endX, endY), paint);
+            }
+            if (isSplayEndDotted && !leg.hasDestination()) {
+                splayEndPaint.setColor(paint.getColor());
+                splayEndPaint.setAlpha(paint.getAlpha());
+                canvas.drawCircle(endX, endY, dpToPixels(SPLAY_END_DOT_DP), splayEndPaint);
             }
         }
     }

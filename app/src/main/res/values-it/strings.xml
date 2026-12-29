@@ -227,6 +227,9 @@
     <string name="sketch_rail_pan">Sposta</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
+    <string name="sketch_rail_cut">Sezione</string>
+    <string name="sketch_cut_hint">Trascina una linea attraverso la galleria o tocca una stazione o una battuta</string>
+    <string name="sketch_cut_line_nothing">La linea non incrocia nessuna stazione né battuta</string>
     <string name="sketch_rail_hint">Tieni premuto per usarlo, o tocca due volte per lasciarlo attivo</string>
     <string name="sketch_info_station">Stazione %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azimut %4$.1f°, inclinazione %5$.1f°</string>

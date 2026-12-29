@@ -56,6 +56,101 @@ class SketchSelector {
         return best;
     }
 
+    /** Where a line dragged across the plan cuts the survey, and which way the section faces. */
+    static final class Cut {
+        final Station station;
+        final Station toStation;
+        final float fraction;
+        final float angle;
+
+        Cut(Station station, Station toStation, float fraction, float angle) {
+            this.station = station;
+            this.toStation = toStation;
+            this.fraction = fraction;
+            this.angle = angle;
+        }
+    }
+
+    /**
+     * What a line dragged across the plan cuts: the station it passes close to or, failing that,
+     * the leg it crosses nearest to its middle. The section faces to the right of the way the line
+     * was dragged. Null if the line meets neither, or is too short to say which way it goes.
+     */
+    Cut findCut(Coord2D startOnView, Coord2D endOnView) {
+        Coord2D start = viewport.toSurvey(startOnView);
+        Coord2D end = viewport.toSurvey(endOnView);
+        Coord2D along = end.minus(start);
+        if (along.mag() == 0) {
+            return null;
+        }
+        float angle = (CrossSectionLayer.toAzimuth(along.x, along.y) + 90) % 360;
+        float tolerance = TouchTolerances.getSelectionRadius(viewport);
+        Map<Station, Coord2D> stations = state.getProjection().getStationMap();
+
+        Station nearest = null;
+        float shortest = Float.MAX_VALUE;
+        for (Map.Entry<Station, Coord2D> entry : stations.entrySet()) {
+            float distance = Space2DUtils.getDistanceFromLine(entry.getValue(), start, end);
+            if (distance <= tolerance && distance < shortest) {
+                nearest = entry.getKey();
+                shortest = distance;
+            }
+        }
+        if (nearest != null) {
+            return new Cut(nearest, null, 0, angle);
+        }
+
+        Coord2D middle = start.plus(along.scale(0.5f));
+        Cut best = null;
+        float bestDistance = Float.MAX_VALUE;
+        for (Leg leg : state.getProjection().getLegMap().keySet()) {
+            if (!leg.hasDestination()) {
+                continue;
+            }
+            Station from = state.getSurvey().getOriginatingStation(leg);
+            Coord2D fromCoord = from == null ? null : stations.get(from);
+            Coord2D toCoord = stations.get(leg.getDestination());
+            if (fromCoord == null || toCoord == null) {
+                continue;
+            }
+            Float fraction = getCrossingFraction(start, end, fromCoord, toCoord);
+            if (fraction == null) {
+                continue;
+            }
+            Coord2D crossing = fromCoord.plus(toCoord.minus(fromCoord).scale(fraction));
+            float distance = crossing.minus(middle).mag();
+            if (distance < bestDistance) {
+                best = new Cut(from, leg.getDestination(), fraction, angle);
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * How far along the leg from one point to another a line crosses it, from 0 to 1, or null if
+     * the line does not cross the leg.
+     */
+    private static Float getCrossingFraction(
+            Coord2D lineStart, Coord2D lineEnd, Coord2D legFrom, Coord2D legTo) {
+        float lineX = lineEnd.x - lineStart.x;
+        float lineY = lineEnd.y - lineStart.y;
+        float legX = legTo.x - legFrom.x;
+        float legY = legTo.y - legFrom.y;
+        float denominator = lineX * legY - lineY * legX;
+        if (denominator == 0) {
+            return null; // parallel
+        }
+        float gapX = legFrom.x - lineStart.x;
+        float gapY = legFrom.y - lineStart.y;
+        float alongLine = (gapX * legY - gapY * legX) / denominator;
+        float alongLeg = (gapX * lineY - gapY * lineX) / denominator;
+        if (alongLine < 0 || alongLine > 1 || alongLeg < 0 || alongLeg > 1) {
+            return null;
+        }
+        return alongLeg;
+    }
+
     /**
      * The detail the user pressed on, or null. Only the nearest detail counts, so pressing on a
      * symbol that sits on a line picks out the symbol rather than the line. An area counts as near

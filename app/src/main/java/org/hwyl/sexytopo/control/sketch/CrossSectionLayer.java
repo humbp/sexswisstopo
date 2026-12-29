@@ -110,6 +110,7 @@ class CrossSectionLayer {
     private CrossSection.Orientation orientationBeingCreated = CrossSection.Orientation.VERTICAL;
     // how far along its leg a new cross-section is cut, or null to cut it half way along
     private Float fractionBeingCreated = null;
+    private Float angleBeingCreated = null;
 
     // State for dragging a cross-section by its handle
     private CrossSectionDetail beingMoved = null;
@@ -240,10 +241,24 @@ class CrossSectionLayer {
                 fingerOnView == null ? null : getFractionAlong(from, to, fingerOnView);
     }
 
+    /**
+     * Starts putting a cross-section that a line dragged across the plan has cut, at a station or,
+     * if there is a second one, on the leg to it, facing the way the line was dragged.
+     */
+    void startPositioningCut(Station from, Station to, float fraction, float angle) {
+        startPositioning(from, CrossSection.Orientation.VERTICAL);
+        if (to != null) {
+            toStationNameBeingSectioned = to.getName();
+            fractionBeingCreated = fraction;
+        }
+        angleBeingCreated = angle;
+    }
+
     void startPositioning(Station station, CrossSection.Orientation orientation) {
         stationNameBeingSectioned = station.getName();
         toStationNameBeingSectioned = null;
         fractionBeingCreated = null;
+        angleBeingCreated = null;
         orientationBeingCreated = orientation;
         state.startTemporaryTool(SketchTool.POSITION_CROSS_SECTION);
         host.showToast(R.string.sketch_position_cross_section_instruction);
@@ -419,6 +434,8 @@ class CrossSectionLayer {
         orientationBeingCreated = CrossSection.Orientation.VERTICAL;
         Float fraction = fractionBeingCreated;
         fractionBeingCreated = null;
+        Float angle = angleBeingCreated;
+        angleBeingCreated = null;
         if (station == null) {
             return true;
         }
@@ -433,6 +450,9 @@ class CrossSectionLayer {
         }
         if (toStation != null && fraction != null) {
             crossSection = crossSection.withFraction(fraction);
+        }
+        if (angle != null) {
+            crossSection = crossSection.withAngle(angle);
         }
 
         CrossSectionDetail detail = new CrossSectionDetail(crossSection, touchPointOnSurvey);
@@ -665,7 +685,7 @@ class CrossSectionLayer {
     }
 
     /** Compass azimuth (0 = North, 90 = East) for a vector in plan-view survey coords. */
-    private static float toAzimuth(float dx, float dy) {
+    static float toAzimuth(float dx, float dy) {
         // Plan view: +x = East, -y = North. atan2(x, -y) gives bearing clockwise from North.
         double radians = Math.atan2(dx, -dy);
         float degrees = (float) Math.toDegrees(radians);

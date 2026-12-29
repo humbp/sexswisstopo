@@ -227,6 +227,9 @@
     <string name="sketch_rail_pan">Mover</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
+    <string name="sketch_rail_cut">Corte</string>
+    <string name="sketch_cut_hint">Arraste uma linha através da galeria ou toque numa estação ou num lance</string>
+    <string name="sketch_cut_line_nothing">A linha não cruza nenhuma estação nem lance</string>
     <string name="sketch_rail_hint">Mantenha premido para usar, ou toque duas vezes para deixar ativo</string>
     <string name="sketch_info_station">Estação %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azimute %4$.1f°, inclinação %5$.1f°</string>

@@ -34,7 +34,6 @@ public class CrossSectionActivity extends SketchActivity {
     public static final String EXTRA_TO_STATION_NAME = "crossSectionToStationName";
 
     // how much of its colour a chosen station button is tinted with
-    private static final int SELECTED_TINT_ALPHA = 0x66000000;
 
     private Station station;
     private Sketch parentSketch;
@@ -149,35 +148,36 @@ public class CrossSectionActivity extends SketchActivity {
         showStationFilterSelection(filter);
     }
 
-    /** Marks the button of the choice made, tinted with the colour of the splays it shows. */
+    /**
+     * Marks the button of the choice made: filled with the colour of the splays it shows, in white,
+     * while the others show their colour on a plain background, so the choice reads at a glance.
+     */
     private void showStationFilterSelection(CrossSectionView.StationFilter filter) {
-        int upstreamTint =
-                ContextCompat.getColor(this, R.color.cross_section_upstream) & 0x00FFFFFF
-                        | SELECTED_TINT_ALPHA;
-        int downstreamTint =
-                ContextCompat.getColor(this, R.color.cross_section_downstream) & 0x00FFFFFF
-                        | SELECTED_TINT_ALPHA;
-        int neutralTint = 0x66808080;
-        findViewById(R.id.buttonStationsUpstream)
-                .setBackgroundColor(
-                        filter == CrossSectionView.StationFilter.UPSTREAM
-                                ? upstreamTint
-                                : Color.TRANSPARENT);
-        findViewById(R.id.buttonStationsDownstream)
-                .setBackgroundColor(
-                        filter == CrossSectionView.StationFilter.DOWNSTREAM
-                                ? downstreamTint
-                                : Color.TRANSPARENT);
-        findViewById(R.id.buttonStationsBoth)
-                .setBackgroundColor(
-                        filter == CrossSectionView.StationFilter.BOTH
-                                ? neutralTint
-                                : Color.TRANSPARENT);
-        findViewById(R.id.buttonStationsNone)
-                .setBackgroundColor(
-                        filter == CrossSectionView.StationFilter.NONE
-                                ? neutralTint
-                                : Color.TRANSPARENT);
+        int upstreamColour = ContextCompat.getColor(this, R.color.cross_section_upstream);
+        int downstreamColour = ContextCompat.getColor(this, R.color.cross_section_downstream);
+        int neutralColour = ContextCompat.getColor(this, R.color.modeTileText);
+        styleFilterButton(
+                R.id.buttonStationsUpstream,
+                upstreamColour,
+                filter == CrossSectionView.StationFilter.UPSTREAM);
+        styleFilterButton(
+                R.id.buttonStationsDownstream,
+                downstreamColour,
+                filter == CrossSectionView.StationFilter.DOWNSTREAM);
+        styleFilterButton(
+                R.id.buttonStationsBoth,
+                neutralColour,
+                filter == CrossSectionView.StationFilter.BOTH);
+        styleFilterButton(
+                R.id.buttonStationsNone,
+                neutralColour,
+                filter == CrossSectionView.StationFilter.NONE);
+    }
+
+    private void styleFilterButton(int buttonId, int colour, boolean isSelected) {
+        Button button = findViewById(buttonId);
+        button.setBackgroundColor(isSelected ? colour : Color.TRANSPARENT);
+        button.setTextColor(isSelected ? Color.WHITE : colour);
     }
 
     /** The sketch the cross-section lives in: elevation if asked for, otherwise the plan. */

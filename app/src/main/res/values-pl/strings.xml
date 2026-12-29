@@ -227,6 +227,9 @@
     <string name="sketch_rail_pan">Przesuń</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
+    <string name="sketch_rail_cut">Przekrój</string>
+    <string name="sketch_cut_hint">Przeciągnij linię w poprzek korytarza albo dotknij stanowiska lub pomiaru</string>
+    <string name="sketch_cut_line_nothing">Linia nie przecina żadnego stanowiska ani pomiaru</string>
     <string name="sketch_rail_hint">Przytrzymaj, aby użyć, lub stuknij dwukrotnie, aby zostawić włączone</string>
     <string name="sketch_info_station">Stacja %1$s</string>
     <string name="sketch_info_leg">%1$s → %2$s: %3$.2f m, azymut %4$.1f°, nachylenie %5$.1f°</string>

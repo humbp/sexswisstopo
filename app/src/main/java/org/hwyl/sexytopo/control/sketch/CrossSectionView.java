@@ -63,6 +63,7 @@ public class CrossSectionView extends SketchView {
 
     public CrossSectionView(Context context, AttributeSet attrs) {
         super(context, attrs);
+        surveyDataRenderer.setSplayEndDotted(true);
     }
 
     /** Tells the view which cross-section is being edited, so it can show it appropriately. */

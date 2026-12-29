@@ -35,7 +35,7 @@ public class SystemLogActivityTest {
     @Test
     public void logTextVisible() {
         openActionBarOverflowOrOptionsMenu(getInstrumentation().getTargetContext());
-        onView(withText(R.string.action_tools)).perform(click());
+        onView(withText(R.string.action_dev)).perform(click());
         onView(withText(R.string.action_system_log)).perform(click());
         onView(withId(R.id.logText)).check(matches(isDisplayed()));
     }

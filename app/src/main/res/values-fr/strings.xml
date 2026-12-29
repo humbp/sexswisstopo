@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Levé</string>
     <string name="action_dev">Développement</string>
     <string name="action_fictive_galleries">Galeries fictives</string>
-    <string name="sketch_fictive_hint">Galeries fictives : touchez une station pour 3 m à 80°, tirez depuis une station pour en dessiner une, tirez le bout d\'une galerie pour la déplacer</string>
+    <string name="sketch_fictive_hint">Galeries fictives : touchez une station pour 3 m à 20°, tirez depuis une station pour en dessiner une, tirez le bout d\'une galerie pour la déplacer</string>
     <string name="sketch_fictive_too_short">Trop près de la station pour faire une galerie</string>
     <string name="action_device">Télémètre</string>
     <string name="action_device_connect">Connecter…</string>
@@ -91,7 +91,6 @@
     <string name="action_edit">Édition</string>
     <string name="action_undo_sketch">Annuler l\'esquisse</string>
     <string name="action_redo_sketch">Rétablir l\'esquisse</string>
-    <string name="action_tools">Dev &amp; debug</string>
     <string name="action_add_leg">Ajouter un segment…</string>
     <string name="action_add_splay">Ajouter une radiale…</string>
     <string name="action_undo_last_leg">Annuler la dernière lecture</string>

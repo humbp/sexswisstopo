@@ -98,6 +98,16 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
 
     // behind the navigation bar in light theme on devices that can't draw dark nav bar icons
     // (before API 26), so the light icons stay visible
+    /** The tools menu items that only show when developer mode is on. */
+    private static final int[] DEV_ONLY_MENU_IDS = {
+        R.id.action_debug_mode,
+        R.id.action_fictive_galleries,
+        R.id.action_set_test_instrument,
+        R.id.action_trigger_autosave,
+        R.id.action_kill_connection,
+        R.id.action_force_crash
+    };
+
     private static final int LEGACY_NAV_BAR_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b);
 
     protected SurveyManager dataManager;
@@ -270,9 +280,14 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
             }
         }
 
-        boolean isDevMenuVisible = GeneralPreferences.isDevModeOn();
-        MenuItem devMenu = menu.findItem(R.id.action_dev_menu);
-        devMenu.setVisible(isDevMenuVisible);
+        // the tools menu holds everyday items, so only the items for developers depend on the mode
+        boolean isDevModeOn = GeneralPreferences.isDevModeOn();
+        for (int devOnlyId : DEV_ONLY_MENU_IDS) {
+            MenuItem devOnlyItem = menu.findItem(devOnlyId);
+            if (devOnlyItem != null) {
+                devOnlyItem.setVisible(isDevModeOn);
+            }
+        }
         MenuItem debugModeItem = menu.findItem(R.id.action_debug_mode);
         if (debugModeItem != null) {
             debugModeItem.setChecked(debugMode);

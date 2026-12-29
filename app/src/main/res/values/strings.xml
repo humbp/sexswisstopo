@@ -67,7 +67,7 @@
     <string name="action_settings_survey">Survey</string>
     <string name="action_dev">Dev</string>
     <string name="action_fictive_galleries">Fictive galleries</string>
-    <string name="sketch_fictive_hint">Fictive galleries: tap a station for 3 m at 80°, drag from a station to draw one, drag the end of one to move it</string>
+    <string name="sketch_fictive_hint">Fictive galleries: tap a station for 3 m at 20°, drag from a station to draw one, drag the end of one to move it</string>
     <string name="sketch_fictive_too_short">Too close to the station to make a gallery</string>
     <string name="action_device">Instrument</string>
     <string name="action_device_connect">Connect…</string>
@@ -105,7 +105,6 @@
     <string name="action_edit">Edit</string>
     <string name="action_undo_sketch">Undo Sketch</string>
     <string name="action_redo_sketch">Redo Sketch</string>
-    <string name="action_tools">Tools</string>
     <string name="action_add_leg">Add Leg…</string>
     <string name="action_add_splay">Add Splay…</string>
     <string name="action_undo_last_leg">Undo last reading</string>

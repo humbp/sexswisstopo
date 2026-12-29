@@ -126,24 +126,6 @@
             </group>
         </menu>
     </item>
-    <item android:id="@+id/action_tools"
-        android:title="@string/action_tools"
-        app:showAsAction="never">
-        <menu>
-            <group android:id="@+id/tools_group_edit">
-                <item android:id="@+id/action_flip_last_line"
-                      android:title="@string/action_flip_last_line"/>
-                <item android:id="@+id/action_find_station"
-                      android:title="@string/action_find_station"/>
-            </group>
-            <group android:id="@+id/tools_group_diagnostics">
-                <item android:id="@+id/action_generate_test_survey"
-                      android:title="@string/action_generate_test_survey"/>
-                <item android:id="@+id/action_system_log"
-                      android:title="@string/action_system_log"/>
-            </group>
-        </menu>
-    </item>
     <item android:id="@+id/action_settings"
         android:title="@string/action_settings"
         android:visible="true"
@@ -158,25 +140,36 @@
     </item>
     <item android:id="@+id/action_dev_menu"
           android:title="@string/action_dev"
-          android:visible="false"
-          android:orderInCategory="100"
           app:showAsAction="never">
         <menu>
-            <item android:id="@+id/action_debug_mode"
-                android:title="@string/action_debug_mode"
-                android:checkable="true" />
-            <item android:id="@+id/action_fictive_galleries"
-                android:title="@string/action_fictive_galleries"
-                android:checkable="true" />
-            <item android:id="@+id/action_set_test_instrument"
-                  android:title="@string/action_set_test_instrument"/>
-            <item android:id="@+id/action_trigger_autosave"
-                android:title="@string/action_trigger_autosave" />
-            <item android:id="@+id/action_kill_connection"
-                  android:title="@string/action_kill_connection" />
-            <item android:id="@+id/action_force_crash"
-                  android:title="@string/action_force_crash"
-                  android:visible="true"/>
+            <group android:id="@+id/tools_group_edit">
+                <item android:id="@+id/action_flip_last_line"
+                      android:title="@string/action_flip_last_line"/>
+                <item android:id="@+id/action_find_station"
+                      android:title="@string/action_find_station"/>
+            </group>
+            <group android:id="@+id/tools_group_diagnostics">
+                <item android:id="@+id/action_generate_test_survey"
+                      android:title="@string/action_generate_test_survey"/>
+                <item android:id="@+id/action_system_log"
+                      android:title="@string/action_system_log"/>
+            </group>
+            <group android:id="@+id/tools_group_dev_only">
+                <item android:id="@+id/action_debug_mode"
+                    android:title="@string/action_debug_mode"
+                    android:checkable="true" />
+                <item android:id="@+id/action_fictive_galleries"
+                    android:title="@string/action_fictive_galleries"
+                    android:checkable="true" />
+                <item android:id="@+id/action_set_test_instrument"
+                      android:title="@string/action_set_test_instrument"/>
+                <item android:id="@+id/action_trigger_autosave"
+                    android:title="@string/action_trigger_autosave" />
+                <item android:id="@+id/action_kill_connection"
+                      android:title="@string/action_kill_connection" />
+                <item android:id="@+id/action_force_crash"
+                      android:title="@string/action_force_crash"/>
+            </group>
         </menu>
     </item>
     <item android:id="@+id/help_menu"

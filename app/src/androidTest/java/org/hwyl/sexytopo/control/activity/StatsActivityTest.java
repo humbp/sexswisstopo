@@ -35,7 +35,7 @@ public class StatsActivityTest {
     @Test
     public void basicStatsVisible() {
         openActionBarOverflowOrOptionsMenu(getInstrumentation().getTargetContext());
-        onView(withText(R.string.action_tools)).perform(click());
+        onView(withText(R.string.action_dev)).perform(click());
         onView(withText(R.string.action_stats)).perform(click());
         onView(withId(R.id.statsFieldLength)).check(matches(isDisplayed()));
     }

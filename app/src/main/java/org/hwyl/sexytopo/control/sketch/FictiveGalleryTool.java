@@ -29,7 +29,7 @@ class FictiveGalleryTool implements ToolHandler {
     static final float DEFAULT_LENGTH = 3;
 
     /** How far the gallery made by a tap turns from the gallery before it, in degrees. */
-    static final float DEFAULT_DEVIATION = 80;
+    static final float DEFAULT_DEVIATION = 20;
 
     private static final float MINIMUM_DRAG_DP = 12;
     private static final float MINIMUM_LENGTH = 0.1f;

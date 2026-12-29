@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Rilievo</string>
     <string name="action_dev">Sviluppo</string>
     <string name="action_fictive_galleries">Gallerie fittizie</string>
-    <string name="sketch_fictive_hint">Gallerie fittizie: tocca una stazione per 3 m a 80°, trascina da una stazione per disegnarne una, trascina l\'estremità di una per spostarla</string>
+    <string name="sketch_fictive_hint">Gallerie fittizie: tocca una stazione per 3 m a 20°, trascina da una stazione per disegnarne una, trascina l\'estremità di una per spostarla</string>
     <string name="sketch_fictive_too_short">Troppo vicino alla stazione per fare una galleria</string>
     <string name="action_device">Strumento</string>
     <string name="action_device_connect">Connetti…</string>
@@ -91,7 +91,6 @@
     <string name="action_edit">Modifica</string>
     <string name="action_undo_sketch">Annulla schizzo</string>
     <string name="action_redo_sketch">Ripeti schizzo</string>
-    <string name="action_tools">Strumenti</string>
     <string name="action_add_leg">Aggiungi Tratto…</string>
     <string name="action_add_splay">Aggiungi Splay…</string>
     <string name="action_undo_last_leg">Annulla ultima lettura</string>

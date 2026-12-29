@@ -1,5 +1,18 @@
 # Unreleased
 - Fix SVG export failing on Android 13 and older (#365)
+- Fork build with a red theme, its own signing key and French menu names (Télémètre, Développement)
+- Two tablets can survey together over Bluetooth: the one paired with an instrument is the master and always has priority, the other draws, and the sketches and survey stay in sync automatically
+- Bluetooth debug log, to help trace problems with instrument connections (shareable from the system log)
+- Cross-sections on a leg: made from the long-press menu of a leg, a cut line dragged on the drawing, or a station; the section editor shows the upstream station, the downstream one, both or neither
+- Galleries are separate layers: a branch of the survey can be moved on the drawing for readability without changing the survey, with its sketches, and brought back to its origin from any station
+- Walls of a gallery lying under another one are shown dashed, only where borders already exist, keeping any colour set by hand
+- Each gallery can be given its own colour, transparency and line type
+- New sketch tools: reshape (pick a line, then drag it), move, resize and rotate a drawing, delete by instance, an eraser with a size and filters, and custom symbols made from your own components (with new pit, chimney and moonmilk symbols)
+- New Info tool giving the length, area (in m²) and details of lines, surfaces, symbols and texts
+- Sketch screen controls rebuilt for a portrait tablet: foldable side rail of held buttons (Create, Modify, Erase, Move, Zoom), central pill showing the active menu and its options, swipe to change menu, a round button with Manage, Info, Settings and Standard, and floating Undo and Redo
+- Private on-device tally of which controls are used (Statistics screen), to help improve the ergonomics
+- Development menu: it now also holds the former Dev & debug items, with only the debugging entries hidden when developer mode is off
+- Fictive galleries (Development menu): draw a leg and its station on the plan or an elevation instead of measuring it, by a drag from a station, or a tap for 3 m turned 20° from the gallery before; the end of a fictive gallery can be dragged to move it. They are saved in the survey and drawn dashed, but are not yet left out of exports and statistics
 
 # 2026-12-14 1.16.4
 - Fix Therion .th2 export writing decimal commas on phones set to languages such as French, which Therion couldn't read

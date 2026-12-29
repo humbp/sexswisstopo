@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Levantamento</string>
     <string name="action_dev">Desenvolvimento</string>
     <string name="action_fictive_galleries">Galerias fictícias</string>
-    <string name="sketch_fictive_hint">Galerias fictícias: toque numa estação para 3 m a 80°, arraste a partir de uma estação para desenhar, arraste a ponta de uma para a mover</string>
+    <string name="sketch_fictive_hint">Galerias fictícias: toque numa estação para 3 m a 20°, arraste a partir de uma estação para desenhar, arraste a ponta de uma para a mover</string>
     <string name="sketch_fictive_too_short">Demasiado perto da estação para fazer uma galeria</string>
     <string name="action_device">Instrumento</string>
     <string name="action_device_connect">Conectar…</string>
@@ -91,7 +91,6 @@
     <string name="action_edit">Editar</string>
     <string name="action_undo_sketch">Desfazer esboço</string>
     <string name="action_redo_sketch">Refazer esboço</string>
-    <string name="action_tools">Ferramentas</string>
     <string name="action_add_leg">Adicionar Trecho…</string>
     <string name="action_add_splay">Adicionar Raio…</string>
     <string name="action_undo_last_leg">Desfazer última leitura</string>

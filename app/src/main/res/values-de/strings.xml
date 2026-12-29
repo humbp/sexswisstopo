@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Vermessung</string>
     <string name="action_dev">Dev</string>
     <string name="action_fictive_galleries">Fiktive Gänge</string>
-    <string name="sketch_fictive_hint">Fiktive Gänge: Station antippen für 3 m bei 80°, von einer Station ziehen zum Zeichnen, das Ende eines Gangs ziehen zum Verschieben</string>
+    <string name="sketch_fictive_hint">Fiktive Gänge: Station antippen für 3 m bei 20°, von einer Station ziehen zum Zeichnen, das Ende eines Gangs ziehen zum Verschieben</string>
     <string name="sketch_fictive_too_short">Zu nah an der Station für einen Gang</string>
     <string name="action_device">Messgerät</string>
     <string name="action_device_connect">Verbinden…</string>
@@ -91,7 +91,6 @@
     <string name="action_edit">Bearbeiten</string>
     <string name="action_undo_sketch">Zeichnung rückgängig</string>
     <string name="action_redo_sketch">Zeichnung wiederholen</string>
-    <string name="action_tools">Werkzeuge</string>
     <string name="action_add_leg">Messstrecke hinzufügen…</string>
     <string name="action_add_splay">Splay hinzufügen…</string>
     <string name="action_undo_last_leg">Letzte Messung rückgängig machen</string>

@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Pomiar</string>
     <string name="action_dev">Dev</string>
     <string name="action_fictive_galleries">Fikcyjne galerie</string>
-    <string name="sketch_fictive_hint">Fikcyjne galerie: dotknij stanowiska dla 3 m pod kątem 80°, przeciągnij od stanowiska, aby narysować, przeciągnij koniec galerii, aby ją przesunąć</string>
+    <string name="sketch_fictive_hint">Fikcyjne galerie: dotknij stanowiska dla 3 m pod kątem 20°, przeciągnij od stanowiska, aby narysować, przeciągnij koniec galerii, aby ją przesunąć</string>
     <string name="sketch_fictive_too_short">Zbyt blisko stanowiska, aby utworzyć galerię</string>
     <string name="action_device">Instrument</string>
     <string name="action_device_connect">Połącz…</string>
@@ -91,7 +91,6 @@
     <string name="action_edit">Edycja</string>
     <string name="action_undo_sketch">Cofnij szkic</string>
     <string name="action_redo_sketch">Ponów szkic</string>
-    <string name="action_tools">Narzędzia</string>
     <string name="action_add_leg">Dodaj ciąg…</string>
     <string name="action_add_splay">Dodaj pomiar szczegółowy…</string>
     <string name="action_undo_last_leg">Cofnij ostatni pomiar</string>

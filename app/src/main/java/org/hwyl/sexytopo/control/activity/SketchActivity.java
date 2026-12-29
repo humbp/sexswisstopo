@@ -1150,6 +1150,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
      * pickers. The layouts without the bar's header are left alone.
      */
     private void updateToolbarForMode() {
+        // the manage menu shows which gallery each part of the drawing is tied to
+        sketchView.setShowAttachments(currentMode == SketchMode.MANAGE);
         updateFloatingControls();
         // the layouts without the bar's header, such as landscape, are left alone
         if (findViewById(R.id.modeHeader) == null) {

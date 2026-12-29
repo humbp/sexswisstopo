@@ -5,8 +5,9 @@
 - Bluetooth debug log, to help trace problems with instrument connections (shareable from the system log)
 - Cross-sections on a leg: made from the long-press menu of a leg, a cut line dragged on the drawing, or a station; the section editor shows the upstream station, the downstream one, both or neither
 - Galleries are separate layers: a branch of the survey can be moved on the drawing for readability without changing the survey, with its sketches, and brought back to its origin from any station
-- Walls of a gallery lying under another one are shown dashed, only where borders already exist, keeping any colour set by hand
+- Walls of a gallery lying under another one are shown dashed, only where borders already exist, keeping any colour set by hand; what stays behind where a gallery was moved is only the outline of its first stretch, and details are judged by the gallery they were drawn in
 - Each gallery can be given its own colour, transparency and line type
+- In the Manage menu, each gallery gets a colour: its stations are ringed in it and every line, area, symbol and text has a fine line to the station it is tied to (a grey cross if tied to none); the Info tool also says which gallery something is tied to
 - New sketch tools: reshape (pick a line, then drag it), move, resize and rotate a drawing, delete by instance, an eraser with a size and filters, and custom symbols made from your own components (with new pit, chimney and moonmilk symbols)
 - New Info tool giving the length, area (in m²) and details of lines, surfaces, symbols and texts
 - Sketch screen controls rebuilt for a portrait tablet: foldable side rail of held buttons (Create, Modify, Erase, Move, Zoom), central pill showing the active menu and its options, swipe to change menu, a round button with Manage, Info, Settings and Standard, and floating Undo and Redo

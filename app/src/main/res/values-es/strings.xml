@@ -242,6 +242,8 @@
     <string name="sketch_info_area">%1$s: %2$.2f m², perímetro %3$.2f m</string>
     <string name="sketch_info_symbol">Símbolo: %1$s</string>
     <string name="sketch_info_text">Texto: %1$s</string>
+    <string name="sketch_info_gallery">Galería %1$s</string>
+    <string name="sketch_info_gallery_none">No ligado a ninguna galería</string>
     <string name="sketch_mode_create">Crear</string>
     <string name="sketch_mode_modify">Modificar</string>
     <string name="sketch_mode_delete">Eliminar</string>

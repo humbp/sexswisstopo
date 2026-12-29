@@ -265,6 +265,8 @@
     <string name="sketch_info_area">%1$s: %2$.2f m², perimeter %3$.2f m</string>
     <string name="sketch_info_symbol">Symbol: %1$s</string>
     <string name="sketch_info_text">Text: %1$s</string>
+    <string name="sketch_info_gallery">Gallery %1$s</string>
+    <string name="sketch_info_gallery_none">Not tied to a gallery</string>
     <string name="sketch_mode_create">Create</string>
     <string name="sketch_mode_modify">Modify</string>
     <string name="sketch_mode_delete">Delete</string>

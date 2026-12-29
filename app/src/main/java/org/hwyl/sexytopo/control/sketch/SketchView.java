@@ -82,6 +82,9 @@ public class SketchView extends View {
     final SurveyDataRenderer surveyDataRenderer = new SurveyDataRenderer(viewport, state);
 
     private final GalleryLinkRenderer galleryLinks = new GalleryLinkRenderer(viewport);
+    private final GalleryAttachmentRenderer galleryAttachments =
+            new GalleryAttachmentRenderer(viewport);
+    private boolean showAttachments = false;
 
     // how the galleries lie over one another in the plan, and what it was worked out from
     private GalleryUnderlay.Result cachedUnderlay;
@@ -230,6 +233,14 @@ public class SketchView extends View {
         if (surveyChanged) {
             centreViewOnActiveStation();
             surveyChanged = false;
+        }
+    }
+
+    /** Show which gallery each part of the drawing is tied to, as the manage menu does. */
+    public void setShowAttachments(boolean showAttachments) {
+        if (this.showAttachments != showAttachments) {
+            this.showAttachments = showAttachments;
+            invalidate();
         }
     }
 
@@ -657,8 +668,10 @@ public class SketchView extends View {
             sketchRenderer.draw(canvas, underlay.ghost, SketchPaints.FADED_ALPHA, null);
         }
         drawSurveyData(survey, canvas, projection, alpha);
-        if (underlay != null) {
-            galleryLinks.drawArrows(canvas, underlay.arrows, alpha);
+        if (showAttachments
+                && survey == state.getSurvey()
+                && state.getProjectionType() == Projection2D.PLAN) {
+            galleryAttachments.draw(canvas, survey, sketch, projection, alpha);
         }
         if (survey == state.getSurvey()) {
             // Linked surveys are drawn without their cross-sections, to cut down on clutter.
@@ -942,11 +955,16 @@ public class SketchView extends View {
         String text = null;
         Station station = selector.findStationAt(touchPointOnView);
         if (station != null) {
-            text = getContext().getString(R.string.sketch_info_station, station.getName());
+            text =
+                    getContext().getString(R.string.sketch_info_station, station.getName())
+                            + describeGalleryOf(station.getName());
         } else {
             SketchDetail detail = selector.findDetailAt(touchPointOnView);
             if (detail != null) {
                 text = describeDetail(detail);
+                if (text != null) {
+                    text += describeGalleryOf(detail.getLayer());
+                }
             }
             if (text == null) {
                 text = describeLegAt(touchPointOnView);
@@ -954,11 +972,30 @@ public class SketchView extends View {
             if (text == null) {
                 AreaDetail area = selector.findAreaUnder(touchPointOnView);
                 text = area == null ? null : describeDetail(area);
+                if (text != null) {
+                    text += describeGalleryOf(area.getLayer());
+                }
             }
         }
         if (text != null) {
             Toast.makeText(getContext(), text, Toast.LENGTH_LONG).show();
         }
+    }
+
+    /**
+     * A line saying which gallery something is tied to, by the name of the station it is tied to,
+     * or that it is tied to none. It starts with a new line.
+     */
+    private String describeGalleryOf(String stationName) {
+        String gallery =
+                stationName == null
+                        ? null
+                        : GalleryUnderlay.getStationGalleries(state.getSurvey()).get(stationName);
+        Context context = getContext();
+        return "\n"
+                + (gallery == null
+                        ? context.getString(R.string.sketch_info_gallery_none)
+                        : context.getString(R.string.sketch_info_gallery, gallery));
     }
 
     private String describeLegAt(Coord2D touchPointOnView) {

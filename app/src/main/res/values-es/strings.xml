@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Topografía</string>
     <string name="action_dev">Desarrollo</string>
     <string name="action_fictive_galleries">Galerías ficticias</string>
-    <string name="sketch_fictive_hint">Galerías ficticias: toca una estación para 3 m a 20°, arrastra desde una estación para dibujar una, arrastra el extremo de una para moverla</string>
+    <string name="sketch_fictive_hint">Galerías ficticias: toca una estación para una galería aleatoria con sus radiales izquierda, derecha, arriba y abajo y algunos tiros más, arrastra desde una estación para dibujar una, arrastra el extremo de una para moverla</string>
     <string name="sketch_fictive_too_short">Demasiado cerca de la estación para hacer una galería</string>
     <string name="action_device">Instrumento</string>
     <string name="action_device_connect">Conectar…</string>

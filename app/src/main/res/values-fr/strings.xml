@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Levé</string>
     <string name="action_dev">Développement</string>
     <string name="action_fictive_galleries">Galeries fictives</string>
-    <string name="sketch_fictive_hint">Galeries fictives : touchez une station pour 3 m à 20°, tirez depuis une station pour en dessiner une, tirez le bout d\'une galerie pour la déplacer</string>
+    <string name="sketch_fictive_hint">Galeries fictives : touchez une station pour une galerie aléatoire avec ses radiales gauche, droite, haut, bas et quelques tirs en plus, tirez depuis une station pour en dessiner une, tirez le bout d\'une galerie pour la déplacer</string>
     <string name="sketch_fictive_too_short">Trop près de la station pour faire une galerie</string>
     <string name="action_device">Télémètre</string>
     <string name="action_device_connect">Connecter…</string>

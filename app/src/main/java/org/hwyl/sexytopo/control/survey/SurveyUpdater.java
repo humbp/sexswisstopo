@@ -88,6 +88,20 @@ public class SurveyUpdater {
     }
 
     /**
+     * Adds a splay to a station that need not be the active one, which stays as it was. Used with
+     * fictive galleries, whose stations are never reached by measuring.
+     */
+    public static void addSplayToStation(Survey survey, Station station, Leg splay) {
+        if (splay.hasDestination()) {
+            throw new IllegalArgumentException("Not a splay: " + splay);
+        }
+        Log.i(R.string.survey_update_adding_leg, splay);
+        station.addOnwardLeg(splay);
+        survey.setSaved(false);
+        survey.addLegRecord(splay);
+    }
+
+    /**
      * Adds a fictive leg, one that is drawn rather than measured, from a station to a new station.
      * The active station is left alone, so that measuring carries on from where it was. The new
      * station goes the way the extended elevation was going, unless a direction is given. Returns

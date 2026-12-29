@@ -5,6 +5,7 @@ import android.graphics.Paint;
 import android.view.MotionEvent;
 import androidx.core.content.ContextCompat;
 import java.util.Locale;
+import java.util.Random;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.survey.SurveyUpdater;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
@@ -25,11 +26,21 @@ import org.hwyl.sexytopo.model.survey.Survey;
  */
 class FictiveGalleryTool implements ToolHandler {
 
-    /** The length of the gallery made by a tap, in metres. */
-    static final float DEFAULT_LENGTH = 3;
+    // a gallery made by a tap is random: its length, and how far it turns from the gallery before
+    // it, sideways and up or down, which keeps the gallery from climbing or dropping too steeply
+    private static final float MINIMUM_RANDOM_LENGTH = 1;
+    private static final float MAXIMUM_RANDOM_LENGTH = 8;
+    private static final float RANDOM_DEVIATION = 30;
+    private static final float MAXIMUM_RANDOM_INCLINATION = 45;
 
-    /** How far the gallery made by a tap turns from the gallery before it, in degrees. */
-    static final float DEFAULT_DEVIATION = 20;
+    // the splays left, right, up and down of the new station, and a few others, like a survey
+    private static final float MINIMUM_RADIAL = 0.3f;
+    private static final float MAXIMUM_RADIAL = 2.5f;
+    private static final int MINIMUM_EXTRA_SHOTS = 2;
+    private static final int MAXIMUM_EXTRA_SHOTS = 4;
+    private static final float MINIMUM_EXTRA_SHOT = 0.5f;
+    private static final float MAXIMUM_EXTRA_SHOT = 4;
+    private static final float MAXIMUM_EXTRA_INCLINATION = 60;
 
     private static final float MINIMUM_DRAG_DP = 12;
     private static final float MINIMUM_LENGTH = 0.1f;
@@ -53,6 +64,7 @@ class FictiveGalleryTool implements ToolHandler {
     private final ToolHandler panTool;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Random random = new Random();
 
     private Phase phase = Phase.IDLE;
     // the station a gallery is drawn from, or the one before the end that is being moved
@@ -174,13 +186,15 @@ class FictiveGalleryTool implements ToolHandler {
             host.showToast(R.string.sketch_fictive_too_short);
             return;
         }
-        SurveyUpdater.addFictiveLeg(
-                state.getSurvey(),
-                fromStation,
-                reading.distance,
-                reading.azimuth,
-                reading.inclination,
-                reading.direction);
+        Leg leg =
+                SurveyUpdater.addFictiveLeg(
+                        state.getSurvey(),
+                        fromStation,
+                        reading.distance,
+                        reading.azimuth,
+                        reading.inclination,
+                        reading.direction);
+        addSplays(leg);
         host.broadcastSurveyUpdated();
     }
 
@@ -202,19 +216,96 @@ class FictiveGalleryTool implements ToolHandler {
     }
 
     /**
-     * Adds a horizontal gallery of the default length, turned from the one that leads to the
-     * station by the default bend, or from north if nothing leads to it.
+     * Adds a gallery of a random length that turns by a random angle, sideways and up or down, from
+     * the one that leads to the station, or from horizontal north if nothing leads to it.
      */
     private void addDefaultGallery(Station fromStation) {
         if (fromStation == null) {
             return;
         }
         Leg arriving = state.getSurvey().getReferringLeg(fromStation);
-        float base = arriving == null ? 0 : arriving.getAzimuth();
-        float azimuth = (base + DEFAULT_DEVIATION) % Leg.MAX_AZIMUTH;
-        SurveyUpdater.addFictiveLeg(
-                state.getSurvey(), fromStation, DEFAULT_LENGTH, azimuth, 0, null);
+        float baseAzimuth = arriving == null ? 0 : arriving.getAzimuth();
+        float baseInclination = arriving == null ? 0 : arriving.getInclination();
+
+        float length = randomBetween(MINIMUM_RANDOM_LENGTH, MAXIMUM_RANDOM_LENGTH);
+        float azimuth =
+                wrapAzimuth(baseAzimuth + randomBetween(-RANDOM_DEVIATION, RANDOM_DEVIATION));
+        float inclination =
+                clamp(
+                        baseInclination + randomBetween(-RANDOM_DEVIATION, RANDOM_DEVIATION),
+                        MAXIMUM_RANDOM_INCLINATION);
+
+        Leg leg =
+                SurveyUpdater.addFictiveLeg(
+                        state.getSurvey(),
+                        fromStation,
+                        round(length, 100),
+                        round(azimuth, 10),
+                        round(inclination, 10),
+                        null);
+        addSplays(leg);
         host.broadcastSurveyUpdated();
+    }
+
+    /**
+     * Adds splays to the station at the end of a new gallery: one each to the left, right, up and
+     * down, as for the walls, floor and roof of a passage, then a few more in random directions.
+     */
+    private void addSplays(Leg gallery) {
+        Survey survey = state.getSurvey();
+        Station station = gallery.getDestination();
+        float azimuth = gallery.getAzimuth();
+
+        addSplay(survey, station, wrapAzimuth(azimuth - 90), 0);
+        addSplay(survey, station, wrapAzimuth(azimuth + 90), 0);
+        addSplay(survey, station, azimuth, Leg.MAX_INCLINATION);
+        addSplay(survey, station, azimuth, Leg.MIN_INCLINATION);
+
+        int extraShots =
+                MINIMUM_EXTRA_SHOTS + random.nextInt(MAXIMUM_EXTRA_SHOTS - MINIMUM_EXTRA_SHOTS + 1);
+        for (int i = 0; i < extraShots; i++) {
+            float extraAzimuth = wrapAzimuth(randomBetween(0, Leg.MAX_AZIMUTH));
+            float extraInclination =
+                    randomBetween(-MAXIMUM_EXTRA_INCLINATION, MAXIMUM_EXTRA_INCLINATION);
+            addSplay(
+                    survey,
+                    station,
+                    round(extraAzimuth, 10),
+                    round(extraInclination, 10),
+                    MINIMUM_EXTRA_SHOT,
+                    MAXIMUM_EXTRA_SHOT);
+        }
+    }
+
+    private void addSplay(Survey survey, Station station, float azimuth, float inclination) {
+        addSplay(survey, station, azimuth, inclination, MINIMUM_RADIAL, MAXIMUM_RADIAL);
+    }
+
+    private void addSplay(
+            Survey survey,
+            Station station,
+            float azimuth,
+            float inclination,
+            float minimumDistance,
+            float maximumDistance) {
+        float distance = round(randomBetween(minimumDistance, maximumDistance), 100);
+        SurveyUpdater.addSplayToStation(survey, station, new Leg(distance, azimuth, inclination));
+    }
+
+    private float randomBetween(float minimum, float maximum) {
+        return minimum + random.nextFloat() * (maximum - minimum);
+    }
+
+    private static float wrapAzimuth(float azimuth) {
+        return round(((azimuth % 360) + 360) % 360, 10) % Leg.MAX_AZIMUTH;
+    }
+
+    private static float clamp(float inclination, float limit) {
+        return Math.max(-limit, Math.min(limit, inclination));
+    }
+
+    private static float round(float value, int factor) {
+        return Math.round(value * factor) / (float) factor;
     }
 
     /**

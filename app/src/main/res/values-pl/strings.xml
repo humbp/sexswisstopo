@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Pomiar</string>
     <string name="action_dev">Dev</string>
     <string name="action_fictive_galleries">Fikcyjne galerie</string>
-    <string name="sketch_fictive_hint">Fikcyjne galerie: dotknij stanowiska dla 3 m pod kątem 20°, przeciągnij od stanowiska, aby narysować, przeciągnij koniec galerii, aby ją przesunąć</string>
+    <string name="sketch_fictive_hint">Fikcyjne galerie: dotknij stanowiska, aby dodać losową galerię z promieniami w lewo, w prawo, w górę i w dół oraz kilkoma dodatkowymi, przeciągnij od stanowiska, aby narysować, przeciągnij koniec galerii, aby ją przesunąć</string>
     <string name="sketch_fictive_too_short">Zbyt blisko stanowiska, aby utworzyć galerię</string>
     <string name="action_device">Instrument</string>
     <string name="action_device_connect">Połącz…</string>

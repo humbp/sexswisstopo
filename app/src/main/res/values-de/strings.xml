@@ -58,7 +58,7 @@
     <string name="action_settings_survey">Vermessung</string>
     <string name="action_dev">Dev</string>
     <string name="action_fictive_galleries">Fiktive Gänge</string>
-    <string name="sketch_fictive_hint">Fiktive Gänge: Station antippen für 3 m bei 20°, von einer Station ziehen zum Zeichnen, das Ende eines Gangs ziehen zum Verschieben</string>
+    <string name="sketch_fictive_hint">Fiktive Gänge: Station antippen für einen zufälligen Gang mit Links-, Rechts-, Oben- und Unten-Messungen und ein paar weiteren, von einer Station ziehen zum Zeichnen, das Ende eines Gangs ziehen zum Verschieben</string>
     <string name="sketch_fictive_too_short">Zu nah an der Station für einen Gang</string>
     <string name="action_device">Messgerät</string>
     <string name="action_device_connect">Verbinden…</string>

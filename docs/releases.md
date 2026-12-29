@@ -12,7 +12,7 @@
 - Sketch screen controls rebuilt for a portrait tablet: foldable side rail of held buttons (Create, Modify, Erase, Move, Zoom), central pill showing the active menu and its options, swipe to change menu, a round button with Manage, Info, Settings and Standard, and floating Undo and Redo
 - Private on-device tally of which controls are used (Statistics screen), to help improve the ergonomics
 - Development menu: it now also holds the former Dev & debug items, with only the debugging entries hidden when developer mode is off
-- Fictive galleries (Development menu): draw a leg and its station on the plan or an elevation instead of measuring it, by a drag from a station, or a tap for 3 m turned 20° from the gallery before; the end of a fictive gallery can be dragged to move it. They are saved in the survey and drawn dashed, but are not yet left out of exports and statistics
+- Fictive galleries (Development menu): draw a leg and its station on the plan or an elevation instead of measuring it, by a drag from a station, or a tap for a random one (1 to 8 m, up to 30° off the gallery before, sideways and up or down); each new gallery also gets left, right, up and down splays and a few extra shots, and the end of a fictive gallery can be dragged to move it. The galleries are saved in the survey and drawn dashed, but they and their splays are not yet left out of exports and statistics
 
 # 2026-12-14 1.16.4
 - Fix Therion .th2 export writing decimal commas on phones set to languages such as French, which Therion couldn't read

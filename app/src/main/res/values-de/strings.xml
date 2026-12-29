@@ -228,6 +228,9 @@
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
     <string name="sketch_rail_cut">Schnitt</string>
+    <string name="sketch_rail_fold">Seitentasten einklappen</string>
+    <string name="sketch_rail_unfold">Seitentasten anzeigen</string>
+    <string name="sketch_pill_close">Zurück zu Erstellen</string>
     <string name="sketch_cut_hint">Eine Linie quer durch den Gang ziehen oder eine Station oder Messung antippen</string>
     <string name="sketch_cut_line_nothing">Die Linie kreuzt keine Station und keine Messung</string>
     <string name="sketch_rail_hint">Halten, um es zu benutzen, oder doppelt tippen, um es eingeschaltet zu lassen</string>

@@ -228,6 +228,9 @@
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
     <string name="sketch_rail_cut">Sezione</string>
+    <string name="sketch_rail_fold">Richiudi i pulsanti laterali</string>
+    <string name="sketch_rail_unfold">Mostra i pulsanti laterali</string>
+    <string name="sketch_pill_close">Torna a Crea</string>
     <string name="sketch_cut_hint">Trascina una linea attraverso la galleria o tocca una stazione o una battuta</string>
     <string name="sketch_cut_line_nothing">La linea non incrocia nessuna stazione né battuta</string>
     <string name="sketch_rail_hint">Tieni premuto per usarlo, o tocca due volte per lasciarlo attivo</string>

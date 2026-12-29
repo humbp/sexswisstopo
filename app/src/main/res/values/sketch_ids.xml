@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ids of the commands on the round button's wheel, which are not views. -->
+<resources>
+    <item name="wheelManage" type="id" />
+    <item name="wheelInfo" type="id" />
+    <item name="wheelSettings" type="id" />
+</resources>

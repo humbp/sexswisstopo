@@ -87,44 +87,6 @@
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical|end"
-                android:layout_marginEnd="8dp"
-                android:orientation="vertical">
-
-            <ImageButton
-                style="@style/ToolbarImageButton"
-                android:id="@+id/buttonZoomIn"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_margin="2dp"
-                android:background="@drawable/floating_button_background"
-                android:contentDescription="@string/sketch_toolbar_zoom_in"
-                android:elevation="4dp"
-                android:hapticFeedbackEnabled="true"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/zoom_in"
-                android:tooltipText="@string/sketch_toolbar_zoom_in" />
-
-            <ImageButton
-                style="@style/ToolbarImageButton"
-                android:id="@+id/buttonZoomOut"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_margin="2dp"
-                android:background="@drawable/floating_button_background"
-                android:contentDescription="@string/sketch_toolbar_zoom_out"
-                android:elevation="4dp"
-                android:hapticFeedbackEnabled="true"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/zoom_out"
-                android:tooltipText="@string/sketch_toolbar_zoom_out" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/colourBar"
                 android:layout_width="360dp"
                 android:layout_height="wrap_content"
@@ -241,7 +203,9 @@
                 android:tooltipText="@string/sketch_toolbar_colour_purple" />
             </LinearLayout>
 
-            <LinearLayout
+            <!-- the control centre under the sketch: the menu in use, its tools, then the colour and
+                 the type. A sideways swipe over it moves on to the next menu. -->
+            <org.hwyl.sexytopo.control.components.SwipeModeBar
                 android:id="@+id/pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -252,6 +216,38 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="6dp">
+
+                <TextView
+                    android:id="@+id/pillMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:gravity="center"
+                    android:minWidth="64dp"
+                    android:paddingEnd="8dp"
+                    android:paddingStart="12dp"
+                    android:textColor="@color/modeTileText"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/pillTools"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+
+                <ImageButton
+                    android:id="@+id/pillClose"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/sketch_pill_close"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_close"
+                    android:tooltipText="@string/sketch_pill_close"
+                    android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/pillColour"
@@ -272,11 +268,11 @@
                     android:padding="8dp"
                     android:scaleType="fitCenter"
                     android:tooltipText="@string/sketch_pill_type" />
-            </LinearLayout>
+            </org.hwyl.sexytopo.control.components.SwipeModeBar>
 
             <!-- the fixed buttons down the side: hold one to use it, double-tap it to keep it on. They
                  stay clear of the menu at the top left and of the legend and compass at the bottom
-                 left. -->
+                 left, and fold away into a tab at the edge. -->
             <LinearLayout
                 android:id="@+id/rail"
                 android:layout_width="wrap_content"
@@ -313,12 +309,12 @@
                         android:textStyle="bold" />
                 </LinearLayout>
                 <LinearLayout
-                    android:id="@+id/railCut"
+                    android:id="@+id/railModify"
                     android:layout_width="72dp"
                     android:layout_height="66dp"
                     android:layout_marginBottom="6dp"
                     android:background="@drawable/rail_button_background"
-                    android:contentDescription="@string/sketch_rail_cut"
+                    android:contentDescription="@string/sketch_mode_modify"
                     android:elevation="4dp"
                     android:gravity="center"
                     android:orientation="vertical">
@@ -328,12 +324,12 @@
                         android:layout_height="34dp"
                         android:importantForAccessibility="no"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/cross_section_cut" />
+                        android:src="@drawable/select" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/sketch_rail_cut"
+                        android:text="@string/sketch_mode_modify"
                         android:textColor="@color/modeTileText"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -360,32 +356,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sketch_rail_erase"
-                        android:textColor="@color/modeTileText"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/railModify"
-                    android:layout_width="72dp"
-                    android:layout_height="66dp"
-                    android:layout_marginBottom="6dp"
-                    android:background="@drawable/rail_button_background"
-                    android:contentDescription="@string/sketch_mode_modify"
-                    android:elevation="4dp"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/select" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sketch_mode_modify"
                         android:textColor="@color/modeTileText"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -442,32 +412,47 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/railInfo"
+
+                <ImageButton
+                    android:id="@+id/railFold"
                     android:layout_width="72dp"
-                    android:layout_height="66dp"
-                    android:layout_marginBottom="6dp"
+                    android:layout_height="36dp"
                     android:background="@drawable/rail_button_background"
-                    android:contentDescription="@string/sketch_rail_info"
+                    android:contentDescription="@string/sketch_rail_fold"
                     android:elevation="4dp"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/chevron_left"
+                    android:tooltipText="@string/sketch_rail_fold" />
+            </LinearLayout>
 
-                    <ImageView
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:importantForAccessibility="no"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_info" />
+            <!-- what is left of the side buttons when they are folded away: tap it to unfold them -->
+            <LinearLayout
+                android:id="@+id/railTab"
+                android:layout_width="44dp"
+                android:layout_height="88dp"
+                android:layout_gravity="bottom|start"
+                android:layout_marginBottom="300dp"
+                android:background="@drawable/rail_button_background"
+                android:contentDescription="@string/sketch_rail_unfold"
+                android:elevation="4dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sketch_rail_info"
-                        android:textColor="@color/modeTileText"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                <ImageView
+                    android:id="@+id/railTabIcon"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter" />
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/chevron_right" />
             </LinearLayout>
 
             <ImageButton

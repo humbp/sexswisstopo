@@ -34,6 +34,7 @@ import android.view.WindowManager;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -43,6 +44,7 @@ import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -164,15 +166,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
     // or double-tap it to keep it on until it is tapped again
     private static final int[] RAIL_IDS =
             new int[] {
-                R.id.railCreate,
-                R.id.railCut,
-                R.id.railErase,
-                R.id.railModify,
-                R.id.railPan,
-                R.id.railZoom,
-                R.id.railInfo
+                R.id.railCreate, R.id.railModify, R.id.railErase, R.id.railPan, R.id.railZoom
             };
-    private static final float WHEEL_SWIPE_DP = 40;
+
+    // the menus that the pill steps through; Manage and Settings are reached from the wheel
+    private static final List<SketchMode> MAIN_MODES =
+            Arrays.asList(SketchMode.CREATE, SketchMode.MODIFY, SketchMode.DELETE);
     private static final long RAIL_TAP_MILLIS = 250;
     private static final long RAIL_DOUBLE_TAP_MILLIS = 350;
 
@@ -184,9 +183,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private boolean railLatchingThisPress = false;
     private boolean railIgnoreUp = false;
     private boolean railHintShown = false;
-    private float wheelSwipeStartX;
-    private float wheelSwipeStartY;
-    private boolean wheelSwiped = false;
+    private boolean railFolded = false;
+    // the menu whose tools are on the pill now, so the pill is only rebuilt when it changes
+    private SketchMode pillToolsMode = null;
     // what was in use before a held button took over, to go back to when it is let go
     private SketchMode railBaseMode = SketchMode.CREATE;
     private SketchTool railBaseTool = SketchTool.LINE;
@@ -232,7 +231,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
         for (int id : BUTTON_IDS) {
             View button = findViewById(id);
-            button.setOnClickListener(this);
+            if (button != null) {
+                button.setOnClickListener(this);
+            }
         }
 
         for (int id : MODE_BUTTON_IDS) {
@@ -1115,7 +1116,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         if (mode.offers(sketchView.getSketchTool())) {
             updateToolbarForMode();
         } else {
-            selectSketchTool(mode.getDefaultTool());
+            selectSketchTool(getLastToolInMode(mode, mode.getDefaultTool()));
         }
     }
 
@@ -1187,10 +1188,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
         sketchView.suppressHotCorners();
 
         wheelButton.setOnClickListener(view -> openToolWheel());
-        wheelButton.setOnTouchListener(this::onWheelButtonTouch);
         for (int id : RAIL_IDS) {
             findViewById(id).setOnTouchListener((view, event) -> onRailTouch(view.getId(), event));
         }
+        findViewById(R.id.railFold).setOnClickListener(view -> setRailFolded(true));
+        findViewById(R.id.railTab).setOnClickListener(view -> setRailFolded(false));
+        railFolded = SketchPreferences.isRailFolded();
         findViewById(R.id.pillColour)
                 .setOnClickListener(
                         view -> {
@@ -1198,18 +1201,26 @@ public abstract class SketchActivity extends SurveyEditorActivity
                             updateToolbarForMode();
                         });
         findViewById(R.id.pillType).setOnClickListener(view -> openTypePicker());
+        findViewById(R.id.pillMode).setOnClickListener(view -> selectMode(stepMainMode(true)));
+        findViewById(R.id.pillClose).setOnClickListener(view -> selectMode(SketchMode.CREATE));
+        SwipeModeBar pill = findViewById(R.id.pill);
+        pill.setSwipeListener(
+                towardsNext -> {
+                    selectMode(stepMainMode(towardsNext));
+                    sketchView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                });
 
         toolWheel.setListener(
                 new ToolWheelView.Listener() {
                     @Override
                     public void onItemSelected(int id) {
-                        if (id == R.id.railPan) {
-                            selectSketchTool(SketchTool.MOVE);
-                        } else if (id == R.id.railInfo) {
+                        UsageStats.record("wheel:" + getResources().getResourceEntryName(id));
+                        if (id == R.id.wheelManage) {
+                            selectMode(SketchMode.MANAGE);
+                        } else if (id == R.id.wheelInfo) {
                             selectSketchTool(SketchTool.INFO);
-                        } else if (id == R.id.buttonNextMode) {
+                        } else if (id == R.id.wheelSettings) {
                             selectMode(SketchMode.SETTINGS);
-                            openToolWheel();
                         } else {
                             handleAction(id);
                         }
@@ -1217,10 +1228,28 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
                     @Override
                     public void onCentreSelected() {
-                        selectMode(currentMode.next());
-                        openToolWheel();
+                        toolWheel.close();
                     }
                 });
+    }
+
+    /**
+     * The menu after or before the current one among the three that the pill steps through. From
+     * Manage or Settings it goes back to Create.
+     */
+    private SketchMode stepMainMode(boolean towardsNext) {
+        int index = MAIN_MODES.indexOf(currentMode);
+        if (index < 0) {
+            return SketchMode.CREATE;
+        }
+        int step = towardsNext ? 1 : MAIN_MODES.size() - 1;
+        return MAIN_MODES.get((index + step) % MAIN_MODES.size());
+    }
+
+    private void setRailFolded(boolean folded) {
+        railFolded = folded;
+        SketchPreferences.setRailFolded(folded);
+        updateRail();
     }
 
     /**
@@ -1234,13 +1263,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         SketchTool tool = sketchView.getSketchTool();
 
         ImageButton wheelButton = findViewById(R.id.buttonToolWheel);
-        if (tool == SketchTool.ZOOM) {
-            wheelButton.setImageResource(R.drawable.zoom_in);
-        } else if (tool == SketchTool.INFO) {
-            wheelButton.setImageResource(R.drawable.ic_info);
-        } else {
-            setIconFromButton(wheelButton, tool.getId());
-        }
+        wheelButton.setImageResource(R.drawable.ic_menu_lines);
 
         ImageButton colourButton = findViewById(R.id.pillColour);
         boolean usesColour = tool.usesColour();
@@ -1264,9 +1287,52 @@ public abstract class SketchActivity extends SurveyEditorActivity
             setIconFromButton(typeButton, typeButtonId);
         }
 
-        findViewById(R.id.pill)
-                .setVisibility(usesColour || typeButtonId != 0 ? View.VISIBLE : View.GONE);
+        updatePill(tool);
         updateRail();
+    }
+
+    /**
+     * Shows the menu in use on the pill with its tools, ringing the tool in use. The tools are
+     * copies of the buttons of the menu bar, which does the work when one is tapped.
+     */
+    private void updatePill(SketchTool tool) {
+        ((TextView) findViewById(R.id.pillMode)).setText(currentMode.getLabelId());
+        findViewById(R.id.pillClose)
+                .setVisibility(MAIN_MODES.contains(currentMode) ? View.GONE : View.VISIBLE);
+
+        LinearLayout tools = findViewById(R.id.pillTools);
+        if (pillToolsMode != currentMode) {
+            pillToolsMode = currentMode;
+            tools.removeAllViews();
+            float density = getResources().getDisplayMetrics().density;
+            int size = Math.round(48 * density);
+            int padding = Math.round(8 * density);
+            for (int id : currentMode.getToolButtonIds()) {
+                View source = findViewById(id);
+                if (!(source instanceof ImageButton)) {
+                    continue;
+                }
+                ImageButton button = new ImageButton(this);
+                button.setId(View.generateViewId());
+                button.setTag(id);
+                button.setBackgroundResource(R.drawable.rail_button_background);
+                button.setImageDrawable(copyOf(((ImageButton) source).getDrawable()));
+                button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                button.setPadding(padding, padding, padding, padding);
+                CharSequence description = source.getContentDescription();
+                button.setContentDescription(description);
+                TooltipCompat.setTooltipText(button, description);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+                params.setMargins(2, 0, 2, 0);
+                button.setLayoutParams(params);
+                button.setOnClickListener(view -> handleAction((Integer) view.getTag()));
+                tools.addView(button);
+            }
+        }
+        for (int i = 0; i < tools.getChildCount(); i++) {
+            View button = tools.getChildAt(i);
+            button.setSelected(((Integer) button.getTag()) == tool.getId());
+        }
     }
 
     /** Shows which side button is in use or held, and which is kept on. */
@@ -1280,17 +1346,24 @@ public abstract class SketchActivity extends SurveyEditorActivity
             button.setSelected(id == toolRailId || id == railHeldId);
             button.setActivated(id == railLatchedId);
         }
+
+        // a folded rail leaves a tab with the icon of the button in use
+        findViewById(R.id.rail).setVisibility(railFolded ? View.GONE : View.VISIBLE);
+        View tab = findViewById(R.id.railTab);
+        tab.setVisibility(railFolded ? View.VISIBLE : View.GONE);
+        if (railFolded) {
+            ImageView tabIcon = findViewById(R.id.railTabIcon);
+            int iconSource = toolRailId != 0 ? toolRailId : R.id.railCreate;
+            ImageView source = (ImageView) ((ViewGroup) findViewById(iconSource)).getChildAt(0);
+            tabIcon.setImageDrawable(copyOf(source.getDrawable()));
+        }
     }
 
     private int getRailIdForTool(SketchTool tool) {
         if (tool == SketchTool.ZOOM) {
             return R.id.railZoom;
-        } else if (tool == SketchTool.INFO) {
-            return R.id.railInfo;
         } else if (tool == SketchTool.MOVE) {
             return R.id.railPan;
-        } else if (tool == SketchTool.CROSS_SECTION) {
-            return R.id.railCut;
         }
         SketchMode mode = SketchMode.forTool(tool);
         if (mode == SketchMode.CREATE) {
@@ -1311,12 +1384,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return getLastToolInMode(SketchMode.DELETE, SketchTool.ERASE);
         } else if (railId == R.id.railModify) {
             return getLastToolInMode(SketchMode.MODIFY, SketchTool.RESHAPE);
-        } else if (railId == R.id.railCut) {
-            return SketchTool.CROSS_SECTION;
         } else if (railId == R.id.railZoom) {
             return SketchTool.ZOOM;
-        } else if (railId == R.id.railInfo) {
-            return SketchTool.INFO;
         }
         return SketchTool.MOVE;
     }
@@ -1403,39 +1472,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
         }
     }
 
-    /**
-     * A sideways swipe over the round button steps to the next or the previous menu without opening
-     * the wheel, which makes the last menus quick to reach. A tap is left to the click listener,
-     * which opens the wheel.
-     */
-    private boolean onWheelButtonTouch(View view, MotionEvent event) {
-        switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:
-                wheelSwipeStartX = event.getRawX();
-                wheelSwipeStartY = event.getRawY();
-                wheelSwiped = false;
-                return false;
-            case MotionEvent.ACTION_MOVE:
-                float threshold = WHEEL_SWIPE_DP * getResources().getDisplayMetrics().density;
-                float dx = event.getRawX() - wheelSwipeStartX;
-                float dy = event.getRawY() - wheelSwipeStartY;
-                if (!wheelSwiped && Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy)) {
-                    wheelSwiped = true;
-                    selectMode(dx < 0 ? currentMode.next() : currentMode.previous());
-                    sketchView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                    showSimpleToast(currentMode.getLabelId());
-                }
-                return wheelSwiped;
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                boolean swiped = wheelSwiped;
-                wheelSwiped = false;
-                return swiped;
-            default:
-                return false;
-        }
-    }
-
     private void goBackTo(SketchMode mode, SketchTool tool) {
         currentMode = mode;
         closePopUpToolbars();
@@ -1495,18 +1531,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
         colourBarOpen = false;
         updateToolbarForMode();
 
+        // the few commands that are not tools of the pill: the galleries, what is touched, the
+        // settings, and back to the standard values of the tool in use
         List<ToolWheelView.Item> items = new ArrayList<>();
-        for (int id : currentMode.getToolButtonIds()) {
-            View button = findViewById(id);
-            if (button instanceof ImageButton) {
-                CharSequence description = button.getContentDescription();
-                items.add(
-                        new ToolWheelView.Item(
-                                id,
-                                copyOf(((ImageButton) button).getDrawable()),
-                                description == null ? "" : description.toString()));
-            }
-        }
+        items.add(wheelCommand(R.id.wheelManage, SketchMode.MANAGE));
+        items.add(wheelCommand(R.id.wheelInfo, R.drawable.ic_info, R.string.sketch_rail_info));
+        items.add(wheelCommand(R.id.wheelSettings, SketchMode.SETTINGS));
         if (SketchPreferences.hasOptions(sketchView.getSketchTool())) {
             items.add(
                     new ToolWheelView.Item(
@@ -1515,33 +1545,26 @@ public abstract class SketchActivity extends SurveyEditorActivity
                             getString(R.string.sketch_standard)));
         }
 
-        // the same three on every menu: pan the view, tell what is touched, and the settings
-        items.add(wheelCommand(R.id.railPan, R.drawable.move, R.string.sketch_rail_pan));
-        items.add(wheelCommand(R.id.railInfo, R.drawable.ic_info, R.string.sketch_rail_info));
-        if (currentMode != SketchMode.SETTINGS) {
-            items.add(
-                    wheelCommand(
-                            R.id.buttonNextMode,
-                            SketchMode.SETTINGS.getIconId(),
-                            SketchMode.SETTINGS.getLabelId()));
-        }
-
         View wheelButton = findViewById(R.id.buttonToolWheel);
         float anchorX = wheelButton.getLeft() + wheelButton.getWidth() / 2f;
         float anchorY = wheelButton.getTop() + wheelButton.getHeight() / 2f;
-        String modeName = getString(currentMode.getLabelId()) + " \u203A";
+        String modeName = "";
         toolWheel.open(
                 items,
-                sketchView.getSketchTool().getId(),
-                AppCompatResources.getDrawable(this, currentMode.getIconId()),
+                sketchView.getSketchTool() == SketchTool.INFO ? R.id.wheelInfo : 0,
+                AppCompatResources.getDrawable(this, R.drawable.ic_close),
                 modeName,
                 anchorX,
                 anchorY);
     }
 
+    private ToolWheelView.Item wheelCommand(int id, SketchMode mode) {
+        return wheelCommand(id, mode.getIconId(), mode.getLabelId());
+    }
+
     private ToolWheelView.Item wheelCommand(int id, int iconId, int labelId) {
         return new ToolWheelView.Item(
-                id, AppCompatResources.getDrawable(this, iconId), getString(labelId), true);
+                id, AppCompatResources.getDrawable(this, iconId), getString(labelId));
     }
 
     private void setIconFromButton(ImageButton target, int sourceButtonId) {

@@ -24,6 +24,7 @@ public class SketchPreferences {
     private static final String LINE_TYPE_PREFERENCE_KEY = "pref_sketch_line_type";
     private static final String AREA_TYPE_PREFERENCE_KEY = "pref_sketch_area_type";
     private static final String TOOLBAR_FOLDED_PREFERENCE_KEY = "pref_sketch_toolbar_folded";
+    private static final String RAIL_FOLDED_PREFERENCE_KEY = "pref_sketch_rail_folded";
     private static final String ERASER_SIZE_PREFERENCE_KEY = "pref_sketch_eraser_size";
     private static final String CUSTOM_SYMBOLS_PREFERENCE_KEY = "pref_sketch_custom_symbols";
     private static final String CUSTOM_SYMBOL_PREFERENCE_KEY = "pref_sketch_custom_symbol";
@@ -307,6 +308,14 @@ public class SketchPreferences {
 
     public static void setToolbarFolded(boolean folded) {
         setBoolean(TOOLBAR_FOLDED_PREFERENCE_KEY, folded);
+    }
+
+    public static void setRailFolded(boolean folded) {
+        setBoolean(RAIL_FOLDED_PREFERENCE_KEY, folded);
+    }
+
+    public static boolean isRailFolded() {
+        return prefs.getBoolean(RAIL_FOLDED_PREFERENCE_KEY, false);
     }
 
     public static boolean isToolbarFolded() {

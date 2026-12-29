@@ -57,6 +57,9 @@
     <string name="action_settings_system">Sistema</string>
     <string name="action_settings_survey">Rilievo</string>
     <string name="action_dev">Sviluppo</string>
+    <string name="action_fictive_galleries">Gallerie fittizie</string>
+    <string name="sketch_fictive_hint">Gallerie fittizie: tocca una stazione per 3 m a 80°, trascina da una stazione per disegnarne una, trascina l\'estremità di una per spostarla</string>
+    <string name="sketch_fictive_too_short">Troppo vicino alla stazione per fare una galleria</string>
     <string name="action_device">Strumento</string>
     <string name="action_device_connect">Connetti…</string>
     <string name="action_connection">Connessione</string>

@@ -88,6 +88,65 @@ public class SurveyUpdater {
     }
 
     /**
+     * Adds a fictive leg, one that is drawn rather than measured, from a station to a new station.
+     * The active station is left alone, so that measuring carries on from where it was. The new
+     * station goes the way the extended elevation was going, unless a direction is given. Returns
+     * the new leg.
+     */
+    public static Leg addFictiveLeg(
+            Survey survey,
+            Station fromStation,
+            float distance,
+            float azimuth,
+            float inclination,
+            ExtendedElevationDirection direction) {
+        Station destination =
+                new Station(StationNamer.generateNextStationName(survey, fromStation));
+        destination.setExtendedElevationDirection(
+                direction != null
+                        ? direction
+                        : SurveyTraversal.getOnwardExtendedElevationDirection(survey, fromStation));
+        Leg leg = new Leg(distance, azimuth, inclination, destination, new Leg[] {});
+        leg.setFictive(true);
+        Log.i(R.string.survey_update_adding_leg, leg);
+        fromStation.addOnwardLeg(leg);
+        survey.setSaved(false);
+        survey.addLegRecord(leg);
+        return leg;
+    }
+
+    /**
+     * Gives a fictive leg another length and direction, which moves its station and everything
+     * after it. The extended elevation direction of its station is only changed if one is given.
+     * Returns the new leg, as a leg can't be changed.
+     */
+    public static Leg moveFictiveLeg(
+            Survey survey,
+            Leg leg,
+            float distance,
+            float azimuth,
+            float inclination,
+            ExtendedElevationDirection direction) {
+        if (!leg.isFictive()) {
+            throw new IllegalArgumentException("Only a fictive leg can be moved");
+        }
+        Leg moved =
+                new Leg(
+                        distance,
+                        azimuth,
+                        inclination,
+                        leg.getDestination(),
+                        leg.getPromotedFrom());
+        moved.setFictive(true);
+        moved.setComment(leg.getComment());
+        editLeg(survey, leg, moved);
+        if (direction != null) {
+            setExtendedElevationDirection(survey, leg.getDestination(), direction);
+        }
+        return moved;
+    }
+
+    /**
      * Turns a splay into a leg to a new station. A disabled splay can't be made into a leg, so this
      * throws an IllegalStateException if asked to.
      */

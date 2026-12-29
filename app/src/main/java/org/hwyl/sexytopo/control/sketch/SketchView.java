@@ -124,6 +124,8 @@ public class SketchView extends View {
     private final SelectTool selectTool = new SelectTool(state, selector, host);
     private final GalleryTool galleryMoveTool =
             new GalleryTool(viewport, state, selector, host, moveTool);
+    private final FictiveGalleryTool fictiveGalleryTool =
+            new FictiveGalleryTool(viewport, state, selector, host, moveTool);
     private final TransformTool transformMoveTool =
             new TransformTool(
                     TransformTool.Kind.MOVE, viewport, state, sketchRenderer, host, moveTool);
@@ -160,6 +162,7 @@ public class SketchView extends View {
         handlers.put(SketchTool.ZOOM, zoomTool);
         handlers.put(SketchTool.CROSS_SECTION, cutLineTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
+        handlers.put(SketchTool.FICTIVE_GALLERY, fictiveGalleryTool);
         handlers.put(SketchTool.RESHAPE, reshapeTool);
         handlers.put(SketchTool.TRANSFORM_MOVE, transformMoveTool);
         handlers.put(SketchTool.TRANSFORM_RESIZE, transformResizeTool);
@@ -453,6 +456,7 @@ public class SketchView extends View {
             galleryMoveTool.cancel();
             reshapeTool.cancel();
             cutLineTool.cancel();
+            fictiveGalleryTool.cancel();
             transformMoveTool.cancel();
             transformResizeTool.cancel();
             transformRotateTool.cancel();

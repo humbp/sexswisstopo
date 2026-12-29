@@ -307,6 +307,12 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
             addSplayItem.setEnabled(false);
         }
 
+        // fictive galleries are drawn on a sketch screen, so only that turns the item on
+        MenuItem fictiveItem = menu.findItem(R.id.action_fictive_galleries);
+        if (fictiveItem != null) {
+            fictiveItem.setEnabled(false);
+        }
+
         // disable sketch Undo / Redo by default — only meaningful in a sketch view
         MenuItem undoSketchItem = menu.findItem(R.id.action_undo_sketch);
         if (undoSketchItem != null) {

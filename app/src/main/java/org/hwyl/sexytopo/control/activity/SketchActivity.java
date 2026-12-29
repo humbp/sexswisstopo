@@ -465,6 +465,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         if (flipLastLineItem != null) {
             flipLastLineItem.setEnabled(true);
         }
+        updateFictiveItem(menu);
         return true;
     }
 
@@ -475,7 +476,27 @@ public abstract class SketchActivity extends SurveyEditorActivity
     @Override
     public boolean onMenuOpened(int featureId, @NonNull Menu menu) {
         updateUndoRedoItems(menu);
+        updateFictiveItem(menu);
         return super.onMenuOpened(featureId, menu);
+    }
+
+    /** Fictive galleries are drawn on the plan and the elevations; the item shows if it is on. */
+    private void updateFictiveItem(Menu menu) {
+        MenuItem fictiveItem = menu.findItem(R.id.action_fictive_galleries);
+        if (fictiveItem != null) {
+            fictiveItem.setEnabled(getProjectionType() != Projection2D.CROSS_SECTION);
+            fictiveItem.setChecked(sketchView.getSketchTool() == SketchTool.FICTIVE_GALLERY);
+        }
+    }
+
+    private void toggleFictiveGalleries() {
+        if (sketchView.getSketchTool() == SketchTool.FICTIVE_GALLERY) {
+            selectSketchTool(getLastToolInMode(SketchMode.CREATE, SketchTool.LINE));
+        } else {
+            closePopUpToolbars();
+            selectSketchTool(SketchTool.FICTIVE_GALLERY);
+            showSimpleToast(R.string.sketch_fictive_hint);
+        }
     }
 
     private void updateUndoRedoItems(Menu menu) {
@@ -502,6 +523,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return true;
         } else if (itemId == R.id.action_flip_last_line) {
             flipLastLine();
+            return true;
+        } else if (itemId == R.id.action_fictive_galleries) {
+            toggleFictiveGalleries();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -1623,7 +1647,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private void selectSketchTool(SketchTool toSelect) {
 
         // zoom and info only last while their button is held or kept on
-        if (toSelect != SketchTool.ZOOM && toSelect != SketchTool.INFO) {
+        if (toSelect != SketchTool.ZOOM
+                && toSelect != SketchTool.INFO
+                && toSelect != SketchTool.FICTIVE_GALLERY) {
             SketchPreferences.setSelectedSketchTool(toSelect);
         }
         sketchView.setSketchTool(toSelect);

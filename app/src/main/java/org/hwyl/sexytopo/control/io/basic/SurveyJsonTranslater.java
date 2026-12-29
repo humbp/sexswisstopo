@@ -41,6 +41,7 @@ public class SurveyJsonTranslater {
     public static final String PROMOTED_FROM_TAG = "promotedFrom";
     public static final String DESTINATION_TAG = "destination";
     public static final String ENABLED_TAG = "enabled";
+    public static final String FICTIVE_TAG = "fictive";
     public static final String WAS_SHOT_BACKWARDS_TAG = "wasShotBackwards";
     public static final String TO_WALL_TAG = "toWall";
     public static final String INDEX_TAG = "index";
@@ -279,6 +280,9 @@ public class SurveyJsonTranslater {
         if (!leg.isEnabled()) {
             json.put(ENABLED_TAG, false);
         }
+        if (leg.isFictive()) {
+            json.put(FICTIVE_TAG, true);
+        }
         if (index != null) {
             json.put(INDEX_TAG, index);
         }
@@ -412,6 +416,9 @@ public class SurveyJsonTranslater {
         leg.setComment(json.optString(COMMENT_TAG, ""));
         if (!leg.hasDestination() && !json.optBoolean(ENABLED_TAG, true)) {
             leg.setEnabled(false);
+        }
+        if (leg.hasDestination() && json.optBoolean(FICTIVE_TAG, false)) {
+            leg.setFictive(true);
         }
         return leg;
     }

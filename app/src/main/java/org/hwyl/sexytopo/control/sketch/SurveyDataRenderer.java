@@ -239,7 +239,7 @@ class SurveyDataRenderer {
                 paint = fade ? fadedLegPaint : legPaint;
             }
 
-            if (isInPlane.test(leg)) {
+            if (isInPlane.test(leg) && !leg.isFictive()) {
                 canvas.drawLine(startX, startY, endX, endY, paint);
             } else {
                 CanvasShapes.drawDashedLine(

@@ -23,6 +23,7 @@ public class Leg extends SurveyComponent {
     private final boolean wasShotBackwards;
     private String comment = "";
     private boolean enabled = true;
+    private boolean fictive = false;
 
     private static final Leg[] NO_LEGS = new Leg[] {};
 
@@ -347,13 +348,29 @@ public class Leg extends SurveyComponent {
     }
 
     /**
-     * Copies the comment and enabled state of another leg onto this one. Used when making a
-     * modified copy of that leg. A leg is always enabled, so the state only carries over to a
-     * splay.
+     * Whether the leg was drawn rather than measured, to show a passage that was not surveyed. Only
+     * a leg with a destination can be fictive.
+     */
+    public boolean isFictive() {
+        return fictive;
+    }
+
+    public void setFictive(boolean fictive) {
+        if (fictive && !hasDestination()) {
+            throw new IllegalStateException("Only a leg with a destination can be fictive");
+        }
+        this.fictive = fictive;
+    }
+
+    /**
+     * Copies the comment, enabled state and fictive state of another leg onto this one. Used when
+     * making a modified copy of that leg. A leg is always enabled, so the enabled state only
+     * carries over to a splay.
      */
     private void copyAnnotationsFrom(Leg other) {
         this.comment = other.comment;
         this.enabled = other.enabled || hasDestination();
+        this.fictive = other.fictive && hasDestination();
     }
 
     @NonNull

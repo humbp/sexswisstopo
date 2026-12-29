@@ -333,7 +333,11 @@ class FictiveGalleryTool implements ToolHandler {
             textPaint.setTextSize(dpToPixels(TEXT_DP));
             String label =
                     String.format(
-                            Locale.getDefault(), "%.2f m  %.1f\u00b0", reading[0], reading[1]);
+                            Locale.getDefault(),
+                            "%.2f m  %.1f\u00b0  %+.1f\u00b0",
+                            reading.distance,
+                            reading.azimuth,
+                            reading.inclination);
             canvas.drawText(
                     label,
                     currentOnView.x + dpToPixels(END_RADIUS_DP * 1.5f),

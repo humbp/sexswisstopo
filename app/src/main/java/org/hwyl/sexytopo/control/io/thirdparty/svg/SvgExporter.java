@@ -5,8 +5,11 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Xml;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Spinner;
+import android.widget.Toast;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.io.IOException;
 import java.io.StringReader;
@@ -31,7 +34,15 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.geometry.Space2DUtils;
+import org.hwyl.sexytopo.control.io.SurveyFile;
 import org.hwyl.sexytopo.control.io.basic.ExportFrameFactory;
+import org.hwyl.sexytopo.control.io.thirdparty.svg.template.ExportTemplate;
+import org.hwyl.sexytopo.control.io.thirdparty.svg.template.PaperFormat;
+import org.hwyl.sexytopo.control.io.thirdparty.svg.template.TemplateBuilder;
+import org.hwyl.sexytopo.control.io.thirdparty.svg.template.TemplateDialogs;
+import org.hwyl.sexytopo.control.io.thirdparty.svg.template.TemplateField;
+import org.hwyl.sexytopo.control.io.thirdparty.svg.template.TemplateLayout;
+import org.hwyl.sexytopo.control.io.thirdparty.svg.template.TemplateStore;
 import org.hwyl.sexytopo.control.io.translation.DoubleSketchFileExporter;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.survey.SurveyStats;
@@ -72,6 +83,12 @@ public class SvgExporter extends DoubleSketchFileExporter {
     public static final int BORDER = 10;
 
     private SvgExportOptions exportOptions;
+
+    // the template mode: one page, on a template, instead of a file for each view
+    private boolean templateMode;
+    private String templateId = ExportTemplate.BUILT_IN_ID;
+    private int templateScale;
+    private PaperFormat templateFormat;
 
     private SvgExportOptions getOrLoadOptions() {
         if (exportOptions == null) {
@@ -1119,6 +1136,64 @@ public class SvgExporter extends DoubleSketchFileExporter {
     }
 
     @Override
+    public void run(Context context, Survey survey) throws Exception {
+        if (templateMode) {
+            runTemplate(context, survey);
+        } else {
+            super.run(context, survey);
+        }
+    }
+
+    private void runTemplate(Context context, Survey survey) throws Exception {
+        TemplateStore store = new TemplateStore(context);
+        ExportTemplate template = store.get(templateId);
+        SvgExportOptions svgOptions = getOrLoadOptions();
+
+        TemplateBuilder.Options options = new TemplateBuilder.Options();
+        options.scale = templateScale == 0 ? null : templateScale;
+        options.format = templateFormat;
+        options.showSymbols = svgOptions.isShowSymbols();
+        options.showCrossSections = svgOptions.isShowCrossSections();
+        options.names = readLayerNames(context);
+        options.textIds = template.getTextIds();
+        for (TemplateField field : TemplateField.values()) {
+            if (field.isManual()) {
+                options.manualValues.put(field, store.getFieldValue(field));
+            }
+        }
+
+        TemplateBuilder.Result result =
+                new TemplateBuilder(survey, options).build(store.readSvg(template));
+        SurveyFile.SurveyFileType fileType =
+                new SurveyFile.SurveyFileType("template." + getFileExtension(), getMimeType());
+        getOutputFile(fileType).save(context, result.svg);
+        if (!result.fits) {
+            Toast.makeText(context, R.string.template_does_not_fit, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static TemplateBuilder.Names readLayerNames(Context context) {
+        TemplateBuilder.Names names = new TemplateBuilder.Names();
+        names.gallery = context.getString(R.string.template_layer_gallery);
+        names.mainGallery = context.getString(R.string.template_layer_gallery_main);
+        names.plan = context.getString(R.string.template_layer_plan);
+        names.profile = context.getString(R.string.template_layer_profile);
+        names.planTitle = context.getString(R.string.template_layer_plan_title);
+        names.profileTitle = context.getString(R.string.template_layer_profile_title);
+        names.miscellany = context.getString(R.string.template_layer_misc);
+        names.section = context.getString(R.string.template_layer_section);
+        names.borders = context.getString(R.string.template_layer_borders);
+        names.splays = context.getString(R.string.template_layer_splays);
+        names.legs = context.getString(R.string.template_layer_legs);
+        names.crossSections = context.getString(R.string.template_layer_cross_sections);
+        names.crossSection = context.getString(R.string.template_layer_cross_section);
+        names.crossSectionNoLetter = context.getString(R.string.template_layer_no_letter);
+        names.scale = context.getString(R.string.template_layer_scale);
+        names.scaleMetre = context.getString(R.string.template_layer_scale_metre);
+        return names;
+    }
+
+    @Override
     public String getExportDirectoryName() {
         return "svg";
     }
@@ -1155,6 +1230,64 @@ public class SvgExporter extends DoubleSketchFileExporter {
         CheckBox gridCheckbox = dialogView.findViewById(R.id.svgGridCheckbox);
         CheckBox taglineCheckbox = dialogView.findViewById(R.id.svgTaglineCheckbox);
         CheckBox copyrightCheckbox = dialogView.findViewById(R.id.svgCopyrightCheckbox);
+
+        TemplateStore templateStore = new TemplateStore(context);
+        CheckBox templateCheckbox = dialogView.findViewById(R.id.svgTemplateCheckbox);
+        View templateGroup = dialogView.findViewById(R.id.svgTemplateGroup);
+        Spinner templateSpinner = dialogView.findViewById(R.id.svgTemplateSpinner);
+        Spinner templateScaleSpinner = dialogView.findViewById(R.id.svgTemplateScaleSpinner);
+        Spinner templateFormatSpinner = dialogView.findViewById(R.id.svgTemplateFormatSpinner);
+        Button templateManageButton = dialogView.findViewById(R.id.svgTemplateManageButton);
+
+        List<ExportTemplate> templates = new ArrayList<>();
+        Runnable refreshTemplates =
+                () -> {
+                    templates.clear();
+                    templates.addAll(templateStore.getAll());
+                    List<String> names = new ArrayList<>();
+                    int selected = 0;
+                    for (int i = 0; i < templates.size(); i++) {
+                        names.add(templates.get(i).getName());
+                        if (templates.get(i).getId().equals(templateStore.getDefaultId())) {
+                            selected = i;
+                        }
+                    }
+                    setSpinnerEntries(context, templateSpinner, names);
+                    templateSpinner.setSelection(selected);
+                };
+        refreshTemplates.run();
+
+        String automatic = context.getString(R.string.template_automatic);
+        int[] scaleValues = new int[TemplateLayout.SCALES.length + 1];
+        List<String> scaleLabels = new ArrayList<>();
+        scaleLabels.add(automatic);
+        int scaleSelection = 0;
+        for (int i = 0; i < TemplateLayout.SCALES.length; i++) {
+            scaleValues[i + 1] = TemplateLayout.SCALES[i];
+            scaleLabels.add("1:" + TemplateLayout.SCALES[i]);
+            if (TemplateLayout.SCALES[i] == templateStore.getScale()) {
+                scaleSelection = i + 1;
+            }
+        }
+        setSpinnerEntries(context, templateScaleSpinner, scaleLabels);
+        templateScaleSpinner.setSelection(scaleSelection);
+
+        PaperFormat[] formats = PaperFormat.values();
+        List<String> formatLabels = new ArrayList<>();
+        formatLabels.add(automatic);
+        for (PaperFormat format : formats) {
+            formatLabels.add(format.getLabel());
+        }
+        setSpinnerEntries(context, templateFormatSpinner, formatLabels);
+        templateFormatSpinner.setSelection(templateStore.getFormatIndex() + 1);
+
+        templateCheckbox.setChecked(templateStore.isTemplateMode());
+        templateGroup.setVisibility(templateCheckbox.isChecked() ? View.VISIBLE : View.GONE);
+        templateCheckbox.setOnCheckedChangeListener(
+                (button, checked) ->
+                        templateGroup.setVisibility(checked ? View.VISIBLE : View.GONE));
+        templateManageButton.setOnClickListener(
+                view -> TemplateDialogs.showManager(activity, templateStore, refreshTemplates));
 
         String[] backgroundValues =
                 context.getResources()
@@ -1225,10 +1358,35 @@ public class SvgExporter extends DoubleSketchFileExporter {
                                     grid,
                                     tagline,
                                     copyright);
-                            onReady.run();
+                            templateMode = templateCheckbox.isChecked();
+                            templateStore.setTemplateMode(templateMode);
+                            int templatePosition = templateSpinner.getSelectedItemPosition();
+                            templateId =
+                                    templatePosition >= 0 && templatePosition < templates.size()
+                                            ? templates.get(templatePosition).getId()
+                                            : ExportTemplate.BUILT_IN_ID;
+                            templateScale =
+                                    scaleValues[templateScaleSpinner.getSelectedItemPosition()];
+                            templateStore.setScale(templateScale);
+                            int formatPosition = templateFormatSpinner.getSelectedItemPosition();
+                            templateFormat =
+                                    formatPosition <= 0 ? null : formats[formatPosition - 1];
+                            templateStore.setFormatIndex(formatPosition - 1);
+                            if (templateMode) {
+                                TemplateDialogs.showFieldValues(activity, templateStore, onReady);
+                            } else {
+                                onReady.run();
+                            }
                         })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    private static void setSpinnerEntries(Context context, Spinner spinner, List<String> entries) {
+        ArrayAdapter<String> adapter =
+                new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, entries);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
     }
 
     private static int indexOf(String[] values, String target) {

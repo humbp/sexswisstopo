@@ -58,6 +58,11 @@
             android:visible="false"/>
 
         <item
+            android:id="@+id/action_name_gallery"
+            android:title="@string/menu_name_gallery"
+            android:visible="false"/>
+
+        <item
             android:id="@+id/action_style_gallery"
             android:title="@string/menu_style_gallery"
             android:visible="false"/>

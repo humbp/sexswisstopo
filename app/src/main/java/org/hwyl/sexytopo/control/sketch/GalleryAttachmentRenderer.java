@@ -55,6 +55,8 @@ class GalleryAttachmentRenderer {
     private Space<Coord2D> galleriesOf;
     private Map<String, String> stationGalleries;
     private List<String> galleryNames;
+    // the sketch being drawn, which holds the names the user gave to galleries
+    private Sketch sketchBeingDrawn;
 
     GalleryAttachmentRenderer(Viewport viewport) {
         this.viewport = viewport;
@@ -75,6 +77,7 @@ class GalleryAttachmentRenderer {
         if (stationGalleries.isEmpty()) {
             return;
         }
+        sketchBeingDrawn = sketch;
         Map<Station, Coord2D> stations = space.getStationMap();
         drawStations(canvas, stations, alpha);
 
@@ -116,7 +119,7 @@ class GalleryAttachmentRenderer {
                 textPaint.setColor(colour);
                 textPaint.setAlpha(alpha);
                 canvas.drawText(
-                        gallery,
+                        sketchBeingDrawn.getGalleryName(gallery),
                         onView.x + dpToPixels(RING_DP * 1.4f),
                         onView.y - dpToPixels(RING_DP * 1.2f),
                         textPaint);

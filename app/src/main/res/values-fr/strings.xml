@@ -885,6 +885,15 @@
     <string name="menu_reset_gallery">Remettre à l\'origine à partir d\'ici</string>
     <string name="menu_move_gallery">Déplacer à partir d\'ici</string>
     <string name="sketch_gallery_drag_hint">Galerie %s sélectionnée : faites-la glisser pour la déplacer</string>
+    <string name="sketch_toolbar_gallery_attach">Rattacher un dessin à une station</string>
+    <string name="sketch_toolbar_gallery_name">Nommer une galerie</string>
+    <string name="menu_name_gallery">Nommer la galerie de cette station</string>
+    <string name="sketch_gallery_name_title">Nom de la galerie</string>
+    <string name="sketch_gallery_name_hint">Nom (vide : sa première station)</string>
+    <string name="sketch_gallery_name_select_first">Sélectionnez d\'abord une galerie avec l\'outil de déplacement</string>
+    <string name="sketch_attach_instruction">Touchez maintenant la station où la rattacher</string>
+    <string name="sketch_attach_pick_first">Touchez d\'abord un dessin, puis la station</string>
+    <string name="sketch_attach_done">Rattaché à la station %1$s</string>
     <string name="sketch_toolbar_gallery_style">Aspect d\'une galerie</string>
     <string name="menu_style_gallery">Aspect de la galerie à partir d\'ici</string>
     <string name="sketch_gallery_style_title">Aspect de la galerie à partir de %s</string>

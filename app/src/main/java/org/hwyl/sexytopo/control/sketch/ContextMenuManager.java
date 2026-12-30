@@ -75,6 +75,7 @@ public class ContextMenuManager {
         menuActions.put(R.id.action_move_gallery, activity::onMoveGallery);
         menuActions.put(R.id.action_reset_gallery, activity::onResetGallery);
         menuActions.put(R.id.action_style_gallery, activity::onStyleGallery);
+        menuActions.put(R.id.action_name_gallery, activity::onNameGallery);
         menuActions.put(R.id.action_xsection_edit, activity::onEditCrossSection);
         menuActions.put(R.id.action_xsection_set_direction, activity::onRotateCrossSection);
         menuActions.put(R.id.action_xsection_delete, activity::onDeleteCrossSection);
@@ -325,6 +326,10 @@ public class ContextMenuManager {
         MenuItem galleryItem = menu.findItem(R.id.action_move_gallery);
         if (galleryItem != null) {
             galleryItem.setVisible(hasGallery);
+        }
+        MenuItem nameGalleryItem = menu.findItem(R.id.action_name_gallery);
+        if (nameGalleryItem != null) {
+            nameGalleryItem.setVisible(viewContext == ViewContext.PLAN && survey != null);
         }
         MenuItem styleGalleryItem = menu.findItem(R.id.action_style_gallery);
         if (styleGalleryItem != null) {

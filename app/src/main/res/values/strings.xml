@@ -929,6 +929,15 @@
     <string name="menu_reset_gallery">Put back at its origin from here</string>
     <string name="menu_move_gallery">Move from here</string>
     <string name="sketch_gallery_drag_hint">Gallery %s selected: drag it to move it</string>
+    <string name="sketch_toolbar_gallery_attach">Tie a drawing to a station</string>
+    <string name="sketch_toolbar_gallery_name">Name a gallery</string>
+    <string name="menu_name_gallery">Name the gallery of this station</string>
+    <string name="sketch_gallery_name_title">Name of the gallery</string>
+    <string name="sketch_gallery_name_hint">Name (empty: its first station)</string>
+    <string name="sketch_gallery_name_select_first">Select a gallery with the move tool first</string>
+    <string name="sketch_attach_instruction">Now tap the station to tie it to</string>
+    <string name="sketch_attach_pick_first">Tap a drawing first, then the station</string>
+    <string name="sketch_attach_done">Tied to station %1$s</string>
     <string name="sketch_toolbar_gallery_style">Look of a gallery</string>
     <string name="menu_style_gallery">Look of the gallery from here</string>
     <string name="sketch_gallery_style_title">Look of the gallery from %s</string>

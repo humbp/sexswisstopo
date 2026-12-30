@@ -4,7 +4,6 @@ import static org.hwyl.sexytopo.control.sketch.ScreenUnits.dpToPixels;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.RectF;
 import android.view.MotionEvent;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,8 +47,6 @@ class TransformTool implements ToolHandler {
     private static final float RESIZE_SENSITIVITY_DP = 150;
     private static final float MINIMUM_FACTOR = 0.1f;
     private static final float MAXIMUM_FACTOR = 10f;
-    private static final float HIGHLIGHT_MARGIN_DP = 6;
-    private static final float MINIMUM_BOX_DP = 24;
     // how much of a line either side of the grab bends, as a multiple of how far it is pulled
     private static final float REACH_PER_PULL = 2.5f;
     // the least the line bends either side of the grab, so a small nudge isn't a sharp kink
@@ -332,24 +329,7 @@ class TransformTool implements ToolHandler {
             drawDetail(canvas, shown);
         }
 
-        Coord2D topLeft = viewport.toView(shown.getTopLeft());
-        Coord2D bottomRight = viewport.toView(shown.getBottomRight());
-        RectF box =
-                new RectF(
-                        Math.min(topLeft.x, bottomRight.x),
-                        Math.min(topLeft.y, bottomRight.y),
-                        Math.max(topLeft.x, bottomRight.x),
-                        Math.max(topLeft.y, bottomRight.y));
-        float margin = dpToPixels(HIGHLIGHT_MARGIN_DP);
-        box.inset(-margin, -margin);
-        float minimum = dpToPixels(MINIMUM_BOX_DP);
-        if (box.width() < minimum) {
-            box.inset((box.width() - minimum) / 2, 0);
-        }
-        if (box.height() < minimum) {
-            box.inset(0, (box.height() - minimum) / 2);
-        }
-        CanvasShapes.drawHighlightBrackets(canvas, box, highlightPaint);
+        ActiveDetail.drawHighlight(canvas, viewport, shown, highlightPaint);
     }
 
     /** Draw one detail of any kind as it is, by drawing a sketch that holds only it. */

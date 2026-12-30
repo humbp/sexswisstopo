@@ -41,6 +41,8 @@ public class SketchJsonTranslater {
     public static final String REMOVED_TAG = "removed";
     public static final String VIEW_STAMP_TAG = "view-stamp";
     public static final String GALLERY_STYLES_TAG = "gallery-styles";
+    public static final String GALLERY_NAMES_TAG = "gallery-names";
+    public static final String GALLERY_NAME_TAG = "gallery-name";
     public static final String OPACITY_TAG = "opacity";
     public static final String POINTS_TAG = "points";
     public static final String COLOUR_TAG = "colour";
@@ -142,6 +144,17 @@ public class SketchJsonTranslater {
             styleArray.put(style);
         }
         json.put(GALLERY_STYLES_TAG, styleArray);
+
+        if (!sketch.getGalleryNames().isEmpty()) {
+            JSONArray nameArray = new JSONArray();
+            for (Map.Entry<String, String> entry : sketch.getGalleryNames().entrySet()) {
+                JSONObject name = new JSONObject();
+                name.put(STATION_ID_TAG, entry.getKey());
+                name.put(GALLERY_NAME_TAG, entry.getValue());
+                nameArray.put(name);
+            }
+            json.put(GALLERY_NAMES_TAG, nameArray);
+        }
 
         json.put(REMOVED_TAG, toJsonArray(sketch.getRemovedIds()));
         json.put(VIEW_STAMP_TAG, sketch.getViewStamp());
@@ -276,6 +289,19 @@ public class SketchJsonTranslater {
                                     lineType));
                 }
                 sketch.setGalleryStyles(styles);
+            }
+        } catch (Exception e) {
+            Log.e(R.string.file_load_sketch_paths_error, e);
+        }
+
+        try {
+            // older sketch files predate gallery names
+            if (json.has(GALLERY_NAMES_TAG)) {
+                Map<String, String> names = new LinkedHashMap<>();
+                for (JSONObject object : IoUtils.toList(json.getJSONArray(GALLERY_NAMES_TAG))) {
+                    names.put(object.getString(STATION_ID_TAG), object.getString(GALLERY_NAME_TAG));
+                }
+                sketch.setGalleryNames(names);
             }
         } catch (Exception e) {
             Log.e(R.string.file_load_sketch_paths_error, e);

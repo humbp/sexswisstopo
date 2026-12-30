@@ -39,7 +39,13 @@ public enum SketchMode {
             R.string.sketch_mode_manage,
             R.drawable.manage,
             SketchTool.GALLERY_MOVE,
-            new int[] {R.id.buttonGalleryMove, R.id.buttonGalleryReset, R.id.buttonGalleryStyle}),
+            new int[] {
+                R.id.buttonGalleryMove,
+                R.id.buttonGalleryAttach,
+                R.id.buttonGalleryName,
+                R.id.buttonGalleryReset,
+                R.id.buttonGalleryStyle
+            }),
     SETTINGS(
             R.string.sketch_mode_settings,
             R.drawable.settings,
@@ -116,6 +122,7 @@ public enum SketchMode {
             case DELETE_INSTANCE:
                 return DELETE;
             case GALLERY_MOVE:
+            case GALLERY_ATTACH:
                 return MANAGE;
             default:
                 return null;

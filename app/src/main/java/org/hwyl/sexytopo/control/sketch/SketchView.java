@@ -172,6 +172,8 @@ public class SketchView extends View {
                     host,
                     moveTool,
                     activeDetail);
+    private final AttachTool attachTool =
+            new AttachTool(viewport, state, selector, host, moveTool, activeDetail);
     private final MoveDetailTool moveDetailTool =
             new MoveDetailTool(viewport, state, sketchRenderer, host);
     private final ResizeDetailTool resizeDetailTool =
@@ -196,6 +198,7 @@ public class SketchView extends View {
         handlers.put(SketchTool.ZOOM, zoomTool);
         handlers.put(SketchTool.CROSS_SECTION, cutLineTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
+        handlers.put(SketchTool.GALLERY_ATTACH, attachTool);
         handlers.put(SketchTool.FICTIVE_GALLERY, fictiveGalleryTool);
         handlers.put(SketchTool.RESHAPE, reshapeTool);
         handlers.put(SketchTool.TRANSFORM_MOVE, transformMoveTool);
@@ -382,6 +385,11 @@ public class SketchView extends View {
     }
 
     /** How far each moved gallery is shifted, by the name of its first station. */
+    /** What a gallery is called: the name it was given, or else that of its first station. */
+    public String getGalleryName(String stationName) {
+        return state.getSketch().getGalleryName(stationName);
+    }
+
     public Map<String, Coord2D> getGalleryOffsets() {
         return state.getSketch().getGalleryOffsets();
     }
@@ -1038,6 +1046,9 @@ public class SketchView extends View {
                 stationName == null
                         ? null
                         : GalleryUnderlay.getStationGalleries(state.getSurvey()).get(stationName);
+        if (gallery != null) {
+            gallery = state.getSketch().getGalleryName(gallery);
+        }
         Context context = getContext();
         return "\n"
                 + (gallery == null

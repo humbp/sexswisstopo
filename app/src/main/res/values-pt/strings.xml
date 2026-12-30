@@ -883,6 +883,15 @@
     <string name="menu_reset_gallery">Repor na origem a partir daqui</string>
     <string name="menu_move_gallery">Mover a partir daqui</string>
     <string name="sketch_gallery_drag_hint">Galeria %s selecionada: arrasta-a para a mover</string>
+    <string name="sketch_toolbar_gallery_attach">Associar um desenho a uma estação</string>
+    <string name="sketch_toolbar_gallery_name">Dar nome a uma galeria</string>
+    <string name="menu_name_gallery">Dar nome à galeria desta estação</string>
+    <string name="sketch_gallery_name_title">Nome da galeria</string>
+    <string name="sketch_gallery_name_hint">Nome (vazio: a sua primeira estação)</string>
+    <string name="sketch_gallery_name_select_first">Selecione primeiro uma galeria com a ferramenta de mover</string>
+    <string name="sketch_attach_instruction">Toque agora na estação a que o associar</string>
+    <string name="sketch_attach_pick_first">Toque primeiro num desenho e depois na estação</string>
+    <string name="sketch_attach_done">Associado à estação %1$s</string>
     <string name="sketch_toolbar_gallery_style">Aspeto de uma galeria</string>
     <string name="menu_style_gallery">Aspeto da galeria a partir daqui</string>
     <string name="sketch_gallery_style_title">Aspeto da galeria a partir de %s</string>

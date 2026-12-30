@@ -883,6 +883,15 @@
     <string name="menu_reset_gallery">Rimetti all\'origine da qui</string>
     <string name="menu_move_gallery">Sposta da qui</string>
     <string name="sketch_gallery_drag_hint">Galleria %s selezionata: trascinala per spostarla</string>
+    <string name="sketch_toolbar_gallery_attach">Collega un disegno a una stazione</string>
+    <string name="sketch_toolbar_gallery_name">Dai un nome a una galleria</string>
+    <string name="menu_name_gallery">Dai un nome alla galleria di questa stazione</string>
+    <string name="sketch_gallery_name_title">Nome della galleria</string>
+    <string name="sketch_gallery_name_hint">Nome (vuoto: la sua prima stazione)</string>
+    <string name="sketch_gallery_name_select_first">Seleziona prima una galleria con lo strumento sposta</string>
+    <string name="sketch_attach_instruction">Tocca ora la stazione a cui collegarlo</string>
+    <string name="sketch_attach_pick_first">Tocca prima un disegno, poi la stazione</string>
+    <string name="sketch_attach_done">Collegato alla stazione %1$s</string>
     <string name="sketch_toolbar_gallery_style">Aspetto di una galleria</string>
     <string name="menu_style_gallery">Aspetto della galleria da qui</string>
     <string name="sketch_gallery_style_title">Aspetto della galleria da %s</string>

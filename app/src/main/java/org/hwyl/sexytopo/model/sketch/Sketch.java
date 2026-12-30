@@ -67,6 +67,9 @@ public class Sketch extends Shape {
     // how each gallery is shown, by the name of its first station; only for drawing
     private final Map<String, GalleryStyle> galleryStyles = new LinkedHashMap<>();
 
+    // the names the user gave galleries, by the name of the first station of each
+    private final Map<String, String> galleryNames = new LinkedHashMap<>();
+
     // how to tell which gallery a new detail belongs to; not part of the sketch's saved state
     private Function<SketchDetail, String> layerResolver;
 
@@ -112,6 +115,7 @@ public class Sketch extends Shape {
         this.crossSectionScale = sketch.crossSectionScale;
         this.galleryOffsets.putAll(sketch.galleryOffsets);
         this.galleryStyles.putAll(sketch.galleryStyles);
+        this.galleryNames.putAll(sketch.galleryNames);
         this.removedIds.addAll(sketch.removedIds);
         this.viewStamp = sketch.viewStamp;
         setLineDetails(new ArrayList<>(sketch.getLineDetails()));
@@ -817,6 +821,50 @@ public class Sketch extends Shape {
         setSaved(false);
     }
 
+    /** The names given to galleries, by the name of the first station of each. */
+    public Map<String, String> getGalleryNames() {
+        return Collections.unmodifiableMap(galleryNames);
+    }
+
+    public void setGalleryNames(Map<String, String> names) {
+        galleryNames.clear();
+        galleryNames.putAll(names);
+    }
+
+    /**
+     * What a gallery is called: the name the user gave it, or else the name of its first station.
+     */
+    public String getGalleryName(String stationName) {
+        String given = galleryNames.get(stationName);
+        return given == null ? stationName : given;
+    }
+
+    /**
+     * Give the gallery that starts at a station a name. An empty name takes the name away, so it
+     * goes by its first station again. Names are not part of the undo history.
+     */
+    public void setGalleryName(String stationName, String name) {
+        String trimmed = name == null ? "" : name.trim();
+        if (trimmed.isEmpty()) {
+            galleryNames.remove(stationName);
+        } else {
+            galleryNames.put(stationName, trimmed);
+        }
+        viewStamp = System.currentTimeMillis();
+        setSaved(false);
+    }
+
+    /**
+     * Tie a detail to the gallery of a station, whatever it was drawn beside, as a single undoable
+     * step. It is replaced by a changed copy, which is what the new detail is.
+     */
+    public SketchDetail attachDetail(SketchDetail detail, String stationName) {
+        SketchDetail attached = detail.translate(Coord2D.ORIGIN);
+        attached.setLayer(stationName);
+        deleteDetail(detail, Collections.singletonList(attached));
+        return attached;
+    }
+
     public Map<String, Coord2D> getGalleryOffsets() {
         return Collections.unmodifiableMap(galleryOffsets);
     }
@@ -842,6 +890,8 @@ public class Sketch extends Shape {
         galleryOffsets.putAll(other.galleryOffsets);
         galleryStyles.clear();
         galleryStyles.putAll(other.galleryStyles);
+        galleryNames.clear();
+        galleryNames.putAll(other.galleryNames);
         removedIds.clear();
         removedIds.addAll(other.removedIds);
         viewStamp = other.viewStamp;
@@ -916,12 +966,15 @@ public class Sketch extends Shape {
         if (other.viewStamp > viewStamp || (other.viewStamp == viewStamp && otherHasPriority)) {
             boolean differs =
                     !galleryOffsets.equals(other.galleryOffsets)
-                            || !galleryStyles.equals(other.galleryStyles);
+                            || !galleryStyles.equals(other.galleryStyles)
+                            || !galleryNames.equals(other.galleryNames);
             if (differs) {
                 galleryOffsets.clear();
                 galleryOffsets.putAll(other.galleryOffsets);
                 galleryStyles.clear();
                 galleryStyles.putAll(other.galleryStyles);
+                galleryNames.clear();
+                galleryNames.putAll(other.galleryNames);
                 changed = true;
             }
             viewStamp = other.viewStamp;

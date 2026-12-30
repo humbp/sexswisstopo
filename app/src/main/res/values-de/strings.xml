@@ -883,6 +883,15 @@
     <string name="menu_reset_gallery">Ab hier an den Ursprung zurücksetzen</string>
     <string name="menu_move_gallery">Ab hier verschieben</string>
     <string name="sketch_gallery_drag_hint">Galerie %s gewählt: zum Verschieben ziehen</string>
+    <string name="sketch_toolbar_gallery_attach">Eine Zeichnung an eine Station binden</string>
+    <string name="sketch_toolbar_gallery_name">Eine Galerie benennen</string>
+    <string name="menu_name_gallery">Galerie dieser Station benennen</string>
+    <string name="sketch_gallery_name_title">Name der Galerie</string>
+    <string name="sketch_gallery_name_hint">Name (leer: ihre erste Station)</string>
+    <string name="sketch_gallery_name_select_first">Wähle zuerst eine Galerie mit dem Verschieben-Werkzeug</string>
+    <string name="sketch_attach_instruction">Tippe jetzt auf die Station, an die sie gebunden wird</string>
+    <string name="sketch_attach_pick_first">Tippe zuerst auf eine Zeichnung, dann auf die Station</string>
+    <string name="sketch_attach_done">An Station %1$s gebunden</string>
     <string name="sketch_toolbar_gallery_style">Aussehen einer Galerie</string>
     <string name="menu_style_gallery">Aussehen der Galerie ab hier</string>
     <string name="sketch_gallery_style_title">Aussehen der Galerie ab %s</string>

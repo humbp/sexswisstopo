@@ -75,6 +75,7 @@ import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
 import org.hwyl.sexytopo.model.sketch.GalleryLayout;
+import org.hwyl.sexytopo.model.sketch.GalleryUnderlay;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
@@ -134,6 +135,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 R.id.buttonDeleteInstance,
                 R.id.buttonDeleteDrawing,
                 R.id.buttonGalleryMove,
+                R.id.buttonGalleryAttach,
+                R.id.buttonGalleryName,
                 R.id.buttonGalleryReset,
                 R.id.buttonGalleryStyle,
                 R.id.buttonStandard,
@@ -701,6 +704,15 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return true;
         } else if (itemId == R.id.buttonGalleryReset) {
             GalleryDialogs.showReset(this, sketchView);
+            return true;
+        } else if (itemId == R.id.buttonGalleryName) {
+            Station selected = sketchView.getSelectedGallery();
+            if (selected == null) {
+                showSimpleToast(R.string.sketch_gallery_name_select_first);
+            } else {
+                GalleryDialogs.showName(
+                        this, getSketch(), selected.getName(), sketchView::invalidate);
+            }
             return true;
         } else if (itemId == R.id.buttonGalleryStyle) {
             Station selected = sketchView.getSelectedGallery();
@@ -1864,6 +1876,16 @@ public abstract class SketchActivity extends SurveyEditorActivity
     @Override
     public void onResetGallery(Station station) {
         sketchView.putGalleryBackAt(station);
+    }
+
+    @Override
+    public void onNameGallery(Station station) {
+        String gallery = GalleryUnderlay.getStationGalleries(getSurvey()).get(station.getName());
+        GalleryDialogs.showName(
+                this,
+                getSketch(),
+                gallery == null ? station.getName() : gallery,
+                sketchView::invalidate);
     }
 
     @Override

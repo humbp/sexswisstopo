@@ -29,6 +29,8 @@ public final class GalleryLayout {
 
     // less than this many metres is no displacement
     private static final float DISPLACEMENT_EPSILON = 0.0001f;
+    // the share of a detail near a part of the survey that takes the whole of it along
+    private static final double MAJORITY = 0.5;
 
     private GalleryLayout() {}
 
@@ -117,16 +119,49 @@ public final class GalleryLayout {
         return station == null ? null : station.getName();
     }
 
+    /** The details drawn around a part of the survey, shared out as it is moved. */
+    public static final class Distribution {
+        /** The details that go with the part whole, and are all shifted by the same amount. */
+        public final List<SketchDetail> whole = new ArrayList<>();
+
+        /**
+         * The lines that run on beyond the part, by the stretches they are cut into, in order. Only
+         * the stretches near the part's stations go with it.
+         */
+        public final Map<SketchDetail, List<GalleryShare.Piece>> split = new IdentityHashMap<>();
+    }
+
     /**
-     * The details drawn around a gallery, which move with it. One that was drawn beside a station
-     * is tied to that station's gallery. One with no such tie belongs to the gallery if it is
-     * nearer to the gallery's own legs and splays than to any other leg or splay, as shown now. A
-     * cross-section is judged by the point it is anchored to. The leading leg is the one that leads
-     * into the gallery from the fork, or null.
+     * The details drawn around a gallery, which move with it, with a line that runs on beyond it
+     * left whole if most of it is near the gallery. See distribute.
      */
     public static List<SketchDetail> findAttachedDetails(
-            Sketch sketch, Space<Coord2D> shown, Collection<Station> gallery, Leg leadingLeg) {
+            Survey survey,
+            Sketch sketch,
+            Space<Coord2D> shown,
+            Collection<Station> gallery,
+            Leg leadingLeg) {
+        return distribute(survey, sketch, shown, gallery, leadingLeg, false).whole;
+    }
 
+    /**
+     * How the details drawn around a part of the survey are shared out when it moves. A detail tied
+     * to a gallery goes with each point to the station of that gallery which is nearest, so a line
+     * that runs from the part into the rest of its gallery is cut in two, if cutting is asked for,
+     * and a detail that is not a line goes with the part if most of it is near the part. One tied
+     * to no gallery belongs to the part if it is nearer to the part's own legs and splays than to
+     * any other leg or splay, as shown now. A cross-section is judged by the point it is anchored
+     * to. The leading leg is the one that leads into the part from the fork, or null.
+     */
+    public static Distribution distribute(
+            Survey survey,
+            Sketch sketch,
+            Space<Coord2D> shown,
+            Collection<Station> gallery,
+            Leg leadingLeg,
+            boolean cutLines) {
+
+        Distribution result = new Distribution();
         Set<Leg> galleryLegs = new HashSet<>();
         if (leadingLeg != null) {
             galleryLegs.add(leadingLeg);
@@ -139,10 +174,8 @@ public final class GalleryLayout {
         for (Map.Entry<Leg, Line<Coord2D>> entry : shown.getLegMap().entrySet()) {
             (galleryLegs.contains(entry.getKey()) ? inside : outside).add(entry.getValue());
         }
-
-        List<SketchDetail> attached = new ArrayList<>();
         if (inside.isEmpty()) {
-            return attached;
+            return result;
         }
 
         Set<String> galleryNames = new HashSet<>();
@@ -153,6 +186,7 @@ public final class GalleryLayout {
         for (Station station : shown.getStationMap().keySet()) {
             knownNames.add(station.getName());
         }
+        GalleryShare share = new GalleryShare(survey, shown);
 
         List<SketchDetail> candidates = new ArrayList<>();
         candidates.addAll(sketch.getLineDetails());
@@ -162,22 +196,37 @@ public final class GalleryLayout {
         for (SketchDetail detail : candidates) {
             String layer = detail.getLayer();
             if (layer != null && knownNames.contains(layer)) {
-                // drawn beside a station of the survey, so it goes with that station's gallery
-                if (galleryNames.contains(layer)) {
-                    attached.add(detail);
+                // tied to a gallery of the survey, so each point goes with the nearest station
+                // of that gallery
+                if (share.galleryOf(detail) == null) {
+                    if (galleryNames.contains(layer)) {
+                        result.whole.add(detail);
+                    }
+                    continue;
+                }
+                if (cutLines && detail instanceof LineDetail) {
+                    List<GalleryShare.Piece> pieces =
+                            share.split((LineDetail) detail, galleryNames);
+                    if (pieces != null) {
+                        result.split.put(detail, pieces);
+                        continue;
+                    }
+                }
+                if (share.shareIn(detail, galleryNames) >= MAJORITY) {
+                    result.whole.add(detail);
                 }
             } else if (isNearer(detail::getDistanceFrom, inside, outside)) {
-                attached.add(detail);
+                result.whole.add(detail);
             }
         }
 
         for (CrossSectionDetail detail : sketch.getCrossSectionDetails()) {
             Coord2D anchor = detail.getCrossSection().getAnchor(shown.getStationMap());
             if (anchor != null && isNearer(point -> point.minus(anchor).mag(), inside, outside)) {
-                attached.add(detail);
+                result.whole.add(detail);
             }
         }
-        return attached;
+        return result;
     }
 
     private static boolean isNearer(
@@ -303,6 +352,7 @@ public final class GalleryLayout {
             Coord2D back = getOffsetAt(survey, part, offsets).scale(-1);
             List<SketchDetail> attached =
                     findAttachedDetails(
+                            survey,
                             sketch,
                             shown,
                             Survey.getAllStations(part),

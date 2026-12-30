@@ -1040,8 +1040,47 @@ public class Sketch extends Shape {
      * details by its own amount, in one undoable step.
      */
     public void moveGalleries(Map<String, Coord2D> deltas, Map<SketchDetail, Coord2D> shifts) {
-        List<SketchDetail> original = new ArrayList<>();
-        List<SketchDetail> moved = new ArrayList<>();
+        moveGalleries(deltas, shifts, new ArrayList<>(), new ArrayList<>());
+    }
+
+    /**
+     * Move the part of the survey that starts at a station by an offset, in one undoable step, and
+     * take the details shared out to it with it: those that go whole, and the stretches of the
+     * lines that run on beyond the part that are near its stations. The rest of such a line stays.
+     */
+    public void moveGallery(
+            String rootStationName, Coord2D delta, GalleryLayout.Distribution distribution) {
+        Map<String, Coord2D> deltas = new LinkedHashMap<>();
+        deltas.put(rootStationName, delta);
+        Map<SketchDetail, Coord2D> shifts = new IdentityHashMap<>();
+        for (SketchDetail detail : distribution.whole) {
+            shifts.put(detail, delta);
+        }
+        List<SketchDetail> cut = new ArrayList<>();
+        List<SketchDetail> pieces = new ArrayList<>();
+        for (Map.Entry<SketchDetail, List<GalleryShare.Piece>> entry :
+                distribution.split.entrySet()) {
+            cut.add(entry.getKey());
+            for (GalleryShare.Piece piece : entry.getValue()) {
+                if (piece.inside) {
+                    SketchDetail moved = piece.line.translate(delta);
+                    moved.setLayer(piece.line.getLayer());
+                    pieces.add(moved);
+                } else {
+                    pieces.add(piece.line);
+                }
+            }
+        }
+        moveGalleries(deltas, shifts, cut, pieces);
+    }
+
+    private void moveGalleries(
+            Map<String, Coord2D> deltas,
+            Map<SketchDetail, Coord2D> shifts,
+            List<SketchDetail> alsoReplaced,
+            List<SketchDetail> replacements) {
+        List<SketchDetail> original = new ArrayList<>(alsoReplaced);
+        List<SketchDetail> moved = new ArrayList<>(replacements);
         for (Map.Entry<SketchDetail, Coord2D> entry : shifts.entrySet()) {
             original.add(entry.getKey());
             SketchDetail copy = entry.getKey().translate(entry.getValue());

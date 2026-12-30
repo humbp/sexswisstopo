@@ -15,7 +15,6 @@ import org.hwyl.sexytopo.model.geometry.Line;
 import org.hwyl.sexytopo.model.geometry.Space;
 import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.sketch.Sketch;
-import org.hwyl.sexytopo.model.sketch.SketchDetail;
 import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
@@ -259,10 +258,15 @@ class GalleryTool implements ToolHandler {
         Sketch sketch = state.getSketch();
         List<Station> gallery = Survey.getAllStations(first);
         Leg leadingLeg = state.getSurvey().getReferringLeg(first);
-        List<SketchDetail> attached =
-                GalleryLayout.findAttachedDetails(
-                        sketch, state.getProjection(), gallery, leadingLeg);
-        sketch.moveGallery(first.getName(), delta, attached);
+        GalleryLayout.Distribution distribution =
+                GalleryLayout.distribute(
+                        state.getSurvey(),
+                        sketch,
+                        state.getProjection(),
+                        gallery,
+                        leadingLeg,
+                        true);
+        sketch.moveGallery(first.getName(), delta, distribution);
         host.broadcastSurveyUpdated();
     }
 

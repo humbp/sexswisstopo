@@ -8,7 +8,11 @@ import java.util.List;
 import java.util.Map;
 import org.hwyl.sexytopo.control.io.basic.SketchJsonTranslater;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
+import org.hwyl.sexytopo.model.geometry.Projection2D;
+import org.hwyl.sexytopo.model.geometry.Space;
+import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
+import org.hwyl.sexytopo.testutils.BasicTestSurveyCreator;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -137,5 +141,61 @@ public class GalleryMoveTest {
         Sketch restored = SketchJsonTranslater.translate(survey, json);
 
         Assert.assertEquals("B", restored.getTextDetails().get(0).getLayer());
+    }
+
+    @Test
+    public void testAWallThatRunsOnBeyondTheMovedPartIsCutAndOnlyTheNearPartMoves() {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        Space<Coord2D> shown = Projection2D.PLAN.project(survey);
+        Station start = survey.getStationByName("3");
+        Station before = survey.getStationByName("2");
+        Station origin = survey.getOrigin();
+        Coord2D beforePlace = shown.getStationMap().get(before);
+        Coord2D startPlace = shown.getStationMap().get(start);
+
+        // a wall of the main gallery, along the whole trunk
+        Sketch sketch = new Sketch();
+        LineDetail wall = new LineDetail(shown.getStationMap().get(origin), Colour.BLACK);
+        wall.lineTo(startPlace.plus(startPlace.minus(beforePlace)));
+        wall.setLayer(origin.getName());
+        sketch.setLineDetails(new ArrayList<>(Collections.singletonList(wall)));
+
+        GalleryLayout.Distribution distribution =
+                GalleryLayout.distribute(
+                        survey,
+                        sketch,
+                        shown,
+                        Survey.getAllStations(start),
+                        survey.getReferringLeg(start),
+                        true);
+
+        Assert.assertTrue(distribution.whole.isEmpty());
+        List<GalleryShare.Piece> pieces = distribution.split.get(wall);
+        Assert.assertEquals(2, pieces.size());
+        Assert.assertFalse(pieces.get(0).inside);
+        Assert.assertTrue(pieces.get(1).inside);
+        // cut half way between the two stations
+        float cut = pieces.get(1).line.getPath().get(0).y;
+        Assert.assertEquals((beforePlace.y + startPlace.y) / 2, cut, 0.3f);
+
+        sketch.moveGallery("3", new Coord2D(10, 0), distribution);
+
+        Assert.assertEquals(2, sketch.getLineDetails().size());
+        LineDetail stayed = sketch.getLineDetails().get(0);
+        LineDetail moved = sketch.getLineDetails().get(1);
+        if (stayed.getPath().get(0).x != 0) {
+            LineDetail swap = stayed;
+            stayed = moved;
+            moved = swap;
+        }
+        Assert.assertEquals(0, stayed.getPath().get(0).x, 0.0001f);
+        Assert.assertEquals(10, moved.getPath().get(0).x, 0.0001f);
+        Assert.assertEquals(origin.getName(), moved.getLayer());
+
+        sketch.undo();
+
+        Assert.assertEquals(1, sketch.getLineDetails().size());
+        Assert.assertSame(wall, sketch.getLineDetails().get(0));
+        Assert.assertTrue(sketch.getGalleryOffsets().isEmpty());
     }
 }

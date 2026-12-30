@@ -190,6 +190,9 @@ public class Sketch extends Shape {
         // Registered in the undo history only on finishPath, so an unfinished path can be
         // abandoned without leaving a trace.
         lineDetails.add(activePath);
+        // tied to a gallery while it is drawn, so that it is shown as that gallery is; the tie is
+        // made again once the line is finished, as it may then be elsewhere
+        assignLayer(activePath);
         return activePath;
     }
 
@@ -278,6 +281,7 @@ public class Sketch extends Shape {
                 && pieces.get(0) == activePath.getPath()
                 && startJoin == null
                 && endJoin == null) {
+            activePath.setLayer(null);
             addSketchDetail(activePath);
             activePath = null;
             return;

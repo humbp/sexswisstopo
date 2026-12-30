@@ -8,6 +8,7 @@ import android.view.MotionEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.sketch.AreaDetail;
@@ -53,6 +54,9 @@ class TransformTool implements ToolHandler {
     private static final float MINIMUM_REACH_DP = 40;
     // how near an end of the line a grab has to be to pull the end itself
     private static final float END_GRAB_DP = 12;
+    // the line already picked is grabbed from further away than a line is picked, so that a drag
+    // that just misses it reshapes it instead of panning the view
+    private static final float GRAB_RADIUS_FACTOR = 2;
 
     private final Kind kind;
     private final Viewport viewport;
@@ -167,7 +171,7 @@ class TransformTool implements ToolHandler {
     private boolean isOnSelectedLine(Coord2D pointOnView) {
         return active.get() instanceof LineDetail
                 && active.get().getDistanceFrom(viewport.toSurvey(pointOnView))
-                        <= TouchTolerances.getSelectionRadius(viewport);
+                        <= GRAB_RADIUS_FACTOR * TouchTolerances.getSelectionRadius(viewport);
     }
 
     private int getInstruction() {
@@ -184,20 +188,35 @@ class TransformTool implements ToolHandler {
         }
     }
 
-    private boolean isTransformable(SketchDetail detail) {
-        return detail instanceof LineDetail
-                || detail instanceof AreaDetail
-                || detail instanceof SymbolDetail
-                || detail instanceof TextDetail;
-    }
-
+    /**
+     * What a tap picks when several things are near: a wall first, then any other line, then a
+     * symbol or text, and an area last, whatever their distances. Within one kind, the nearest.
+     * Reshaping never picks a symbol or a text, as it is for lines.
+     */
     private SketchDetail findDetailAt(Coord2D pointOnView) {
-        return state.getSketch()
-                .findNearestVisibleDetailWithin(
-                        viewport.toSurvey(pointOnView),
-                        TouchTolerances.getSelectionRadius(viewport),
-                        viewport.getScale(),
-                        this::isTransformable);
+        Coord2D point = viewport.toSurvey(pointOnView);
+        float radius = TouchTolerances.getSelectionRadius(viewport);
+        List<Predicate<SketchDetail>> kindsInOrder = new ArrayList<>();
+        kindsInOrder.add(
+                detail ->
+                        detail instanceof LineDetail
+                                && ((LineDetail) detail).getLineType().isWall());
+        kindsInOrder.add(detail -> detail instanceof LineDetail);
+        if (kind != Kind.RESHAPE) {
+            kindsInOrder.add(
+                    detail -> detail instanceof SymbolDetail || detail instanceof TextDetail);
+        }
+        kindsInOrder.add(detail -> detail instanceof AreaDetail);
+        for (Predicate<SketchDetail> ofKind : kindsInOrder) {
+            SketchDetail found =
+                    state.getSketch()
+                            .findNearestVisibleDetailWithin(
+                                    point, radius, viewport.getScale(), ofKind);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 
     /** Whether the detail picked is still in the sketch; it may have been undone or erased. */
@@ -215,6 +234,14 @@ class TransformTool implements ToolHandler {
     void deselect() {
         active.clear();
         phase = Phase.IDLE;
+    }
+
+    /**
+     * Whether the finger is dragging a detail already, having moved. A second finger landing then
+     * is a palm or the other hand, and does not make a pinch.
+     */
+    boolean isDragging() {
+        return phase == Phase.DRAGGING && currentOnView != null && hasMoved();
     }
 
     /** End any drag in progress, as when a pinch interrupts it. */

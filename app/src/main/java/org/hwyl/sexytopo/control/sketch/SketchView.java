@@ -534,6 +534,21 @@ public class SketchView extends View {
             crossSections.onTouchStart();
         }
 
+        if (event.getPointerCount() > 1 && isDraggingDetail()) {
+            // a second finger while a detail is being dragged is a palm or the other hand, and must
+            // not zoom or pan: only the first finger goes on
+            if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP
+                    && event.getActionIndex() == 0) {
+                transformMoveTool.cancel();
+                transformResizeTool.cancel();
+                transformRotateTool.cancel();
+                reshapeTool.cancel();
+                return true;
+            }
+            ToolHandler dragging = sketchToolsToHandlers.get(state.getSketchTool());
+            return dragging != null && dragging.onTouch(event);
+        }
+
         scaleGestureDetector.onTouchEvent(event);
         gestureDetector.onTouchEvent(event);
 
@@ -580,6 +595,14 @@ public class SketchView extends View {
 
         ToolHandler handler = sketchToolsToHandlers.get(state.getSketchTool());
         return handler != null && handler.onTouch(event);
+    }
+
+    private boolean isDraggingDetail() {
+        SketchTool tool = state.getSketchTool();
+        return (tool == SketchTool.RESHAPE && reshapeTool.isDragging())
+                || (tool == SketchTool.TRANSFORM_MOVE && transformMoveTool.isDragging())
+                || (tool == SketchTool.TRANSFORM_RESIZE && transformResizeTool.isDragging())
+                || (tool == SketchTool.TRANSFORM_ROTATE && transformRotateTool.isDragging());
     }
 
     private boolean isModalMoveSelection(MotionEvent event) {

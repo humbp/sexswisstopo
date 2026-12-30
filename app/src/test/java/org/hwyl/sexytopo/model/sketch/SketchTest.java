@@ -1107,4 +1107,20 @@ public class SketchTest {
 
         Assert.assertTrue(sketch.isSaved());
     }
+
+    @Test
+    public void testALineBeingDrawnIsTiedToAGalleryAndTiedAgainWhenFinished() {
+        Sketch sketch = new Sketch();
+        String[] gallery = {"A"};
+        sketch.setLayerResolver(detail -> gallery[0]);
+
+        LineDetail line = sketch.startNewPath(new Coord2D(0, 0), Colour.BLACK, LineType.WALL);
+        Assert.assertEquals("A", line.getLayer());
+
+        line.lineTo(new Coord2D(10, 0));
+        gallery[0] = "B";
+        sketch.finishPath();
+
+        Assert.assertEquals("B", sketch.getLineDetails().get(0).getLayer());
+    }
 }

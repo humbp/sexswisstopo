@@ -13,7 +13,7 @@ public class SymbolTest {
 
     @Test
     public void testOldDrawingsWithTextSymbolFallBackToTheDefault() {
-        Assert.assertEquals(Symbol.DEFAULT, Symbol.fromString("TEXT"));
-        Assert.assertEquals(Symbol.DEFAULT, Symbol.fromString(null));
+        Assert.assertEquals(Symbol.STALACTITE, Symbol.fromString("TEXT"));
+        Assert.assertEquals(Symbol.STALACTITE, Symbol.fromString(null));
     }
 }

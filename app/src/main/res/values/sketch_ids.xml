@@ -4,4 +4,9 @@
     <item name="wheelManage" type="id" />
     <item name="wheelInfo" type="id" />
     <item name="wheelSettings" type="id" />
+    <!-- The buttons of the text format bar, which are made in code -->
+    <item name="textFormatBold" type="id" />
+    <item name="textFormatItalic" type="id" />
+    <item name="textFormatLarger" type="id" />
+    <item name="textFormatSmaller" type="id" />
 </resources>

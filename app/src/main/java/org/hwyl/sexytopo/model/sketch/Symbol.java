@@ -7,6 +7,9 @@ import androidx.core.content.res.ResourcesCompat;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.Log;
 
@@ -148,6 +151,8 @@ public enum Symbol {
             "debris"),
 
     // ********** Special **********
+    // Not offered in the symbol picker, as the text tool makes text; it stays so that a symbol of
+    // this kind in an older drawing can still be read
     TEXT(R.string.symbol_text, R.drawable.text, "text.svg", false, "label");
 
     private static Resources resources;
@@ -162,7 +167,7 @@ public enum Symbol {
 
     private final String therionName;
 
-    private static final Symbol DEFAULT = TEXT;
+    private static final Symbol DEFAULT = STALACTITE;
 
     public static final String SVG_DIR = "svg/symbols/";
 
@@ -185,7 +190,17 @@ public enum Symbol {
     }
 
     public static Symbol fromString(String name) {
-        return name == null ? DEFAULT : Symbol.valueOf(name);
+        if (name == null || name.equals(TEXT.name())) {
+            return DEFAULT;
+        }
+        return Symbol.valueOf(name);
+    }
+
+    /** The symbols the picker offers, which are all but the text one. */
+    public static List<Symbol> pickable() {
+        List<Symbol> symbols = new ArrayList<>(Arrays.asList(values()));
+        symbols.remove(TEXT);
+        return symbols;
     }
 
     public int getButtonViewId() {

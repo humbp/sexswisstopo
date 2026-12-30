@@ -7,11 +7,25 @@ public class TextDetail extends PointDetail implements AutoScalableDetail {
 
     private final String text;
     private final float size;
+    private final boolean bold;
+    private final boolean italic;
 
     public TextDetail(Coord2D location, String text, Colour colour, float size) {
+        this(location, text, colour, size, false, false);
+    }
+
+    public TextDetail(
+            Coord2D location,
+            String text,
+            Colour colour,
+            float size,
+            boolean bold,
+            boolean italic) {
         super(colour, location);
         this.text = text;
         this.size = size;
+        this.bold = bold;
+        this.italic = italic;
 
         // Expand the bounding box (which the superclass seeds with just the position) to cover the
         // rendered glyphs. Text is drawn with the position as the first line's left edge and
@@ -37,24 +51,35 @@ public class TextDetail extends PointDetail implements AutoScalableDetail {
         return size;
     }
 
+    public boolean isBold() {
+        return bold;
+    }
+
+    public boolean isItalic() {
+        return italic;
+    }
+
     /** Text the same as this but in a different colour. */
     public TextDetail withColour(Colour colour) {
-        return new TextDetail(getPosition(), getText(), colour, getSize());
+        return new TextDetail(getPosition(), getText(), colour, getSize(), bold, italic);
     }
 
     @Override
     public TextDetail translate(Coord2D translation) {
-        return new TextDetail(getPosition().plus(translation), getText(), getColour(), getSize());
+        return new TextDetail(
+                getPosition().plus(translation), getText(), getColour(), getSize(), bold, italic);
     }
 
     @Override
     public TextDetail rotate(float degrees) {
-        return new TextDetail(getPosition().rotate(degrees), getText(), getColour(), getSize());
+        return new TextDetail(
+                getPosition().rotate(degrees), getText(), getColour(), getSize(), bold, italic);
     }
 
     @Override
     public TextDetail scale(float scale) {
-        return new TextDetail(getPosition(), getText(), getColour(), getSize() * scale);
+        return new TextDetail(
+                getPosition(), getText(), getColour(), getSize() * scale, bold, italic);
     }
 
     @Override

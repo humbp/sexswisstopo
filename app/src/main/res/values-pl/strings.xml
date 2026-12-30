@@ -234,6 +234,10 @@
     <string name="sketch_rail_unfold">Pokaż przyciski boczne</string>
     <string name="sketch_pill_close">Powrót do Tworzenia</string>
     <string name="sketch_cut_hint">Przeciągnij linię w poprzek korytarza albo dotknij stanowiska lub pomiaru</string>
+    <string name="text_format_bold">Pogrubienie</string>
+    <string name="text_format_italic">Kursywa</string>
+    <string name="text_format_larger">Większy tekst</string>
+    <string name="text_format_smaller">Mniejszy tekst</string>
     <string name="sketch_cut_line_nothing">Linia nie przecina żadnego stanowiska ani pomiaru</string>
     <string name="sketch_rail_hint">Przytrzymaj, aby użyć, lub stuknij dwukrotnie, aby zostawić włączone</string>
     <string name="sketch_info_station">Stacja %1$s</string>

@@ -972,6 +972,12 @@ public class SvgExporter extends DoubleSketchFileExporter {
         xmlSerializer.attribute(null, "y", Double.toString(y));
         xmlSerializer.attribute(null, "font-size", Float.toString(textDetail.getSize() * scale));
         xmlSerializer.attribute(null, "stroke", getSvgColour(textDetail));
+        if (textDetail.isBold()) {
+            xmlSerializer.attribute(null, "font-weight", "bold");
+        }
+        if (textDetail.isItalic()) {
+            xmlSerializer.attribute(null, "font-style", "italic");
+        }
         xmlSerializer.text(textDetail.getText());
         xmlSerializer.endTag(null, "text");
     }

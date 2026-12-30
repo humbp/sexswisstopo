@@ -234,6 +234,10 @@
     <string name="sketch_rail_unfold">Mostrar los botones laterales</string>
     <string name="sketch_pill_close">Volver a Crear</string>
     <string name="sketch_cut_hint">Arrastre una línea a través de la galería o toque una estación o un tramo</string>
+    <string name="text_format_bold">Negrita</string>
+    <string name="text_format_italic">Cursiva</string>
+    <string name="text_format_larger">Texto más grande</string>
+    <string name="text_format_smaller">Texto más pequeño</string>
     <string name="sketch_cut_line_nothing">La línea no cruza ninguna estación ni tramo</string>
     <string name="sketch_rail_hint">Mantén pulsado para usarlo, o toca dos veces para dejarlo activo</string>
     <string name="sketch_info_station">Estación %1$s</string>

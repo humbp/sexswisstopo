@@ -257,6 +257,10 @@
     <string name="sketch_rail_unfold">Show the side buttons</string>
     <string name="sketch_pill_close">Back to Create</string>
     <string name="sketch_cut_hint">Drag a line across the passage, or tap a station or a leg</string>
+    <string name="text_format_bold">Bold</string>
+    <string name="text_format_italic">Italic</string>
+    <string name="text_format_larger">Larger text</string>
+    <string name="text_format_smaller">Smaller text</string>
     <string name="sketch_cut_line_nothing">The line crosses no station or leg</string>
     <string name="sketch_rail_hint">Hold a button to use it, or double-tap to keep it on</string>
     <string name="sketch_info_station">Station %1$s</string>

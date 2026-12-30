@@ -234,6 +234,10 @@
     <string name="sketch_rail_unfold">Seitentasten anzeigen</string>
     <string name="sketch_pill_close">Zurück zu Erstellen</string>
     <string name="sketch_cut_hint">Eine Linie quer durch den Gang ziehen oder eine Station oder Messung antippen</string>
+    <string name="text_format_bold">Fett</string>
+    <string name="text_format_italic">Kursiv</string>
+    <string name="text_format_larger">Größerer Text</string>
+    <string name="text_format_smaller">Kleinerer Text</string>
     <string name="sketch_cut_line_nothing">Die Linie kreuzt keine Station und keine Messung</string>
     <string name="sketch_rail_hint">Halten, um es zu benutzen, oder doppelt tippen, um es eingeschaltet zu lassen</string>
     <string name="sketch_info_station">Station %1$s</string>

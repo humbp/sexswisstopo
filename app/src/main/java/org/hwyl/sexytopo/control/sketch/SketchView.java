@@ -124,7 +124,7 @@ public class SketchView extends View {
             new EraseTool(viewport, state, crossSections, host, true);
     private final TextTool textTool = new TextTool(viewport, state, host);
     private final CustomSymbolTool customSymbolTool = new CustomSymbolTool(viewport, state, host);
-    private final SymbolTool symbolTool = new SymbolTool(viewport, state, host, textTool);
+    private final SymbolTool symbolTool = new SymbolTool(viewport, state, host);
     private final SelectTool selectTool = new SelectTool(state, selector, host);
     private final GalleryTool galleryMoveTool =
             new GalleryTool(viewport, state, selector, host, moveTool);

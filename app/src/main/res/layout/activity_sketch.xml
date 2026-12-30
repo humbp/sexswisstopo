@@ -514,6 +514,24 @@
         </FrameLayout>
 
         <FrameLayout
+            android:id="@+id/textFormatToolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/picker_panel_background"
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp"
+            android:paddingBottom="2dp"
+            android:paddingTop="4dp"
+            android:visibility="gone">
+            <GridLayout
+                android:id="@+id/textFormatToolbarButtonPanel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:useDefaultMargins="false" />
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/symbolToolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

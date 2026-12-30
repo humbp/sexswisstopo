@@ -6,6 +6,7 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.util.SparseArray;
 import androidx.core.content.ContextCompat;
@@ -114,6 +115,7 @@ class PointRenderer {
     private RectF getTextBoundsOnView(TextDetail textDetail, Coord2D location) {
         String text = textDetail.getText();
         labelPaint.setTextSize(textDetail.getSize() * viewport.getScale());
+        labelPaint.setTypeface(getTypeface(textDetail));
         float lineHeight = labelPaint.descent() - labelPaint.ascent();
         float width = 0;
         int lines = 0;
@@ -140,6 +142,7 @@ class PointRenderer {
         labelPaint.setColor(textDetail.getDrawColour(isDarkModeActive).intValue);
         labelPaint.setAlpha(alpha);
         labelPaint.setTextSize(textDetail.getSize() * viewport.getScale());
+        labelPaint.setTypeface(getTypeface(textDetail));
         float lineHeight = labelPaint.descent() - labelPaint.ascent();
         // draw each line by its place in the text, rather than splitting it into new strings
         int lineStart = 0;
@@ -149,6 +152,18 @@ class PointRenderer {
             y += lineHeight;
             lineStart = lineEnd + 1;
         }
+    }
+
+    private static Typeface getTypeface(TextDetail textDetail) {
+        int style = Typeface.NORMAL;
+        if (textDetail.isBold() && textDetail.isItalic()) {
+            style = Typeface.BOLD_ITALIC;
+        } else if (textDetail.isBold()) {
+            style = Typeface.BOLD;
+        } else if (textDetail.isItalic()) {
+            style = Typeface.ITALIC;
+        }
+        return Typeface.create(Typeface.DEFAULT, style);
     }
 
     /** Where the line of text starting at lineStart ends: at the next newline, or the end. */

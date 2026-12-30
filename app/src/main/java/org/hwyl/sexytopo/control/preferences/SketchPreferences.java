@@ -27,6 +27,9 @@ public class SketchPreferences {
     private static final String RAIL_FOLDED_PREFERENCE_KEY = "pref_sketch_rail_folded";
     private static final String ERASER_SIZE_PREFERENCE_KEY = "pref_sketch_eraser_size";
     private static final String CUSTOM_SYMBOLS_PREFERENCE_KEY = "pref_sketch_custom_symbols";
+    private static final String TEXT_BOLD_PREFERENCE_KEY = "pref_sketch_text_bold";
+    private static final String TEXT_ITALIC_PREFERENCE_KEY = "pref_sketch_text_italic";
+    private static final String TEXT_SIZE_STEP_PREFERENCE_KEY = "pref_sketch_text_size_step";
     private static final String CUSTOM_SYMBOL_PREFERENCE_KEY = "pref_sketch_custom_symbol";
     private static final String STANDARD_PREFIX = "standard_";
 
@@ -116,6 +119,55 @@ public class SketchPreferences {
         SharedPreferences.Editor editor = prefs.edit();
         editor.putBoolean(id, value);
         editor.apply();
+    }
+
+    // ********** Text format ***********
+
+    /** How much bigger each size step makes the text than the starting size, smallest first. */
+    private static final float[] TEXT_SIZE_FACTORS = {0.6f, 0.8f, 1f, 1.4f, 2f, 3f};
+
+    public static final int DEFAULT_TEXT_SIZE_STEP = 2;
+
+    public static boolean isTextBold() {
+        return prefs.getBoolean(TEXT_BOLD_PREFERENCE_KEY, false);
+    }
+
+    public static void setTextBold(boolean bold) {
+        setBoolean(TEXT_BOLD_PREFERENCE_KEY, bold);
+    }
+
+    public static boolean isTextItalic() {
+        return prefs.getBoolean(TEXT_ITALIC_PREFERENCE_KEY, false);
+    }
+
+    public static void setTextItalic(boolean italic) {
+        setBoolean(TEXT_ITALIC_PREFERENCE_KEY, italic);
+    }
+
+    public static int getTextSizeStep() {
+        int step = prefs.getInt(TEXT_SIZE_STEP_PREFERENCE_KEY, DEFAULT_TEXT_SIZE_STEP);
+        return Math.max(0, Math.min(TEXT_SIZE_FACTORS.length - 1, step));
+    }
+
+    public static void setTextSizeStep(int step) {
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putInt(
+                TEXT_SIZE_STEP_PREFERENCE_KEY,
+                Math.max(0, Math.min(TEXT_SIZE_FACTORS.length - 1, step)));
+        editor.apply();
+    }
+
+    /** What the starting size of new text is multiplied by, for the size step chosen. */
+    public static float getTextSizeFactor() {
+        return TEXT_SIZE_FACTORS[getTextSizeStep()];
+    }
+
+    public static boolean canMakeTextBigger() {
+        return getTextSizeStep() < TEXT_SIZE_FACTORS.length - 1;
+    }
+
+    public static boolean canMakeTextSmaller() {
+        return getTextSizeStep() > 0;
     }
 
     // ********** Tools ***********

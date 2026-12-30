@@ -200,7 +200,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
     // the pop-up toolbars above the sketch toolbar; at most one is open at a time
     private static final int[] POP_UP_TOOLBAR_IDS =
-            new int[] {R.id.symbolToolbar, R.id.lineTypeToolbar, R.id.areaTypeToolbar};
+            new int[] {
+                R.id.symbolToolbar,
+                R.id.lineTypeToolbar,
+                R.id.areaTypeToolbar,
+                R.id.textFormatToolbar
+            };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -282,6 +287,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
         initialiseSymbolToolbar();
         initialiseLineTypeToolbar();
         initialiseAreaTypeToolbar();
+        initialiseTextFormatToolbar();
         initialiseModes();
         initialiseTools();
 
@@ -745,7 +751,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return true;
         }
 
-        for (Symbol symbol : Symbol.values()) {
+        for (Symbol symbol : Symbol.pickable()) {
             if (itemId == symbol.getButtonViewId()) {
                 showNameIfReselected(itemId, symbol == SketchPreferences.getSelectedSymbol());
                 selectSketchTool(SketchTool.SYMBOL);
@@ -812,6 +818,38 @@ public abstract class SketchActivity extends SurveyEditorActivity
             }
         }
 
+        // ********** Handle the text tool and its format **********
+
+        if (itemId == R.id.buttonText) {
+            boolean wasAlreadyInTextMode = alreadySelectedTool == SketchTool.TEXT;
+            selectSketchTool(SketchTool.TEXT);
+            // a tool newly chosen shows its choices, and tapping it again hides or shows them
+            if (wasAlreadyInTextMode) {
+                togglePopUpToolbar(R.id.textFormatToolbar);
+            } else {
+                showPopUpToolbar(R.id.textFormatToolbar);
+            }
+            return true;
+        }
+
+        if (itemId == R.id.textFormatBold) {
+            SketchPreferences.setTextBold(!SketchPreferences.isTextBold());
+            refreshTextFormatToolbar();
+            return true;
+        } else if (itemId == R.id.textFormatItalic) {
+            SketchPreferences.setTextItalic(!SketchPreferences.isTextItalic());
+            refreshTextFormatToolbar();
+            return true;
+        } else if (itemId == R.id.textFormatLarger) {
+            SketchPreferences.setTextSizeStep(SketchPreferences.getTextSizeStep() + 1);
+            refreshTextFormatToolbar();
+            return true;
+        } else if (itemId == R.id.textFormatSmaller) {
+            SketchPreferences.setTextSizeStep(SketchPreferences.getTextSizeStep() - 1);
+            refreshTextFormatToolbar();
+            return true;
+        }
+
         // ********** Handle generic sketch tools **********
 
         for (SketchTool sketchTool : SketchTool.values()) {
@@ -864,8 +902,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
     private void initialiseSymbolToolbar() {
         GridLayout buttonPanel =
-                preparePickerPanel(R.id.symbolToolbarButtonPanel, Symbol.values().length);
-        for (Symbol symbol : Symbol.values()) {
+                preparePickerPanel(R.id.symbolToolbarButtonPanel, Symbol.pickable().size());
+        for (Symbol symbol : Symbol.pickable()) {
             AutoColour autoColour = symbol.getAutoColour();
             Drawable icon =
                     autoColour.isOn()
@@ -961,6 +999,50 @@ public abstract class SketchActivity extends SurveyEditorActivity
         updateFloatingControls();
     }
 
+    /**
+     * The bar that comes with the text tool: bold and italic, which stay on until switched off, and
+     * making the text bigger or smaller than the starting size.
+     */
+    private void initialiseTextFormatToolbar() {
+        GridLayout buttonPanel = preparePickerPanel(R.id.textFormatToolbarButtonPanel, 4);
+        int[] ids = {
+            R.id.textFormatBold,
+            R.id.textFormatItalic,
+            R.id.textFormatSmaller,
+            R.id.textFormatLarger
+        };
+        int[] icons = {
+            R.drawable.format_bold,
+            R.drawable.format_italic,
+            R.drawable.text_smaller,
+            R.drawable.text_larger
+        };
+        int[] names = {
+            R.string.text_format_bold,
+            R.string.text_format_italic,
+            R.string.text_format_smaller,
+            R.string.text_format_larger
+        };
+        for (int i = 0; i < ids.length; i++) {
+            Drawable icon = tintPickerIcon(ContextCompat.getDrawable(this, icons[i]));
+            buttonPanel.addView(createPickerButton(ids[i], icon, getString(names[i])));
+        }
+        refreshTextFormatToolbar();
+    }
+
+    private void refreshTextFormatToolbar() {
+        findViewById(R.id.textFormatBold).setSelected(SketchPreferences.isTextBold());
+        findViewById(R.id.textFormatItalic).setSelected(SketchPreferences.isTextItalic());
+        setPickerButtonEnabled(R.id.textFormatLarger, SketchPreferences.canMakeTextBigger());
+        setPickerButtonEnabled(R.id.textFormatSmaller, SketchPreferences.canMakeTextSmaller());
+    }
+
+    private void setPickerButtonEnabled(int id, boolean enabled) {
+        View button = findViewById(id);
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1f : 0.35f);
+    }
+
     private void initialiseAreaTypeToolbar() {
         GridLayout buttonPanel =
                 preparePickerPanel(R.id.areaTypeToolbarButtonPanel, AreaType.values().length);
@@ -1046,7 +1128,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
     private void selectSymbol(Symbol symbol) {
         SketchPreferences.setSelectedSymbol(symbol);
 
-        for (Symbol s : Symbol.values()) {
+        for (Symbol s : Symbol.pickable()) {
             findViewById(s.getButtonViewId()).setSelected(s == symbol);
         }
 
@@ -1316,6 +1398,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
         if (typeButtonId != 0) {
             setIconFromButton(typeButton, typeButtonId);
         }
+        if (tool == SketchTool.TEXT) {
+            // the text tool has no types, but a bar of formats
+            typeButton.setVisibility(View.VISIBLE);
+            typeButton.setImageResource(R.drawable.text_format);
+        }
 
         updatePill(tool);
         updateRail();
@@ -1542,6 +1629,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 break;
             case SYMBOL:
                 togglePopUpToolbar(R.id.symbolToolbar);
+                break;
+            case TEXT:
+                togglePopUpToolbar(R.id.textFormatToolbar);
                 break;
             case ERASE:
             case DELETE_INSTANCE:

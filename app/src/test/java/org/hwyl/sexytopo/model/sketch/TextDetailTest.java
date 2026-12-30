@@ -51,4 +51,40 @@ public class TextDetailTest {
 
         Assert.assertTrue(text.getDistanceFrom(onSecondLine) < text.getDistanceFrom(wellBelow));
     }
+
+    @Test
+    public void testFormatSurvivesMovingRotatingAndScaling() {
+        TextDetail text = new TextDetail(Coord2D.ORIGIN, "Hello", Colour.BLACK, 1f, true, true);
+
+        TextDetail moved = text.translate(new Coord2D(1, 1));
+        TextDetail rotated = text.rotate(30f);
+        TextDetail scaled = text.scale(2f);
+
+        for (TextDetail changed : new TextDetail[] {moved, rotated, scaled}) {
+            Assert.assertTrue(changed.isBold());
+            Assert.assertTrue(changed.isItalic());
+        }
+    }
+
+    @Test
+    public void testPlainTextByDefault() {
+        TextDetail text = new TextDetail(Coord2D.ORIGIN, "Hello", Colour.BLACK, 1f);
+
+        Assert.assertFalse(text.isBold());
+        Assert.assertFalse(text.isItalic());
+    }
+
+    @Test
+    public void testNewTextKeepsFormatWhenItsWordsAreChanged() {
+        Sketch sketch = new Sketch();
+        sketch.addTextDetail(Coord2D.ORIGIN, "Hello", Colour.BLACK, 1f, true, false);
+        TextDetail original = sketch.getTextDetails().get(0);
+
+        sketch.changeText(original, "Bye");
+
+        TextDetail changed = sketch.getTextDetails().get(0);
+        Assert.assertEquals("Bye", changed.getText());
+        Assert.assertTrue(changed.isBold());
+        Assert.assertFalse(changed.isItalic());
+    }
 }

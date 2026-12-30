@@ -53,6 +53,8 @@ public class SketchJsonTranslater {
     public static final String SIZE_TAG = "size";
     public static final String STATION_ID_TAG = "station-id";
     public static final String TO_STATION_ID_TAG = "to-station-id";
+    public static final String BOLD_TAG = "bold";
+    public static final String ITALIC_TAG = "italic";
     public static final String FRACTION_TAG = "fraction";
     public static final String WIDTH_TAG = "width";
     public static final String POSITION_TAG = "location";
@@ -443,6 +445,13 @@ public class SketchJsonTranslater {
         json.put(TEXT_TAG, textDetail.getText());
         json.put(COLOUR_TAG, textDetail.getColour().toString());
         json.put(SIZE_TAG, textDetail.getSize());
+        // Only written when set, so plain text is stored as it always was
+        if (textDetail.isBold()) {
+            json.put(BOLD_TAG, true);
+        }
+        if (textDetail.isItalic()) {
+            json.put(ITALIC_TAG, true);
+        }
 
         json.put(ID_TAG, textDetail.getId());
         if (textDetail.getLayer() != null) {
@@ -457,7 +466,14 @@ public class SketchJsonTranslater {
         Coord2D location = toCoord2D(json.getJSONObject(POSITION_TAG));
         String text = json.getString(TEXT_TAG);
         float scale = (float) (json.has(SIZE_TAG) ? json.getDouble(SIZE_TAG) : 0);
-        TextDetail textDetail = new TextDetail(location, text, colour, scale);
+        TextDetail textDetail =
+                new TextDetail(
+                        location,
+                        text,
+                        colour,
+                        scale,
+                        json.optBoolean(BOLD_TAG, false),
+                        json.optBoolean(ITALIC_TAG, false));
         textDetail.setLayer(json.optString(LAYER_TAG, null));
         if (json.has(ID_TAG)) {
             textDetail.setId(json.getString(ID_TAG));

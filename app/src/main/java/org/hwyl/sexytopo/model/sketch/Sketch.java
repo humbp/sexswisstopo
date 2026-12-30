@@ -546,7 +546,17 @@ public class Sketch extends Shape {
     }
 
     public void addTextDetail(Coord2D location, String text, Colour colour, float size) {
-        TextDetail textDetail = new TextDetail(location, text, colour, size);
+        addTextDetail(location, text, colour, size, false, false);
+    }
+
+    public void addTextDetail(
+            Coord2D location,
+            String text,
+            Colour colour,
+            float size,
+            boolean bold,
+            boolean italic) {
+        TextDetail textDetail = new TextDetail(location, text, colour, size, bold, italic);
         textDetails.add(textDetail);
         addSketchDetail(textDetail);
     }
@@ -630,7 +640,9 @@ public class Sketch extends Shape {
                         textDetail.getPosition(),
                         text,
                         textDetail.getColour(),
-                        textDetail.getSize());
+                        textDetail.getSize(),
+                        textDetail.isBold(),
+                        textDetail.isItalic());
         deleteDetail(textDetail, Collections.singletonList((SketchDetail) changed));
         return changed;
     }

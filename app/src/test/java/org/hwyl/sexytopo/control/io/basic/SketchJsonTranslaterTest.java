@@ -13,6 +13,7 @@ import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
+import org.hwyl.sexytopo.model.sketch.TextDetail;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.json.JSONObject;
@@ -313,5 +314,26 @@ public class SketchJsonTranslaterTest {
         Assert.assertEquals(
                 CrossSection.Orientation.VERTICAL, loaded.getCrossSection().getOrientation());
         Assert.assertEquals(30f, loaded.getCrossSection().getAngle(), 0f);
+    }
+
+    @Test
+    public void testTextFormatRoundTrip() throws Exception {
+        TextDetail text = new TextDetail(Coord2D.ORIGIN, "Hello", Colour.BLACK, 1f, true, true);
+
+        TextDetail restored = SketchJsonTranslater.toTextDetail(SketchJsonTranslater.toJson(text));
+
+        Assert.assertTrue(restored.isBold());
+        Assert.assertTrue(restored.isItalic());
+    }
+
+    @Test
+    public void testPlainTextWritesNoFormatKeys() throws Exception {
+        TextDetail text = new TextDetail(Coord2D.ORIGIN, "Hello", Colour.BLACK, 1f);
+
+        JSONObject json = SketchJsonTranslater.toJson(text);
+
+        Assert.assertFalse(json.has(SketchJsonTranslater.BOLD_TAG));
+        Assert.assertFalse(json.has(SketchJsonTranslater.ITALIC_TAG));
+        Assert.assertFalse(SketchJsonTranslater.toTextDetail(json).isBold());
     }
 }

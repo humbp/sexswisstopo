@@ -3,9 +3,13 @@ package org.hwyl.sexytopo.control.sketch;
 import android.content.Context;
 import android.view.MotionEvent;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
+import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 
-/** Asks for some text and places it where the user tapped. */
+/**
+ * Asks for some text and places it where the user tapped, in the bold, italic and size chosen on
+ * the text format bar.
+ */
 class TextTool implements ToolHandler {
 
     private final Viewport viewport;
@@ -37,11 +41,17 @@ class TextTool implements ToolHandler {
                         text -> {
                             int startingSizeSp = GeneralPreferences.getTextStartingSizeSp();
                             float startingSizePixels =
-                                    ScreenUnits.spToPixels(context, startingSizeSp);
+                                    ScreenUnits.spToPixels(context, startingSizeSp)
+                                            * SketchPreferences.getTextSizeFactor();
                             float size = startingSizePixels / viewport.getScale();
                             state.getSketch()
                                     .addTextDetail(
-                                            touchPointOnSurvey, text, state.getColour(), size);
+                                            touchPointOnSurvey,
+                                            text,
+                                            state.getColour(),
+                                            size,
+                                            SketchPreferences.isTextBold(),
+                                            SketchPreferences.isTextItalic());
                             host.invalidate();
                         });
                 return true;

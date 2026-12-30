@@ -9,25 +9,23 @@ import org.hwyl.sexytopo.model.sketch.Symbol;
 
 /**
  * Places the chosen symbol where the user lifts. A directional symbol points the way the finger was
- * dragged. The text "symbol" hands over to the text tool.
+ * dragged.
  */
 class SymbolTool implements ToolHandler {
 
     private final Viewport viewport;
     private final SketchState state;
     private final ToolHost host;
-    private final TextTool textTool;
 
     private Symbol symbol = Symbol.getDefault();
 
     // where the press started, to place the symbol and, for a directional one, to point it from
     private Coord2D actionDownPointOnView = Coord2D.ORIGIN;
 
-    SymbolTool(Viewport viewport, SketchState state, ToolHost host, TextTool textTool) {
+    SymbolTool(Viewport viewport, SketchState state, ToolHost host) {
         this.viewport = viewport;
         this.state = state;
         this.host = host;
-        this.textTool = textTool;
     }
 
     void setSymbol(Symbol symbol) {
@@ -36,10 +34,6 @@ class SymbolTool implements ToolHandler {
 
     @Override
     public boolean onTouch(MotionEvent event) {
-
-        if (symbol == Symbol.TEXT) {
-            return textTool.onTouch(event);
-        }
 
         final Coord2D touchPointOnView = new Coord2D(event.getX(), event.getY());
         final Coord2D touchPointOnSurvey = viewport.toSurvey(touchPointOnView);

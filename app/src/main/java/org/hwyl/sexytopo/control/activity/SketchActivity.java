@@ -169,7 +169,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
     // or double-tap it to keep it on until it is tapped again
     private static final int[] RAIL_IDS =
             new int[] {
-                R.id.railCreate, R.id.railModify, R.id.railErase, R.id.railPan, R.id.railZoom
+                R.id.railCreate,
+                R.id.railModify,
+                R.id.railErase,
+                R.id.railManage,
+                R.id.railPan,
+                R.id.railZoom
             };
 
     // the menus that the pill steps through; Manage and Settings are reached from the wheel
@@ -1514,6 +1519,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return R.id.railErase;
         } else if (mode == SketchMode.MODIFY) {
             return R.id.railModify;
+        } else if (mode == SketchMode.MANAGE) {
+            return R.id.railManage;
         }
         return 0;
     }
@@ -1526,6 +1533,8 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return getLastToolInMode(SketchMode.DELETE, SketchTool.ERASE);
         } else if (railId == R.id.railModify) {
             return getLastToolInMode(SketchMode.MODIFY, SketchTool.RESHAPE);
+        } else if (railId == R.id.railManage) {
+            return getLastToolInMode(SketchMode.MANAGE, SketchTool.GALLERY_MOVE);
         } else if (railId == R.id.railZoom) {
             return SketchTool.ZOOM;
         }

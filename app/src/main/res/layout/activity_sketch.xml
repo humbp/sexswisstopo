@@ -278,15 +278,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
-                android:layout_marginBottom="164dp"
+                android:layout_marginBottom="140dp"
                 android:layout_marginStart="8dp"
                 android:orientation="vertical">
 
                 <LinearLayout
                     android:id="@+id/railCreate"
                     android:layout_width="72dp"
-                    android:layout_height="66dp"
-                    android:layout_marginBottom="6dp"
+                    android:layout_height="60dp"
+                    android:layout_marginBottom="4dp"
                     android:background="@drawable/rail_button_background"
                     android:contentDescription="@string/sketch_mode_create"
                     android:elevation="4dp"
@@ -311,8 +311,8 @@
                 <LinearLayout
                     android:id="@+id/railModify"
                     android:layout_width="72dp"
-                    android:layout_height="66dp"
-                    android:layout_marginBottom="6dp"
+                    android:layout_height="60dp"
+                    android:layout_marginBottom="4dp"
                     android:background="@drawable/rail_button_background"
                     android:contentDescription="@string/sketch_mode_modify"
                     android:elevation="4dp"
@@ -337,8 +337,8 @@
                 <LinearLayout
                     android:id="@+id/railErase"
                     android:layout_width="72dp"
-                    android:layout_height="66dp"
-                    android:layout_marginBottom="6dp"
+                    android:layout_height="60dp"
+                    android:layout_marginBottom="4dp"
                     android:background="@drawable/rail_button_background"
                     android:contentDescription="@string/sketch_rail_erase"
                     android:elevation="4dp"
@@ -361,10 +361,36 @@
                         android:textStyle="bold" />
                 </LinearLayout>
                 <LinearLayout
+                    android:id="@+id/railManage"
+                    android:layout_width="72dp"
+                    android:layout_height="60dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/rail_button_background"
+                    android:contentDescription="@string/sketch_mode_manage"
+                    android:elevation="4dp"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/manage" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sketch_mode_manage"
+                        android:textColor="@color/modeTileText"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout
                     android:id="@+id/railPan"
                     android:layout_width="72dp"
-                    android:layout_height="66dp"
-                    android:layout_marginBottom="6dp"
+                    android:layout_height="60dp"
+                    android:layout_marginBottom="4dp"
                     android:background="@drawable/rail_button_background"
                     android:contentDescription="@string/sketch_rail_pan"
                     android:elevation="4dp"
@@ -389,8 +415,8 @@
                 <LinearLayout
                     android:id="@+id/railZoom"
                     android:layout_width="72dp"
-                    android:layout_height="66dp"
-                    android:layout_marginBottom="6dp"
+                    android:layout_height="60dp"
+                    android:layout_marginBottom="4dp"
                     android:background="@drawable/rail_button_background"
                     android:contentDescription="@string/sketch_rail_zoom"
                     android:elevation="4dp"

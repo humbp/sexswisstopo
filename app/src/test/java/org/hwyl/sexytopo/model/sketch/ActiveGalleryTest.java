@@ -4,7 +4,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.hwyl.sexytopo.control.survey.SurveyUpdater;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
+import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.hwyl.sexytopo.testutils.BasicTestSurveyCreator;
 import org.junit.Assert;
@@ -12,10 +14,33 @@ import org.junit.Test;
 
 public class ActiveGalleryTest {
 
+    // a trunk with an east branch from station 1 and another from station 2
+    private static Survey threeGalleries() {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        survey.setActiveStation(survey.getStationByName("2"));
+        SurveyUpdater.updateWithNewStation(survey, new Leg(5, 90, 0));
+        return survey;
+    }
+
     private static TextDetail detailIn(String layer) {
         TextDetail detail = new TextDetail(new Coord2D(0, 0), "x", Colour.BLACK, 1f);
         detail.setLayer(layer);
         return detail;
+    }
+
+    @Test
+    public void testTheInitialGalleryGoesOnPastAFork() {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+
+        Map<String, String> galleries = GalleryUnderlay.getStationGalleries(survey);
+
+        String trunk = survey.getOrigin().getName();
+        Assert.assertEquals(trunk, galleries.get("1"));
+        Assert.assertEquals(trunk, galleries.get("2"));
+        Assert.assertEquals(trunk, galleries.get("3"));
+        // the branch is a gallery of its own, with all that follows it
+        Assert.assertEquals("4", galleries.get("4"));
+        Assert.assertEquals(2, GalleryUnderlay.getGalleryNames(survey).size());
     }
 
     @Test
@@ -31,7 +56,7 @@ public class ActiveGalleryTest {
 
     @Test
     public void testOnlyTheDetailsOfTheGalleryOfTheActiveStationCanBeChanged() {
-        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        Survey survey = threeGalleries();
         List<String> galleries = GalleryUnderlay.getGalleryNames(survey);
         Assert.assertTrue(galleries.size() >= 3);
         survey.setActiveStation(survey.getStationByName(galleries.get(1)));
@@ -47,7 +72,7 @@ public class ActiveGalleryTest {
 
     @Test
     public void testADetailTiedToNoGalleryBelongsToTheMainOne() {
-        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        Survey survey = threeGalleries();
         List<String> galleries = GalleryUnderlay.getGalleryNames(survey);
         survey.setActiveStation(survey.getStationByName(galleries.get(0)));
 
@@ -60,7 +85,7 @@ public class ActiveGalleryTest {
 
     @Test
     public void testCrossSectionsCanAlwaysBeChanged() {
-        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        Survey survey = threeGalleries();
         List<String> galleries = GalleryUnderlay.getGalleryNames(survey);
         survey.setActiveStation(survey.getStationByName(galleries.get(1)));
 
@@ -75,7 +100,7 @@ public class ActiveGalleryTest {
 
     @Test
     public void testTheGalleriesThatAreNotActiveAreFaded() {
-        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        Survey survey = threeGalleries();
         List<String> galleries = GalleryUnderlay.getGalleryNames(survey);
 
         Map<String, GalleryStyle> styles =
@@ -93,7 +118,7 @@ public class ActiveGalleryTest {
 
     @Test
     public void testFadingKeepsTheStyleAGalleryHasOrInherits() {
-        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        Survey survey = threeGalleries();
         List<String> galleries = GalleryUnderlay.getGalleryNames(survey);
         Map<String, GalleryStyle> own = new HashMap<>();
         own.put(galleries.get(0), new GalleryStyle(Colour.BLUE, 60, null));

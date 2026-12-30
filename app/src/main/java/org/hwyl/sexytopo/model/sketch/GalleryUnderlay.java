@@ -158,7 +158,9 @@ public final class GalleryUnderlay {
 
     /**
      * The gallery of each station of a survey, by name: the name of the first station of the branch
-     * it is in, or of the origin for the trunk before the first fork.
+     * it is in, or of the origin for the trunk. At a fork the first leg carries on the gallery, and
+     * each other leg starts a gallery of its own, so the initial gallery goes on past its side
+     * branches.
      */
     public static Map<String, String> getStationGalleries(Survey survey) {
         Map<String, String> names = new HashMap<>();
@@ -174,12 +176,13 @@ public final class GalleryUnderlay {
             String gallery = names.get(station.getName());
             List<Leg> legs = station.getOnwardLegs(LegFilter.LEGS);
             boolean isFork = legs.size() >= 2;
-            for (Leg leg : legs) {
-                Station destination = leg.getDestination();
+            for (int i = 0; i < legs.size(); i++) {
+                Station destination = legs.get(i).getDestination();
                 if (names.containsKey(destination.getName())) {
                     continue;
                 }
-                names.put(destination.getName(), isFork ? destination.getName() : gallery);
+                boolean startsGallery = isFork && i > 0;
+                names.put(destination.getName(), startsGallery ? destination.getName() : gallery);
                 pending.push(destination);
             }
         }

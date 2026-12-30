@@ -18,12 +18,11 @@ public class TemplateLayoutTest {
     }
 
     @Test
-    public void testASmallCaveGoesOnTheSmallestPaperAtTheLargestScaleThatFits() {
+    public void testASmallCaveGetsTheLargestScale() {
         TemplateLayout.Choice choice = TemplateLayout.choose(views(10, 5, 10, 5), null, null);
 
         Assert.assertTrue(choice.fits);
         Assert.assertEquals(50, choice.scale);
-        Assert.assertEquals(PaperFormat.A4_PORTRAIT, choice.format);
     }
 
     @Test

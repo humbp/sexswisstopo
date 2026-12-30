@@ -340,6 +340,7 @@ public class SketchView extends View {
     public void setIsDarkModeActive(boolean isDarkModeActive) {
         sketchRenderer.setDarkModeActive(isDarkModeActive);
         crossSections.setDarkModeActive(isDarkModeActive);
+        galleryLinks.setDarkModeActive(isDarkModeActive);
     }
 
     public void setCachedStats(float surveyLength, float surveyHeight) {

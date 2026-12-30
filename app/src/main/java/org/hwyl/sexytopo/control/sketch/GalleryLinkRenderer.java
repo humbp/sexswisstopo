@@ -23,8 +23,9 @@ import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
  * Shows where a moved gallery came from. It draws a dashed line from the station a moved gallery
- * branches from to where the gallery now starts, and leaves a ghost of each wall that moved, as a
- * row of yellow dots where it was drawn before, so the way it ran can still be seen.
+ * branches from to where the gallery now starts, and leaves a ghost of each wall that moved: the
+ * first stretch of it from the joint, as a row of faint dots in the colour of the wall, where it
+ * was drawn before, so that the way it ran can still be seen.
  */
 class GalleryLinkRenderer {
 
@@ -33,16 +34,34 @@ class GalleryLinkRenderer {
     private static final int GAP_DP = 5;
     private static final int GHOST_DOT_DP = 4;
     private static final int GHOST_GAP_DP = 8;
-    private static final int GHOST_COLOUR = Color.rgb(255, 193, 7);
+    // how far along a moved wall, from the joint, its ghost goes
+    private static final float GHOST_LENGTH_METRES = 2f;
+    // how much of the wall's own opacity the ghost has
+    private static final float GHOST_OPACITY = 0.45f;
 
     private final Viewport viewport;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ghostPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     // where the walls that moved were before, worked out again when the drawing or the moves change
-    private List<List<Coord2D>> ghosts = new ArrayList<>();
+    private List<Ghost> ghosts = new ArrayList<>();
     private int ghostsFor;
     private Space<Coord2D> ghostsOf;
+    private boolean isDarkModeActive = false;
+
+    private static final class Ghost {
+        final LineDetail line;
+        final List<Coord2D> points;
+
+        Ghost(LineDetail line, List<Coord2D> points) {
+            this.line = line;
+            this.points = points;
+        }
+    }
+
+    void setDarkModeActive(boolean isDarkModeActive) {
+        this.isDarkModeActive = isDarkModeActive;
+    }
 
     GalleryLinkRenderer(Viewport viewport) {
         this.viewport = viewport;
@@ -53,7 +72,6 @@ class GalleryLinkRenderer {
         ghostPaint.setStyle(Paint.Style.STROKE);
         ghostPaint.setStrokeWidth(dpToPixels(GHOST_DOT_DP));
         ghostPaint.setStrokeCap(Paint.Cap.ROUND);
-        ghostPaint.setColor(GHOST_COLOUR);
         ghostPaint.setPathEffect(
                 new DashPathEffect(new float[] {0.1f, dpToPixels(GHOST_GAP_DP)}, 0));
     }
@@ -99,11 +117,13 @@ class GalleryLinkRenderer {
             ghostsFor = key;
             ghostsOf = space;
         }
-        ghostPaint.setAlpha(alpha);
-        for (List<Coord2D> ghost : ghosts) {
+        int ghostAlpha = Math.round(alpha * GHOST_OPACITY);
+        for (Ghost ghost : ghosts) {
+            ghostPaint.setColor(ghost.line.getDrawColour(isDarkModeActive).intValue);
+            ghostPaint.setAlpha(ghostAlpha);
             Path path = new Path();
-            for (int i = 0; i < ghost.size(); i++) {
-                Coord2D point = viewport.toView(ghost.get(i));
+            for (int i = 0; i < ghost.points.size(); i++) {
+                Coord2D point = viewport.toView(ghost.points.get(i));
                 if (i == 0) {
                     path.moveTo(point.x, point.y);
                 } else {
@@ -114,9 +134,8 @@ class GalleryLinkRenderer {
         }
     }
 
-    private static List<List<Coord2D>> findGhosts(
-            Survey survey, Sketch sketch, Space<Coord2D> space) {
-        List<List<Coord2D>> found = new ArrayList<>();
+    private static List<Ghost> findGhosts(Survey survey, Sketch sketch, Space<Coord2D> space) {
+        List<Ghost> found = new ArrayList<>();
         Map<String, Coord2D> offsets = sketch.getGalleryOffsets();
         if (offsets.isEmpty()) {
             return found;
@@ -128,9 +147,9 @@ class GalleryLinkRenderer {
             if (gallery == null || !line.getLineType().isWall()) {
                 continue;
             }
-            List<Coord2D> ghost = new ArrayList<>();
-            boolean moved = false;
-            for (Coord2D point : line.getPath()) {
+            List<Coord2D> path = line.getPath();
+            List<Coord2D> shifts = new ArrayList<>();
+            for (Coord2D point : path) {
                 Station nearest = share.nearestStation(gallery, point);
                 Coord2D shift = Coord2D.ORIGIN;
                 if (nearest != null) {
@@ -140,13 +159,102 @@ class GalleryLinkRenderer {
                         shiftOf.put(nearest.getName(), shift);
                     }
                 }
-                moved |= shift.x != 0 || shift.y != 0;
-                ghost.add(point.minus(shift));
+                shifts.add(shift);
             }
-            if (moved && ghost.size() >= 2) {
-                found.add(ghost);
+            int from = 0;
+            while (from < path.size()) {
+                int to = from;
+                while (to + 1 < path.size() && shifts.get(to + 1).equals(shifts.get(from))) {
+                    to++;
+                }
+                Coord2D shift = shifts.get(from);
+                if (to > from && (shift.x != 0 || shift.y != 0)) {
+                    addGhost(found, line, path, from, to, shift, space, shiftOf, survey, offsets);
+                }
+                from = to + 1;
             }
         }
         return found;
+    }
+
+    /**
+     * The ghost of one run of a wall that is shown shifted: only its start, from the end that was
+     * joined to the part that stayed. A run with another stretch beside it is joined on that side;
+     * a whole wall that moved is joined at the end that was nearer to a station that stayed.
+     */
+    private static void addGhost(
+            List<Ghost> found,
+            LineDetail line,
+            List<Coord2D> path,
+            int from,
+            int to,
+            Coord2D shift,
+            Space<Coord2D> space,
+            Map<String, Coord2D> shiftOf,
+            Survey survey,
+            Map<String, Coord2D> offsets) {
+        boolean joinedAtFrom;
+        if (from > 0) {
+            joinedAtFrom = true;
+        } else if (to < path.size() - 1) {
+            joinedAtFrom = false;
+        } else {
+            Coord2D first = path.get(from).minus(shift);
+            Coord2D last = path.get(to).minus(shift);
+            joinedAtFrom =
+                    distanceToStayingStation(first, shift, space, survey, offsets, shiftOf)
+                            <= distanceToStayingStation(
+                                    last, shift, space, survey, offsets, shiftOf);
+        }
+
+        List<Coord2D> ghost = new ArrayList<>();
+        float length = 0;
+        int step = joinedAtFrom ? 1 : -1;
+        int i = joinedAtFrom ? from : to;
+        Coord2D previous = path.get(i).minus(shift);
+        ghost.add(previous);
+        for (i += step; i >= from && i <= to; i += step) {
+            Coord2D next = path.get(i).minus(shift);
+            float segment = (float) Math.hypot(next.x - previous.x, next.y - previous.y);
+            if (length + segment >= GHOST_LENGTH_METRES) {
+                float t = segment == 0 ? 0 : (GHOST_LENGTH_METRES - length) / segment;
+                ghost.add(
+                        new Coord2D(
+                                previous.x + (next.x - previous.x) * t,
+                                previous.y + (next.y - previous.y) * t));
+                break;
+            }
+            length += segment;
+            ghost.add(next);
+            previous = next;
+        }
+        if (ghost.size() >= 2) {
+            found.add(new Ghost(line, ghost));
+        }
+    }
+
+    private static float distanceToStayingStation(
+            Coord2D point,
+            Coord2D shift,
+            Space<Coord2D> space,
+            Survey survey,
+            Map<String, Coord2D> offsets,
+            Map<String, Coord2D> shiftOf) {
+        float best = Float.MAX_VALUE;
+        for (Map.Entry<Station, Coord2D> entry : space.getStationMap().entrySet()) {
+            String name = entry.getKey().getName();
+            Coord2D stationShift = shiftOf.get(name);
+            if (stationShift == null) {
+                stationShift = GalleryLayout.getOffsetAt(survey, entry.getKey(), offsets);
+                shiftOf.put(name, stationShift);
+            }
+            if (stationShift.equals(shift)) {
+                continue;
+            }
+            float dx = entry.getValue().x - point.x;
+            float dy = entry.getValue().y - point.y;
+            best = Math.min(best, dx * dx + dy * dy);
+        }
+        return best;
     }
 }

@@ -7,6 +7,7 @@ import java.util.Map;
 import org.hwyl.sexytopo.control.survey.SurveyUpdater;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.survey.Leg;
+import org.hwyl.sexytopo.model.survey.LegFilter;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.hwyl.sexytopo.testutils.BasicTestSurveyCreator;
 import org.junit.Assert;
@@ -39,8 +40,36 @@ public class ActiveGalleryTest {
         Assert.assertEquals(trunk, galleries.get("2"));
         Assert.assertEquals(trunk, galleries.get("3"));
         // the branch is a gallery of its own, with all that follows it
-        Assert.assertEquals("4", galleries.get("4"));
+        String branch =
+                survey.getStationByName("1")
+                        .getOnwardLegs(LegFilter.LEGS)
+                        .get(1)
+                        .getDestination()
+                        .getName();
+        Assert.assertEquals(branch, galleries.get(branch));
         Assert.assertEquals(2, GalleryUnderlay.getGalleryNames(survey).size());
+    }
+
+    @Test
+    public void testTheLegsOfTheActiveGalleryIncludeTheOneThatLeadsIntoIt() {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        Leg branchLeg = survey.getStationByName("1").getOnwardLegs(LegFilter.LEGS).get(1);
+
+        survey.setActiveStation(survey.getStationByName("3"));
+        ActiveGallery trunk = ActiveGallery.of(survey);
+
+        Assert.assertEquals(3, trunk.getLegs(survey).size());
+        Assert.assertFalse(trunk.getLegs(survey).contains(branchLeg));
+        Assert.assertTrue(trunk.getStationNames().contains("2"));
+        Assert.assertFalse(trunk.getStationNames().contains(branchLeg.getDestination().getName()));
+
+        survey.setActiveStation(branchLeg.getDestination());
+        ActiveGallery branch = ActiveGallery.of(survey);
+
+        Assert.assertEquals(Collections.singleton(branchLeg), branch.getLegs(survey));
+        Assert.assertEquals(
+                Collections.singleton(branchLeg.getDestination().getName()),
+                branch.getStationNames());
     }
 
     @Test

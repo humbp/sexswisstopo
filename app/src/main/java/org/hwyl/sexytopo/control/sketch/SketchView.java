@@ -881,6 +881,12 @@ public class SketchView extends View {
     }
 
     protected void drawSurveyData(Survey survey, Canvas canvas, Space<Coord2D> space, int alpha) {
+        ActiveGallery gallery = getActiveGallery();
+        boolean isShownSurvey = survey == state.getSurvey();
+        boolean hasGallery = isShownSurvey && gallery != null && gallery.exists();
+        surveyDataRenderer.setActiveGallery(
+                hasGallery ? gallery.getLegs(survey) : null,
+                hasGallery ? gallery.getStationNames() : null);
         surveyDataRenderer.drawLegs(canvas, space, alpha, this::isLegInPlane);
         galleryLinks.draw(canvas, survey, activity.getSketch(survey), space, alpha);
         surveyDataRenderer.drawStations(canvas, survey, space, alpha, crossSections::drawIndicator);

@@ -14,9 +14,11 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
@@ -85,12 +87,24 @@ class SurveyDataRenderer {
     private float offScreenReachLeft;
     private float offScreenReach;
 
+    private Set<Leg> activeGalleryLegs;
+    private Set<String> activeGalleryStations;
+
     private Bitmap commentIcon;
     private Bitmap linkIcon;
 
     SurveyDataRenderer(Viewport viewport, SketchState state) {
         this.viewport = viewport;
         this.state = state;
+    }
+
+    /**
+     * The legs and stations of the active gallery, which are all drawn solid when the others are
+     * faded, or null to make solid only those at the active station.
+     */
+    void setActiveGallery(Set<Leg> legs, Set<String> stationNames) {
+        this.activeGalleryLegs = legs;
+        this.activeGalleryStations = stationNames;
     }
 
     /** Whether each splay ends in a dot, as in a cross-section, where the dots outline the wall. */
@@ -189,10 +203,12 @@ class SurveyDataRenderer {
         boolean fadingNonActive = SketchPreferences.Toggle.FADE_NON_ACTIVE.isOn();
 
         Survey survey = state.getSurvey();
-        List<Leg> activeLegs =
-                fadingNonActive
-                        ? survey.getActiveStation().getOnwardLegs()
-                        : Collections.emptyList();
+        Collection<Leg> activeLegs =
+                !fadingNonActive
+                        ? Collections.<Leg>emptyList()
+                        : activeGalleryLegs != null
+                                ? activeGalleryLegs
+                                : survey.getActiveStation().getOnwardLegs();
         Leg latestLeg = highlightLatestLeg ? survey.getMostRecentLeg() : null;
 
         float viewOffsetX = viewport.getOffsetX();
@@ -255,9 +271,9 @@ class SurveyDataRenderer {
 
     /**
      * Draws the stations, each followed by the decoration given (if any) at the same alpha. With
-     * Fade Non-Active on, only the active station is drawn solid. Stations too far off screen for
-     * any of their cross, name or icons to show aren't drawn, but the decoration is still called
-     * for them, as it can reach further than this knows.
+     * Fade Non-Active on, only the active station and those of the active gallery are drawn solid.
+     * Stations too far off screen for any of their cross, name or icons to show aren't drawn, but
+     * the decoration is still called for them, as it can reach further than this knows.
      */
     void drawStations(
             Canvas canvas,
@@ -278,7 +294,11 @@ class SurveyDataRenderer {
         for (Map.Entry<Station, Coord2D> entry : space.getStationMap().entrySet()) {
             Station station = entry.getKey();
 
-            int alpha = (fadingNonActive && station == activeStation) ? SOLID_ALPHA : baseAlpha;
+            boolean isSolid =
+                    station == activeStation
+                            || (activeGalleryStations != null
+                                    && activeGalleryStations.contains(station.getName()));
+            int alpha = (fadingNonActive && isSolid) ? SOLID_ALPHA : baseAlpha;
 
             Coord2D translatedStation = viewport.toView(entry.getValue());
 

@@ -1,0 +1,81 @@
+name: Scenarios on a tablet
+
+# Plays the scenarios of app/src/androidTest/.../GalleryScenarioTest on an emulated tablet held
+# upright, and keeps the screenshot taken after each step, so that how the Plan screen looks can
+# be checked without a tablet at hand. Started by hand, and by a push that changes the app.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'app/src/**'
+      - '.github/workflows/scenarios.yml'
+
+concurrency:
+  group: scenarios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scenarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Play the scenarios on an emulated tablet
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_c
+          disable-animations: true
+          script: |
+            adb shell wm size 1600x2560
+            adb shell wm density 320
+            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.hwyl.sexytopo.control.sketch.GalleryScenarioTest || echo "SCENARIOS_FAILED" > scenarios-failed.txt
+            mkdir -p scenario-shots
+            adb pull /sdcard/Android/data/org.hwyl.sexytopo.sync/files/scenario-shots/. scenario-shots/ || true
+            adb exec-out screencap -p > scenario-shots/zz-last-screen.png || true
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenario-shots
+          path: scenario-shots
+          if-no-files-found: warn
+
+      - name: Keep the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenario-report
+          path: app/build/reports/androidTests
+          if-no-files-found: warn
+
+      - name: Fail if a scenario failed
+        run: |
+          if [ -f scenarios-failed.txt ]; then
+            echo "A scenario failed: see the test report"
+            exit 1
+          fi

@@ -1,0 +1,263 @@
+package org.hwyl.sexytopo.control.sketch;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Instrumentation;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.filters.LargeTest;
+import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.rule.GrantPermissionRule;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.concurrent.atomic.AtomicReference;
+import org.hwyl.sexytopo.R;
+import org.hwyl.sexytopo.control.SurveyManager;
+import org.hwyl.sexytopo.control.activity.PlanActivity;
+import org.hwyl.sexytopo.model.geometry.Coord2D;
+import org.hwyl.sexytopo.model.geometry.Projection2D;
+import org.hwyl.sexytopo.model.geometry.Space;
+import org.hwyl.sexytopo.model.sketch.Colour;
+import org.hwyl.sexytopo.model.sketch.LineDetail;
+import org.hwyl.sexytopo.model.sketch.LineType;
+import org.hwyl.sexytopo.model.sketch.Sketch;
+import org.hwyl.sexytopo.model.sketch.SketchTool;
+import org.hwyl.sexytopo.model.survey.Station;
+import org.hwyl.sexytopo.model.survey.Survey;
+import org.hwyl.sexytopo.testutils.BasicTestSurveyCreator;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+/**
+ * Plays out what is done by hand on the Plan screen with real touch events, and takes a screenshot
+ * after each step so that the result can be looked at. The screenshots are written to the app's
+ * external files folder, in scenario-shots, for the build to collect.
+ */
+@LargeTest
+@RunWith(AndroidJUnit4ClassRunner.class)
+public class GalleryScenarioTest {
+
+    private static final String SHOTS_FOLDER = "scenario-shots";
+    private static final int DRAG_STEPS = 12;
+    private static final int SETTLE_MILLISECONDS = 400;
+
+    @Rule
+    public GrantPermissionRule permissions =
+            GrantPermissionRule.grant(
+                    "android.permission.ACCESS_COARSE_LOCATION",
+                    "android.permission.WRITE_EXTERNAL_STORAGE");
+
+    private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+    private final Context context = instrumentation.getTargetContext();
+
+    @Test
+    public void movingPartOfAGalleryCutsItsWallAndUndoPutsItBack() throws Exception {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        useSurvey(survey);
+
+        try (ActivityScenario<PlanActivity> scenario =
+                ActivityScenario.launch(PlanActivity.class)) {
+            PlanActivity activity = getActivity(scenario);
+            SketchView view = activity.findViewById(R.id.sketchView);
+            Sketch sketch = activity.getSketch();
+            assertSame(
+                    "the test survey is the one shown", survey, SurveyManager.getCurrentSurvey());
+
+            frame(view, survey, "1", "4");
+            instrumentation.runOnMainSync(() -> drawWall(sketch, survey, -1f, 0f, "1", "4"));
+            shoot("01-trunk-with-wall");
+            assertEquals(1, countWalls(sketch));
+
+            selectManageTool(activity, view);
+            shoot("02-manage-mode");
+
+            tap(view, survey, "3");
+            shoot("03-gallery-from-3-selected");
+
+            drag(view, survey, "4", 140f, 0f);
+            shoot("04-moved-from-3");
+
+            assertTrue("the move is kept", sketch.getGalleryOffsets().containsKey("3"));
+            assertEquals("the wall is cut where the move starts", 2, countWalls(sketch));
+
+            instrumentation.runOnMainSync(sketch::undo);
+            instrumentation.runOnMainSync(view::invalidate);
+            shoot("05-after-undo");
+
+            assertTrue("undo puts the gallery back", sketch.getGalleryOffsets().isEmpty());
+            assertEquals("undo joins the wall again", 1, countWalls(sketch));
+        }
+    }
+
+    @Test
+    public void movingABranchKeepsItsWallInOnePiece() throws Exception {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+        useSurvey(survey);
+
+        try (ActivityScenario<PlanActivity> scenario =
+                ActivityScenario.launch(PlanActivity.class)) {
+            PlanActivity activity = getActivity(scenario);
+            SketchView view = activity.findViewById(R.id.sketchView);
+            Sketch sketch = activity.getSketch();
+
+            frame(view, survey, "1", "5");
+            instrumentation.runOnMainSync(() -> drawWall(sketch, survey, 0f, -1f, "1", "5"));
+            shoot("10-branch-with-wall");
+
+            selectManageTool(activity, view);
+            tap(view, survey, "5");
+            shoot("11-branch-selected");
+
+            drag(view, survey, "5", 0f, 160f);
+            shoot("12-branch-moved");
+
+            assertTrue("the move is kept", sketch.getGalleryOffsets().containsKey("5"));
+            assertFalse("the wall of the branch stays whole", countWalls(sketch) > 2);
+        }
+    }
+
+    // ********** Setting up **********
+
+    private void useSurvey(Survey survey) {
+        instrumentation.runOnMainSync(
+                () -> SurveyManager.getInstance(context).setCurrentSurvey(survey));
+    }
+
+    private PlanActivity getActivity(ActivityScenario<PlanActivity> scenario) {
+        AtomicReference<PlanActivity> found = new AtomicReference<>();
+        scenario.onActivity(found::set);
+        assertNotNull(found.get());
+        instrumentation.waitForIdleSync();
+        return found.get();
+    }
+
+    private void selectManageTool(PlanActivity activity, SketchView view) {
+        instrumentation.runOnMainSync(
+                () -> {
+                    activity.findViewById(R.id.railManage).performClick();
+                    if (view.getSketchTool() != SketchTool.GALLERY_MOVE) {
+                        view.setSketchTool(SketchTool.GALLERY_MOVE);
+                    }
+                });
+        instrumentation.waitForIdleSync();
+    }
+
+    /** Zoom and pan so that both stations are well inside the view. */
+    private void frame(SketchView view, Survey survey, String first, String second) {
+        instrumentation.runOnMainSync(
+                () -> {
+                    Coord2D a = positionOf(survey, first);
+                    Coord2D b = positionOf(survey, second);
+                    Coord2D middle = new Coord2D((a.x + b.x) / 2, (a.y + b.y) / 2);
+                    float metres = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) + 8f;
+                    float pixels = Math.min(view.getWidth(), view.getHeight());
+                    view.viewport.setZoom(pixels / metres, new Coord2D(0, 0));
+                    view.viewport.centreOn(middle, view.getWidth(), view.getHeight());
+                    view.invalidate();
+                });
+    }
+
+    /** A wall of the drawing, a metre or so to one side of the legs between two stations. */
+    private void drawWall(
+            Sketch sketch, Survey survey, float sideX, float sideY, String first, String second) {
+        Coord2D start = positionOf(survey, first);
+        Coord2D end = positionOf(survey, second);
+        Coord2D from = new Coord2D(start.x + sideX, start.y + sideY);
+        Coord2D to = new Coord2D(end.x + sideX, end.y + sideY);
+        LineDetail wall = sketch.startNewPath(from, Colour.BLACK, LineType.WALL);
+        int steps = 20;
+        for (int i = 1; i <= steps; i++) {
+            float t = (float) i / steps;
+            wall.lineTo(new Coord2D(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t));
+        }
+        sketch.finishPath();
+    }
+
+    private static int countWalls(Sketch sketch) {
+        int count = 0;
+        for (LineDetail line : sketch.getLineDetails()) {
+            if (line.getLineType().isWall()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static Coord2D positionOf(Survey survey, String stationName) {
+        Space<Coord2D> space = Projection2D.PLAN.project(survey);
+        Station station = survey.getStationByName(stationName);
+        assertNotNull("no station " + stationName, station);
+        return space.getStationMap().get(station);
+    }
+
+    // ********** Touching **********
+
+    private Coord2D onScreen(SketchView view, Survey survey, String stationName) {
+        AtomicReference<Coord2D> found = new AtomicReference<>();
+        instrumentation.runOnMainSync(
+                () -> found.set(view.viewport.toView(positionOf(survey, stationName))));
+        return found.get();
+    }
+
+    private void tap(SketchView view, Survey survey, String stationName) {
+        Coord2D point = onScreen(view, survey, stationName);
+        long down = SystemClock.uptimeMillis();
+        send(view, down, down, MotionEvent.ACTION_DOWN, point.x, point.y);
+        send(view, down, down + 60, MotionEvent.ACTION_UP, point.x, point.y);
+        instrumentation.waitForIdleSync();
+    }
+
+    private void drag(SketchView view, Survey survey, String stationName, float dx, float dy) {
+        Coord2D point = onScreen(view, survey, stationName);
+        long down = SystemClock.uptimeMillis();
+        send(view, down, down, MotionEvent.ACTION_DOWN, point.x, point.y);
+        for (int step = 1; step <= DRAG_STEPS; step++) {
+            float t = (float) step / DRAG_STEPS;
+            send(
+                    view,
+                    down,
+                    down + step * 16L,
+                    MotionEvent.ACTION_MOVE,
+                    point.x + dx * t,
+                    point.y + dy * t);
+        }
+        send(
+                view,
+                down,
+                down + (DRAG_STEPS + 1) * 16L,
+                MotionEvent.ACTION_UP,
+                point.x + dx,
+                point.y + dy);
+        instrumentation.waitForIdleSync();
+    }
+
+    private void send(SketchView view, long down, long time, int action, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(down, time, action, x, y, 0);
+        instrumentation.runOnMainSync(() -> view.dispatchTouchEvent(event));
+        event.recycle();
+    }
+
+    // ********** Looking **********
+
+    private void shoot(String name) throws IOException {
+        instrumentation.waitForIdleSync();
+        SystemClock.sleep(SETTLE_MILLISECONDS);
+        Bitmap bitmap = instrumentation.getUiAutomation().takeScreenshot();
+        assertNotNull("no screenshot", bitmap);
+        File folder = new File(context.getExternalFilesDir(null), SHOTS_FOLDER);
+        assertTrue(folder.isDirectory() || folder.mkdirs());
+        try (FileOutputStream out = new FileOutputStream(new File(folder, name + ".png"))) {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+    }
+}

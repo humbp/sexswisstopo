@@ -11,11 +11,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Space;
 import org.hwyl.sexytopo.model.sketch.GalleryLayout;
 import org.hwyl.sexytopo.model.sketch.GalleryShare;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
+import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.Station;
@@ -24,18 +26,17 @@ import org.hwyl.sexytopo.model.survey.Survey;
 /**
  * Shows where a moved gallery came from. It draws a dashed line from the station a moved gallery
  * branches from to where the gallery now starts, and leaves a ghost of each wall that moved: the
- * first stretch of it from the joint, as a row of faint dots in the colour of the wall, where it
- * was drawn before, so that the way it ran can still be seen.
+ * first stretch of it from the joint, as a dashed line like that of an underlying wall, in the
+ * colour of the wall and faded, where it was drawn before, so that the way it ran can still be
+ * seen.
  */
 class GalleryLinkRenderer {
 
     private static final int STROKE_WIDTH_DP = 2;
     private static final int DASH_DP = 6;
     private static final int GAP_DP = 5;
-    private static final int GHOST_DOT_DP = 4;
-    private static final int GHOST_GAP_DP = 8;
     // how far along a moved wall, from the joint, its ghost goes
-    private static final float GHOST_LENGTH_METRES = 2f;
+    private static final float GHOST_LENGTH_METRES = 5f;
     // how much of the wall's own opacity the ghost has
     private static final float GHOST_OPACITY = 0.45f;
 
@@ -70,10 +71,8 @@ class GalleryLinkRenderer {
         paint.setPathEffect(
                 new DashPathEffect(new float[] {dpToPixels(DASH_DP), dpToPixels(GAP_DP)}, 0));
         ghostPaint.setStyle(Paint.Style.STROKE);
-        ghostPaint.setStrokeWidth(dpToPixels(GHOST_DOT_DP));
-        ghostPaint.setStrokeCap(Paint.Cap.ROUND);
-        ghostPaint.setPathEffect(
-                new DashPathEffect(new float[] {0.1f, dpToPixels(GHOST_GAP_DP)}, 0));
+        ghostPaint.setStrokeCap(Paint.Cap.BUTT);
+        ghostPaint.setStrokeJoin(Paint.Join.ROUND);
     }
 
     void draw(Canvas canvas, Survey survey, Sketch sketch, Space<Coord2D> space, int alpha) {
@@ -100,9 +99,9 @@ class GalleryLinkRenderer {
     }
 
     /**
-     * Each wall that is shown away from where it was drawn, as a row of dots where it was. A point
-     * of a wall is shifted by what the nearest station of its gallery is shifted by, so a wall cut
-     * by a move has its ghost only for the stretch that moved.
+     * Each wall that is shown away from where it was drawn, as dashes where it was. A point of a
+     * wall is shifted by what the nearest station of its gallery is shifted by, so a wall cut by a
+     * move has its ghost only for the stretch that moved.
      */
     private void drawGhosts(
             Canvas canvas, Survey survey, Sketch sketch, Space<Coord2D> space, int alpha) {
@@ -118,6 +117,18 @@ class GalleryLinkRenderer {
             ghostsOf = space;
         }
         int ghostAlpha = Math.round(alpha * GHOST_OPACITY);
+        if (!ghosts.isEmpty()) {
+            // drawn as the wall of a passage beneath: the same width and dashes as that line type
+            LineType type = LineType.UNDERLYING_WALL;
+            float width =
+                    dpToPixels(GeneralPreferences.getSketchLineWidthDp())
+                            * type.getStrokeWidthFactor();
+            float ornament =
+                    dpToPixels(GeneralPreferences.getLineOrnamentSizeDp())
+                            * viewport.getPatternScale();
+            ghostPaint.setStrokeWidth(width);
+            ghostPaint.setPathEffect(type.createPathEffect(ornament, width));
+        }
         for (Ghost ghost : ghosts) {
             ghostPaint.setColor(ghost.line.getDrawColour(isDarkModeActive).intValue);
             ghostPaint.setAlpha(ghostAlpha);

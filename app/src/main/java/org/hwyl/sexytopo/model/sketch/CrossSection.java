@@ -74,7 +74,7 @@ public class CrossSection {
      */
     public static CrossSection onLeg(Station from, Station to, float fraction, float angle) {
         float clamped = Math.max(0f, Math.min(1f, fraction));
-        return new CrossSection(from, to, clamped, angle, Orientation.VERTICAL);
+        return new CrossSection(from, to, clamped, angle, Orientation.VERTICAL, NO_WIDTH);
     }
 
     public Space<Coord2D> getProjection() {

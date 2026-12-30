@@ -137,6 +137,7 @@ class LineTool implements ToolHandler {
             List<List<Coord2D>> walls =
                     state.getSketch().getLineDetails().stream()
                             .filter(path -> path.getLineType().isWall())
+                            .filter(state.getSketch()::isEditable)
                             .map(LineDetail::getPath)
                             .collect(Collectors.toList());
             LoopOrienter.orientInsideOfLoop(

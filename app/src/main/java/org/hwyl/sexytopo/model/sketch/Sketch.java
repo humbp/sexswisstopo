@@ -443,6 +443,7 @@ public class Sketch extends Shape {
 
         return lineDetails.stream()
                 .filter(path -> path.getLineType().isWall())
+                .filter(this::isEditable)
                 .filter(path -> path.getPath().size() >= 2)
                 .filter(path -> path.intersectsRectangle(topLeft, bottomRight))
                 .filter(comesNear)
@@ -1236,6 +1237,7 @@ public class Sketch extends Shape {
                 line -> Space2DUtils.getDistance(point, joinableEnd.apply(line));
         return lineDetails.stream()
                 .filter(line -> line != activePath && activePath.canJoin(line))
+                .filter(this::isEditable)
                 .filter(line -> !joinableEnd.apply(line).equals(excluded))
                 .filter(line -> distance.apply(line) < delta)
                 .min(Comparator.comparing(distance))
@@ -1304,7 +1306,11 @@ public class Sketch extends Shape {
         return closest;
     }
 
-    private boolean isEditable(SketchDetail detail) {
+    /**
+     * Whether a detail is one of the gallery being drawn on, so that it may be changed, and that
+     * other lines are cut along, joined to or turned by. With no such gallery, all of them are.
+     */
+    public boolean isEditable(SketchDetail detail) {
         return editableFilter == null || editableFilter.test(detail);
     }
 

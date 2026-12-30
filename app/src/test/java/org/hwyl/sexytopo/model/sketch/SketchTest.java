@@ -1123,4 +1123,18 @@ public class SketchTest {
 
         Assert.assertEquals("B", sketch.getLineDetails().get(0).getLayer());
     }
+
+    @Test
+    public void testTheWallsOfAnotherGalleryDoNotClipOrJoinLines() {
+        Sketch sketch = new Sketch();
+        drawLine(sketch, LineType.WALL, new Coord2D(0, 0), new Coord2D(10, 0));
+        sketch.getLineDetails().get(0).setLayer("B");
+        sketch.setEditableFilter(detail -> !"B".equals(detail.getLayer()));
+
+        drawLine(sketch, LineType.PIT, new Coord2D(5, 3), new Coord2D(5, -2));
+
+        // the pit runs on through the wall of the gallery that is not being drawn on
+        LineDetail pit = sketch.getLineDetails().get(1);
+        Assert.assertEquals(-2, pit.getPath().get(pit.getPath().size() - 1).y, 0.0001f);
+    }
 }

@@ -8,8 +8,12 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.view.HapticFeedbackConstants;
+import android.view.Menu;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewConfiguration;
+import android.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,10 +50,60 @@ class CrossSectionLayer {
     /** What the layer needs the view it's part of to do, beyond what any tool does. */
     interface Host extends ToolHost {
         ViewContext getViewContext();
+
+        /** The view the layer is drawn on, for timing long presses and anchoring menus. */
+        View getView();
+    }
+
+    /** The part of a cross-section's mark on the plan that a finger is on. */
+    private enum CutPart {
+        /** The arm and arrowhead at the end of the line: turns the section. */
+        ARROW,
+        /** The outer end of the line: changes how wide the section is. */
+        END,
+        /** The rest of the line: moves the section along its leg. */
+        LINE
+    }
+
+    /** What a finger pressed on: the frame of a cross-section or the mark that cuts the plan. */
+    private static final class Press {
+        final CrossSectionDetail frame;
+        final CrossSectionDetail cut;
+        final CutPart part;
+        final Coord2D onView;
+
+        Press(CrossSectionDetail frame, CrossSectionDetail cut, CutPart part, Coord2D onView) {
+            this.frame = frame;
+            this.cut = cut;
+            this.part = part;
+            this.onView = onView;
+        }
+    }
+
+    /** Where a cross-section's mark was last drawn, in view coordinates. */
+    private static final class DrawnSymbol {
+        final CrossSectionSymbol symbol;
+
+        DrawnSymbol(CrossSectionSymbol symbol) {
+            this.symbol = symbol;
+        }
     }
 
     private static final int CONNECTOR_WIDTH_DP = 2;
     private static final int INDICATOR_WIDTH_DP = 2;
+    private static final float SYMBOL_WIDTH_DP = 1.5f;
+    private static final float SYMBOL_STUB_DP = 14f;
+    private static final float SYMBOL_ARM_DP = 22f;
+    private static final float SYMBOL_HEAD_DP = 9f;
+    private static final float SYMBOL_HIT_DP = 20f;
+    private static final float ACTIVE_HALO_DP = 6f;
+    private static final float MIN_WIDTH = 0.5f;
+
+    // How far the walls are taken to reach when there are no splays to show, in metres
+    private static final float SYMBOL_MIN_REACH = 0.4f;
+
+    // How far from the end of the line a section drawn beside the passage starts, in metres
+    private static final float BESIDE_MARGIN = 0.6f;
     private static final int BORDER_WIDTH_DP = 2;
     private static final int BORDER_PADDING_MIN_DP = 4;
     private static final int BORDER_PADDING_MAX_DP = 16;
@@ -76,6 +130,9 @@ class CrossSectionLayer {
 
     private final Paint connectorPaint = new Paint();
     private final Paint indicatorPaint = new Paint();
+    private final Paint symbolPaint = new Paint();
+    private final Paint haloPaint = new Paint();
+    private final Paint activeBorderPaint = new Paint();
     private final Paint verticalHandlePaint = new Paint();
     private final Paint handleGripPaint = new Paint();
     private final Paint verticalBorderPaint = new Paint();
@@ -101,8 +158,19 @@ class CrossSectionLayer {
 
     // With the move tool, a press on a cross-section opens it only if it turns out to be a tap
     // rather than a pan, so this is the one pressed, until the finger lifts or wanders off
-    private CrossSectionDetail pressedWhileMoving = null;
+    private Press pressedWhileMoving = null;
     private Coord2D pressedWhileMovingAt = Coord2D.ORIGIN;
+
+    // A press that may turn out to be a tap or a long press, with the timer that tells which
+    private Press press = null;
+    private Coord2D pressAt = Coord2D.ORIGIN;
+    private final Runnable longPressTimer = this::onLongPress;
+
+    // The cross-section last tapped, by name; it and its mark on the plan are highlighted
+    private String activeName = null;
+
+    // Where each cross-section's mark was last drawn, by name, for finding what a finger is on
+    private final Map<String, DrawnSymbol> drawnSymbols = new LinkedHashMap<>();
 
     // The station and orientation a new cross-section is being made for, until it's placed
     private String stationNameBeingSectioned = null;
@@ -110,7 +178,6 @@ class CrossSectionLayer {
     private CrossSection.Orientation orientationBeingCreated = CrossSection.Orientation.VERTICAL;
     // how far along its leg a new cross-section is cut, or null to cut it half way along
     private Float fractionBeingCreated = null;
-    private Float angleBeingCreated = null;
 
     // State for dragging a cross-section by its handle
     private CrossSectionDetail beingMoved = null;
@@ -121,6 +188,10 @@ class CrossSectionLayer {
     private CrossSectionDetail beingRotated = null;
     private Coord2D rotateFingerOnView = null;
     private Float previewAngle = null;
+
+    // State for changing how wide a cross-section is by dragging the end of its mark
+    private CrossSectionDetail beingResized = null;
+    private Float previewWidth = null;
 
     // State for sliding a cross-section on a leg along the leg
     private CrossSectionDetail beingSlid = null;
@@ -134,6 +205,9 @@ class CrossSectionLayer {
 
     /** Slides a cross-section along its leg to where the finger is. */
     final ToolHandler slideTool = this::handleSlide;
+
+    /** Widens or narrows a cross-section to where the finger is. */
+    final ToolHandler resizeTool = this::handleResize;
 
     /** Drags a cross-section by its handle. */
     final ToolHandler moveTool = this::handleMove;
@@ -186,6 +260,26 @@ class CrossSectionLayer {
         indicatorPaint.setColor(ContextCompat.getColor(context, R.color.crossSectionIndicator));
         indicatorPaint.setStrokeWidth(dpToPixels(INDICATOR_WIDTH_DP));
         indicatorPaint.setStyle(Paint.Style.FILL);
+
+        symbolPaint.setColor(ContextCompat.getColor(context, R.color.crossSectionIndicator));
+        symbolPaint.setStrokeWidth(dpToPixels(SYMBOL_WIDTH_DP));
+        symbolPaint.setStyle(Paint.Style.STROKE);
+        symbolPaint.setStrokeCap(Paint.Cap.ROUND);
+        symbolPaint.setStrokeJoin(Paint.Join.ROUND);
+        symbolPaint.setAntiAlias(true);
+
+        int activeColour = ContextCompat.getColor(context, R.color.crossSectionActive);
+        haloPaint.setColor(activeColour);
+        haloPaint.setStrokeWidth(dpToPixels(ACTIVE_HALO_DP));
+        haloPaint.setStyle(Paint.Style.STROKE);
+        haloPaint.setStrokeCap(Paint.Cap.ROUND);
+        haloPaint.setStrokeJoin(Paint.Join.ROUND);
+        haloPaint.setAntiAlias(true);
+
+        activeBorderPaint.setColor(activeColour);
+        activeBorderPaint.setStrokeWidth(dpToPixels(BORDER_WIDTH_DP * 2));
+        activeBorderPaint.setStyle(Paint.Style.STROKE);
+        activeBorderPaint.setAntiAlias(true);
 
         int primaryColor =
                 SketchPaints.resolveThemeColor(context, androidx.appcompat.R.attr.colorPrimary);
@@ -242,23 +336,119 @@ class CrossSectionLayer {
     }
 
     /**
-     * Starts putting a cross-section that a line dragged across the plan has cut, at a station or,
-     * if there is a second one, on the leg to it, facing the way the line was dragged.
+     * Puts a cross-section where a line dragged across the plan cut the survey, at once and beside
+     * the passage rather than waiting to be placed. The section is as wide as the line and faces
+     * the way the line was dragged.
      */
-    void startPositioningCut(Station from, Station to, float fraction, float angle) {
-        startPositioning(from, CrossSection.Orientation.VERTICAL);
-        if (to != null) {
-            toStationNameBeingSectioned = to.getName();
-            fractionBeingCreated = fraction;
+    void createBesideCut(Station from, Station to, float fraction, float angle, float width) {
+        CrossSection crossSection =
+                to == null
+                        ? CrossSectioner.section(
+                                state.getSurvey(), from, CrossSection.Orientation.VERTICAL)
+                        : CrossSectioner.sectionOnLeg(from, to);
+        if (crossSection == null) {
+            host.showToast(R.string.sketch_cut_line_nothing);
+            return;
         }
-        angleBeingCreated = angle;
+        if (to != null) {
+            crossSection = crossSection.withFraction(fraction);
+        }
+        createBeside(crossSection.withAngle(angle).withWidth(width));
+    }
+
+    /**
+     * Puts a cross-section at a station at once and beside the passage, facing the way the survey
+     * suggests.
+     */
+    void createBesideStation(Station station) {
+        CrossSection crossSection =
+                CrossSectioner.section(
+                        state.getSurvey(), station, CrossSection.Orientation.VERTICAL);
+        createBeside(crossSection);
+    }
+
+    /**
+     * Puts a cross-section on a leg at once and beside the passage, cut where the finger was if
+     * that is known and otherwise half way along, facing along the leg.
+     */
+    void createBesideLeg(Station from, Station to, Coord2D fingerOnView) {
+        CrossSection crossSection = CrossSectioner.sectionOnLeg(from, to);
+        if (crossSection == null) {
+            host.showToast(R.string.sketch_cut_line_nothing);
+            return;
+        }
+        Float fraction = fingerOnView == null ? null : getFractionAlong(from, to, fingerOnView);
+        if (fraction != null) {
+            crossSection = crossSection.withFraction(fraction);
+        }
+        createBeside(crossSection);
+    }
+
+    private void createBeside(CrossSection crossSection) {
+        Map<Station, Coord2D> stations = state.getProjection().getStationMap();
+        Coord2D anchor = crossSection.getAnchor(stations);
+        if (anchor == null) {
+            return;
+        }
+        CrossSectionDetail onTheCut = new CrossSectionDetail(crossSection, anchor);
+        Coord2D position = findPlaceBeside(onTheCut, anchor, stations);
+        state.getSketch().addCrossSection(onTheCut.translate(position.minus(anchor)));
+        host.invalidate();
+    }
+
+    /**
+     * Where to draw the section so that it sits just past one end of the line that cuts the
+     * passage: the end with the more room, judged by how far the stations are from where it would
+     * go.
+     */
+    private Coord2D findPlaceBeside(
+            CrossSectionDetail detail, Coord2D anchor, Map<Station, Coord2D> stations) {
+        CrossSection crossSection = detail.getCrossSection();
+        double angle = Math.toRadians(crossSection.getAngle());
+        Coord2D right = new Coord2D((float) Math.cos(angle), (float) Math.sin(angle));
+
+        float xsScale = state.getSketch().getCrossSectionScale();
+        Coord2D topLeft = detail.getTopLeftAtScale(xsScale).minus(detail.getPosition());
+        Coord2D bottomRight = detail.getBottomRightAtScale(xsScale).minus(detail.getPosition());
+        float[] sideways = {
+            topLeft.x * right.x + topLeft.y * right.y,
+            bottomRight.x * right.x + bottomRight.y * right.y,
+            topLeft.x * right.x + bottomRight.y * right.y,
+            bottomRight.x * right.x + topLeft.y * right.y
+        };
+        float nearestToLeft = Float.MAX_VALUE;
+        float nearestToRight = -Float.MAX_VALUE;
+        for (float value : sideways) {
+            nearestToLeft = Math.min(nearestToLeft, value);
+            nearestToRight = Math.max(nearestToRight, value);
+        }
+
+        float[] reach = crossSection.getReachToWalls();
+        float halfWidth = crossSection.getWidth() / 2f;
+        float toRightEnd = Math.max(halfWidth, reach[1]) + BESIDE_MARGIN;
+        float toLeftEnd = Math.max(halfWidth, reach[0]) + BESIDE_MARGIN;
+
+        // The section's own box hangs off its position, so that it clears the end of the line
+        Coord2D onRight = anchor.plus(right.scale(toRightEnd - nearestToLeft));
+        Coord2D onLeft = anchor.minus(right.scale(toLeftEnd + nearestToRight));
+
+        return getRoomAround(onRight, stations) >= getRoomAround(onLeft, stations)
+                ? onRight
+                : onLeft;
+    }
+
+    private static float getRoomAround(Coord2D point, Map<Station, Coord2D> stations) {
+        float nearest = Float.MAX_VALUE;
+        for (Coord2D station : stations.values()) {
+            nearest = Math.min(nearest, station.minus(point).mag());
+        }
+        return nearest;
     }
 
     void startPositioning(Station station, CrossSection.Orientation orientation) {
         stationNameBeingSectioned = station.getName();
         toStationNameBeingSectioned = null;
         fractionBeingCreated = null;
-        angleBeingCreated = null;
         orientationBeingCreated = orientation;
         state.startTemporaryTool(SketchTool.POSITION_CROSS_SECTION);
         host.showToast(R.string.sketch_position_cross_section_instruction);
@@ -327,15 +517,15 @@ class CrossSectionLayer {
     }
 
     /**
-     * If the user presses on a cross-section, open its editor. Returns true if this touch has
-     * opened one, in which case the rest of the touch should be ignored.
+     * Handles a press on a cross-section's frame or on its mark on the plan. A short tap on a frame
+     * opens its editor and a short tap on a mark opens its menu, and either makes it the active
+     * one, highlighted. Held down, a frame is moved with the finger, and the mark of the active
+     * cross-section is moved, turned or widened according to the part held. Returns true if this
+     * touch belongs to a cross-section, in which case it is not for the tool in use.
      */
     boolean handleBodyTap(MotionEvent event) {
         if (!SketchPreferences.Toggle.SHOW_X_SECTIONS.isOn()) {
             return false; // special case: can't tap on invisible X-sections
-        }
-        if (GeneralPreferences.isLegacyCrossSectionsOn()) {
-            return false; // in legacy mode there is no frame to tap
         }
         SketchTool currentSketchTool = state.getSketchTool();
         if (currentSketchTool == SketchTool.MOVE) {
@@ -345,26 +535,185 @@ class CrossSectionLayer {
         if (currentSketchTool == SketchTool.ERASE) {
             return false; // let handleErase deal with deleting cross-sections
         }
-        if (currentSketchTool.isModal() || currentSketchTool == SketchTool.MOVE_CROSS_SECTION) {
-            return false; // a handle drag, pan or pinch is in progress; let it run
+        if (currentSketchTool.isModal() || isCrossSectionTool(currentSketchTool)) {
+            return false; // a drag, pan or pinch is in progress; let it run
         }
 
-        // Open the editor as soon as a press lands on a cross-section body, before any stroke can
-        // start on the main sketch over it. The remaining events of this gesture are swallowed.
-        if (event.getAction() == MotionEvent.ACTION_DOWN) {
-            Coord2D touchOnSurvey = viewport.toSurvey(new Coord2D(event.getX(), event.getY()));
-            CrossSectionDetail tapped = findBodyAt(touchOnSurvey);
-            if (tapped != null) {
-                launchEditor(tapped);
+        Coord2D onView = new Coord2D(event.getX(), event.getY());
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                Press pressed = findPress(onView);
+                if (pressed == null) {
+                    if (activeName != null) {
+                        activeName = null; // a touch elsewhere puts the highlight out
+                        host.invalidate();
+                    }
+                    return false;
+                }
+                // Hold the touch from the first moment, before any stroke can start on the main
+                // sketch over the cross-section. The rest of the gesture is swallowed.
                 tappedInThisTouch = true;
-            }
-            return tappedInThisTouch;
+                press = pressed;
+                pressAt = onView;
+                host.getView().postDelayed(longPressTimer, ViewConfiguration.getLongPressTimeout());
+                return true;
+
+            case MotionEvent.ACTION_MOVE:
+                if (press != null && Space2DUtils.getDistance(onView, pressAt) > getTouchSlop()) {
+                    cancelPress(); // dragged before the long press: neither a tap nor a hold
+                }
+                return tappedInThisTouch;
+
+            case MotionEvent.ACTION_UP:
+                Press tapped = press;
+                cancelPress();
+                if (tapped != null) {
+                    onTap(tapped);
+                }
+                return tappedInThisTouch;
+
+            default: // a second finger or a cancel: not a tap
+                cancelPress();
+                return tappedInThisTouch;
         }
+    }
+
+    /** Whether the touch under way started on a cross-section, which then owns all of it. */
+    boolean ownsTouch() {
         return tappedInThisTouch;
     }
 
+    private static boolean isCrossSectionTool(SketchTool tool) {
+        return tool == SketchTool.MOVE_CROSS_SECTION
+                || tool == SketchTool.ROTATE_CROSS_SECTION
+                || tool == SketchTool.SLIDE_CROSS_SECTION
+                || tool == SketchTool.RESIZE_CROSS_SECTION
+                || tool == SketchTool.POSITION_CROSS_SECTION;
+    }
+
+    private void cancelPress() {
+        host.getView().removeCallbacks(longPressTimer);
+        press = null;
+    }
+
+    /** What is under the finger: a mark on the plan first, as it is the smaller target. */
+    private Press findPress(Coord2D onView) {
+        Press onMark = findMarkAt(onView);
+        if (onMark != null) {
+            return onMark;
+        }
+        if (GeneralPreferences.isLegacyCrossSectionsOn()) {
+            return null; // in legacy mode there is no frame to tap
+        }
+        CrossSectionDetail frame = findBodyAt(viewport.toSurvey(onView));
+        return frame == null ? null : new Press(frame, null, null, onView);
+    }
+
+    private void onTap(Press tapped) {
+        CrossSectionDetail detail = tapped.frame != null ? tapped.frame : tapped.cut;
+        activeName = detail.getCrossSection().getName();
+        host.invalidate();
+        if (tapped.frame != null) {
+            launchEditor(tapped.frame);
+        } else {
+            showCutMenu(tapped.cut, tapped.onView);
+        }
+    }
+
     /**
-     * With the move tool a press could be the start of a pan, so a cross-section is only opened
+     * The finger has stayed down: a frame moves with it, and the active cross-section's mark is
+     * moved, turned or widened according to the part of it that was pressed.
+     */
+    private void onLongPress() {
+        Press held = press;
+        press = null;
+        if (held == null) {
+            return;
+        }
+        host.getView().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+
+        if (held.frame != null) {
+            activeName = held.frame.getCrossSection().getName();
+            beingMoved = held.frame;
+            moveAnchorOnSurvey = viewport.toSurvey(held.onView);
+            moveCurrentDelta = Coord2D.ORIGIN;
+            state.startTemporaryTool(SketchTool.MOVE_CROSS_SECTION);
+            host.invalidate();
+            return;
+        }
+
+        boolean isActive = held.cut.getCrossSection().getName().equals(activeName);
+        if (!isActive) {
+            return; // a mark must be tapped first, so that a pan can't move it by mistake
+        }
+        switch (held.part) {
+            case ARROW:
+                beingRotated = held.cut;
+                rotateFingerOnView = null;
+                previewAngle = null;
+                state.startTemporaryTool(SketchTool.ROTATE_CROSS_SECTION);
+                break;
+            case END:
+                beingResized = held.cut;
+                previewWidth = null;
+                state.startTemporaryTool(SketchTool.RESIZE_CROSS_SECTION);
+                break;
+            default:
+                if (held.cut.getCrossSection().isOnLeg()) {
+                    beingSlid = held.cut;
+                    previewFraction = null;
+                    state.startTemporaryTool(SketchTool.SLIDE_CROSS_SECTION);
+                }
+                break;
+        }
+        host.invalidate();
+    }
+
+    /** The commands for a cross-section that has been tapped on the plan. */
+    private void showCutMenu(CrossSectionDetail detail, Coord2D onView) {
+        final int actionEdit = 1;
+        final int actionFlip = 2;
+        final int actionDelete = 3;
+
+        PopupMenu popup =
+                ContextMenuManager.createPopupMenuAt(
+                        host.getContext(), host.getView(), (int) onView.x, (int) onView.y);
+        Menu menu = popup.getMenu();
+        menu.add(Menu.NONE, Menu.NONE, Menu.NONE, detail.getCrossSection().getName())
+                .setEnabled(false);
+        if (!GeneralPreferences.isLegacyCrossSectionsOn()) {
+            menu.add(Menu.NONE, actionEdit, Menu.NONE, R.string.menu_xsection_edit);
+        }
+        menu.add(Menu.NONE, actionFlip, Menu.NONE, R.string.menu_xsection_flip);
+        menu.add(Menu.NONE, actionDelete, Menu.NONE, R.string.menu_xsection_delete);
+
+        popup.setOnMenuItemClickListener(
+                item -> {
+                    switch (item.getItemId()) {
+                        case actionEdit:
+                            launchEditor(detail);
+                            return true;
+                        case actionFlip:
+                            float turned = (detail.getCrossSection().getAngle() + 180) % 360;
+                            state.getSketch()
+                                    .replaceCrossSectionDetail(detail, detail.withAngle(turned));
+                            host.invalidate();
+                            return true;
+                        case actionDelete:
+                            activeName = null;
+                            state.getSketch().deleteDetail(detail);
+                            host.broadcastSurveyUpdated();
+                            host.invalidate();
+                            return true;
+                        default:
+                            return false;
+                    }
+                });
+        popup.show();
+    }
+
+    /**
+     * With the move tool a press could be the start of a pan, so a cross-section is only acted on
      * once the finger lifts, if it hasn't moved far or been held down long enough to be a
      * long-press.
      */
@@ -372,7 +721,7 @@ class CrossSectionLayer {
         Coord2D touchPointOnView = new Coord2D(event.getX(), event.getY());
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                pressedWhileMoving = findBodyAt(viewport.toSurvey(touchPointOnView));
+                pressedWhileMoving = findPress(touchPointOnView);
                 pressedWhileMovingAt = touchPointOnView;
                 break;
 
@@ -388,7 +737,7 @@ class CrossSectionLayer {
                 long heldFor = event.getEventTime() - event.getDownTime();
                 if (pressedWhileMoving != null
                         && heldFor < ViewConfiguration.getLongPressTimeout()) {
-                    launchEditor(pressedWhileMoving);
+                    onTap(pressedWhileMoving);
                 }
                 pressedWhileMoving = null;
                 break;
@@ -396,6 +745,106 @@ class CrossSectionLayer {
             default: // a second finger or a cancel: not a tap
                 pressedWhileMoving = null;
                 break;
+        }
+    }
+
+    /** The mark on the plan under the finger, and which part of it, or null if there is none. */
+    private Press findMarkAt(Coord2D onView) {
+        if (state.getProjectionType() != Projection2D.PLAN) {
+            return null; // the mark is only drawn on the plan
+        }
+        float tolerance = dpToPixels(SYMBOL_HIT_DP);
+        for (CrossSectionDetail detail : state.getSketch().getCrossSectionDetails()) {
+            DrawnSymbol drawn = drawnSymbols.get(detail.getCrossSection().getName());
+            if (drawn == null) {
+                continue;
+            }
+            CutPart part = getPartAt(drawn.symbol, onView, tolerance);
+            if (part != null) {
+                return new Press(null, detail, part, onView);
+            }
+        }
+        return null;
+    }
+
+    private static CutPart getPartAt(CrossSectionSymbol symbol, Coord2D point, float tolerance) {
+        CutPart found = null;
+        float nearest = tolerance;
+        for (float[] stroke : symbol.getStrokes()) {
+            Coord2D start = new Coord2D(stroke[0], stroke[1]);
+            Coord2D end = new Coord2D(stroke[2], stroke[3]);
+            Coord2D tip = new Coord2D(stroke[4], stroke[5]);
+
+            // Only the far part of the arm counts as the arrow, so the corner is the end of the
+            // line
+            Coord2D armFrom = end.plus(tip.minus(end).scale(0.4f));
+            float toArrow = Space2DUtils.getDistanceFromLine(point, armFrom, tip);
+            if (toArrow < nearest) {
+                nearest = toArrow;
+                found = CutPart.ARROW;
+            }
+            float toEnd = Space2DUtils.getDistance(point, end);
+            if (toEnd < nearest) {
+                nearest = toEnd;
+                found = CutPart.END;
+            }
+            float toLine = Space2DUtils.getDistanceFromLine(point, start, end);
+            if (toLine < nearest) {
+                nearest = toLine;
+                found = CutPart.LINE;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Widen or narrow a cross-section: its width is twice how far across the passage the finger is
+     * from where the plane cuts it.
+     */
+    private boolean handleResize(MotionEvent event) {
+        if (beingResized == null) {
+            state.endTemporaryTool();
+            return false;
+        }
+        Coord2D pivot = getRotationPivot(beingResized);
+        if (pivot == null) {
+            beingResized = null;
+            state.endTemporaryTool();
+            return false;
+        }
+
+        Coord2D finger = viewport.toSurvey(new Coord2D(event.getX(), event.getY()));
+        double angle = Math.toRadians(beingResized.getCrossSection().getAngle());
+        float across =
+                (float)
+                        ((finger.x - pivot.x) * Math.cos(angle)
+                                + (finger.y - pivot.y) * Math.sin(angle));
+        float width = Math.max(MIN_WIDTH, 2 * Math.abs(across));
+
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_MOVE:
+                previewWidth = width;
+                host.invalidate();
+                return true;
+
+            case MotionEvent.ACTION_UP:
+                if (previewWidth != null) {
+                    state.getSketch()
+                            .replaceCrossSectionDetail(beingResized, beingResized.withWidth(width));
+                }
+                beingResized = null;
+                previewWidth = null;
+                state.endTemporaryTool();
+                host.invalidate();
+                return true;
+
+            default:
+                beingResized = null;
+                previewWidth = null;
+                state.endTemporaryTool();
+                host.invalidate();
+                return true;
         }
     }
 
@@ -434,8 +883,6 @@ class CrossSectionLayer {
         orientationBeingCreated = CrossSection.Orientation.VERTICAL;
         Float fraction = fractionBeingCreated;
         fractionBeingCreated = null;
-        Float angle = angleBeingCreated;
-        angleBeingCreated = null;
         if (station == null) {
             return true;
         }
@@ -450,9 +897,6 @@ class CrossSectionLayer {
         }
         if (toStation != null && fraction != null) {
             crossSection = crossSection.withFraction(fraction);
-        }
-        if (angle != null) {
-            crossSection = crossSection.withAngle(angle);
         }
 
         CrossSectionDetail detail = new CrossSectionDetail(crossSection, touchPointOnSurvey);
@@ -552,7 +996,9 @@ class CrossSectionLayer {
                 return true;
 
             case MotionEvent.ACTION_UP:
-                Float newAngle = getRotationAngle(beingRotated, dx, dy);
+                // held and lifted without a drag, from a long press, leaves the section as it was
+                Float newAngle =
+                        previewAngle == null ? null : getRotationAngle(beingRotated, dx, dy);
                 if (newAngle != null) {
                     CrossSectionDetail rotated = beingRotated.withAngle(newAngle);
                     state.getSketch().replaceCrossSectionDetail(beingRotated, rotated);
@@ -597,7 +1043,7 @@ class CrossSectionLayer {
                 return true;
 
             case MotionEvent.ACTION_UP:
-                if (fraction != null) {
+                if (fraction != null && previewFraction != null) {
                     state.getSketch()
                             .replaceCrossSectionDetail(beingSlid, beingSlid.withFraction(fraction));
                 }
@@ -868,6 +1314,9 @@ class CrossSectionLayer {
                 sectionDetail.getCrossSection().getOrientation()
                         == CrossSection.Orientation.HORIZONTAL;
         Paint borderPaint = isHorizontal ? horizontalBorderPaint : verticalBorderPaint;
+        if (crossSection.getName().equals(activeName)) {
+            borderPaint = activeBorderPaint;
+        }
         Paint handlePaint = isHorizontal ? horizontalHandlePaint : verticalHandlePaint;
 
         canvas.drawRoundRect(borderRect, cornerRadius, cornerRadius, borderPaint);
@@ -1076,6 +1525,11 @@ class CrossSectionLayer {
 
     private void drawIndicator(
             Canvas canvas, CrossSectionDetail crossSectionDetail, float x, float y, int alpha) {
+        CrossSection section = crossSectionDetail.getCrossSection();
+        if (section.isRotatable() && state.getProjectionType() == Projection2D.PLAN) {
+            drawSymbol(canvas, crossSectionDetail, x, y, alpha);
+            return;
+        }
         indicatorPaint.setAlpha(alpha / 2);
 
         float indicatorWidth = (1 * viewport.getScale());
@@ -1095,6 +1549,63 @@ class CrossSectionLayer {
         path.lineTo(indicator.getArrowInnerX(), indicator.getArrowInnerY());
 
         canvas.drawPath(path, indicatorPaint);
+    }
+
+    /**
+     * Draw the mark of a vertical cross-section on the plan: a fine line across the passage that
+     * sticks out past the walls and is left out inside it, with each end bent toward the way the
+     * section looks and finished with an arrowhead.
+     */
+    private void drawSymbol(Canvas canvas, CrossSectionDetail detail, float x, float y, int alpha) {
+        CrossSection crossSection = detail.getCrossSection();
+        float angle =
+                detail == beingRotated && previewAngle != null
+                        ? previewAngle
+                        : crossSection.getAngle();
+        float scale = viewport.getScale();
+        float[] reach = crossSection.getReachToWalls();
+        float width =
+                detail == beingResized && previewWidth != null
+                        ? previewWidth
+                        : crossSection.getWidth();
+
+        CrossSectionSymbol symbol =
+                CrossSectionSymbol.at(
+                        x,
+                        y,
+                        angle,
+                        Math.max(reach[0], SYMBOL_MIN_REACH) * scale,
+                        Math.max(reach[1], SYMBOL_MIN_REACH) * scale,
+                        width / 2f * scale,
+                        dpToPixels(SYMBOL_STUB_DP),
+                        dpToPixels(SYMBOL_ARM_DP),
+                        dpToPixels(SYMBOL_HEAD_DP));
+
+        drawnSymbols.put(crossSection.getName(), new DrawnSymbol(symbol));
+
+        boolean isActive = crossSection.getName().equals(activeName);
+        if (isActive) {
+            drawSymbolStrokes(canvas, symbol, haloPaint);
+        }
+        symbolPaint.setAlpha(alpha);
+        drawSymbolStrokes(canvas, symbol, symbolPaint);
+    }
+
+    private static void drawSymbolStrokes(Canvas canvas, CrossSectionSymbol symbol, Paint paint) {
+        for (float[] stroke : symbol.getStrokes()) {
+            Path path = new Path();
+            path.moveTo(stroke[0], stroke[1]);
+            path.lineTo(stroke[2], stroke[3]);
+            path.lineTo(stroke[4], stroke[5]);
+            canvas.drawPath(path, paint);
+        }
+        for (float[] head : symbol.getArrowheads()) {
+            Path path = new Path();
+            path.moveTo(head[0], head[1]);
+            path.lineTo(head[2], head[3]);
+            path.lineTo(head[4], head[5]);
+            canvas.drawPath(path, paint);
+        }
     }
 
     /**

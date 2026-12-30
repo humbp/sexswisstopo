@@ -177,6 +177,7 @@ public class SketchView extends View {
         handlers.put(SketchTool.POSITION_CROSS_SECTION, crossSections.positionTool);
         handlers.put(SketchTool.ROTATE_CROSS_SECTION, crossSections.rotateTool);
         handlers.put(SketchTool.SLIDE_CROSS_SECTION, crossSections.slideTool);
+        handlers.put(SketchTool.RESIZE_CROSS_SECTION, crossSections.resizeTool);
         handlers.put(SketchTool.MOVE_CROSS_SECTION, crossSections.moveTool);
         handlers.put(SketchTool.MOVE_DETAIL, moveDetailTool);
         handlers.put(SketchTool.RESIZE_DETAIL, resizeDetailTool);
@@ -849,6 +850,11 @@ public class SketchView extends View {
         }
 
         @Override
+        public View getView() {
+            return SketchView.this;
+        }
+
+        @Override
         public void showToast(int stringId) {
             activity.showSimpleToast(stringId);
         }
@@ -940,6 +946,9 @@ public class SketchView extends View {
 
         @Override
         public void onLongPress(MotionEvent motionEvent) {
+            if (crossSections.ownsTouch()) {
+                return; // held on a cross-section, which acts on the hold itself
+            }
             openMenuAt(motionEvent);
         }
     }
@@ -1152,7 +1161,8 @@ public class SketchView extends View {
             return;
         }
         state.getSketch().abandonActivePath();
-        crossSections.startPositioningCut(cut.station, cut.toStation, cut.fraction, cut.angle);
+        crossSections.createBesideCut(
+                cut.station, cut.toStation, cut.fraction, cut.angle, cut.width);
     }
 
     private void startCrossSectionAt(MotionEvent motionEvent) {
@@ -1164,17 +1174,29 @@ public class SketchView extends View {
         if (crossSections.isBodyShownAt(viewport.toSurvey(touchPointOnView))) {
             return; // the cross-section is drawn over everything, and the tap opens it
         }
+        // On the plan the section is put beside the passage at once; elsewhere it waits to be
+        // placed
+        boolean isPlan = state.getProjectionType() == Projection2D.PLAN;
         Station station = selector.findStationAt(touchPointOnView);
         if (station != null) {
             state.getSketch().abandonActivePath();
-            handleNewCrossSection(station);
+            if (isPlan) {
+                crossSections.createBesideStation(station);
+            } else {
+                handleNewCrossSection(station);
+            }
             return;
         }
         Leg leg = selector.findLegAt(touchPointOnView);
         Station from = leg == null ? null : state.getSurvey().getOriginatingStation(leg);
         if (from != null) {
-            legTouchOnView = touchPointOnView;
-            handleNewLegCrossSection(from, leg.getDestination());
+            state.getSketch().abandonActivePath();
+            if (isPlan) {
+                crossSections.createBesideLeg(from, leg.getDestination(), touchPointOnView);
+            } else {
+                legTouchOnView = touchPointOnView;
+                handleNewLegCrossSection(from, leg.getDestination());
+            }
             return;
         }
         host.showToast(R.string.sketch_cut_hint);

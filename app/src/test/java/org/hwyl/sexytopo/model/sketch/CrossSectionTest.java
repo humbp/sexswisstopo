@@ -124,4 +124,46 @@ public class CrossSectionTest {
         Assert.assertEquals(1, new CrossSection(station, 0f).getProjection().getLegMap().size());
         Assert.assertEquals(1, CrossSection.horizontal(station).getProjection().getLegMap().size());
     }
+
+    @Test
+    public void testNoWidthUnlessGivenOne() {
+        CrossSection crossSection = new CrossSection(new Station("A1"), 0f);
+
+        Assert.assertEquals(CrossSection.NO_WIDTH, crossSection.getWidth(), DELTA);
+        Assert.assertEquals(3.5f, crossSection.withWidth(3.5f).getWidth(), DELTA);
+    }
+
+    @Test
+    public void testWidthIsKeptWhenTheSectionIsTurnedOrMoved() {
+        Station from = new Station("A1");
+        Station to = new Station("A2");
+        CrossSection crossSection = CrossSection.onLeg(from, to, 0.5f, 0f).withWidth(4f);
+
+        Assert.assertEquals(4f, crossSection.withAngle(90f).getWidth(), DELTA);
+        Assert.assertEquals(4f, crossSection.withFraction(0.25f).getWidth(), DELTA);
+        Assert.assertEquals(4f, crossSection.withStations(to, from).getWidth(), DELTA);
+    }
+
+    @Test
+    public void testReachToWallsIsSeenFacingTheWayTheSectionFaces() {
+        Station station = new Station("A1");
+        station.addOnwardLeg(new Leg(2, 90, 0)); // east
+        station.addOnwardLeg(new Leg(1, 270, 0)); // west
+
+        float[] facingNorth = new CrossSection(station, 0f).getReachToWalls();
+        Assert.assertEquals(1f, facingNorth[0], DELTA); // west is on the left
+        Assert.assertEquals(2f, facingNorth[1], DELTA);
+
+        float[] facingSouth = new CrossSection(station, 180f).getReachToWalls();
+        Assert.assertEquals(2f, facingSouth[0], DELTA);
+        Assert.assertEquals(1f, facingSouth[1], DELTA);
+    }
+
+    @Test
+    public void testNoReachToWallsWithoutSplays() {
+        float[] reach = new CrossSection(new Station("A1"), 0f).getReachToWalls();
+
+        Assert.assertEquals(0f, reach[0], DELTA);
+        Assert.assertEquals(0f, reach[1], DELTA);
+    }
 }

@@ -16,8 +16,8 @@ public enum SketchMode {
                 R.id.buttonSymbol,
                 R.id.buttonCustomSymbol,
                 R.id.buttonArea,
-                R.id.buttonText,
-                R.id.buttonCrossSection
+                R.id.buttonCrossSection,
+                R.id.buttonText
             }),
     MODIFY(
             R.string.sketch_mode_modify,

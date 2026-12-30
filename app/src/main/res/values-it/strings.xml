@@ -896,6 +896,7 @@
     <string name="menu_xsection_edit">Modifica schizzo</string>
     <string name="menu_xsection_set_direction">Imposta direzione</string>
     <string name="menu_xsection_slide">Sposta lungo il tratto</string>
+    <string name="menu_xsection_flip">Inverti il verso</string>
     <string name="menu_jump_to_station_in_table">&#10132; Tabella Dati</string>
     <string name="menu_delete_station">Elimina</string>
     <string name="menu_reverse">Inverti</string>

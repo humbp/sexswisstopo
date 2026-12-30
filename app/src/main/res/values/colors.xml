@@ -127,6 +127,7 @@
     <color name="toolWheelScrim">#99000000</color>
     <color name="hotCorner">@color/md_grey</color>
     <color name="hotCornerActive">@color/md_yellow</color>
+    <color name="crossSectionActive">#FFC107</color>
     <color name="crossSectionIndicator">@color/md_dark_red</color>
     <color name="crossSectionHorizontalBox">@color/sexyTopoPurple</color>
 

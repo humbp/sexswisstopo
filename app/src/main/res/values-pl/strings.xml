@@ -896,6 +896,7 @@
     <string name="menu_xsection_edit">Edytuj szkic</string>
     <string name="menu_xsection_set_direction">Ustaw kierunek</string>
     <string name="menu_xsection_slide">Przesuń wzdłuż odcinka</string>
+    <string name="menu_xsection_flip">Odwróć kierunek</string>
     <string name="menu_jump_to_station_in_table">&#10132; Tabela danych</string>
     <string name="menu_delete_station">Usuń</string>
     <string name="menu_reverse">Odwróć</string>

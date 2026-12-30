@@ -1,6 +1,7 @@
 package org.hwyl.sexytopo.control.sketch;
 
 import java.util.Map;
+import org.hwyl.sexytopo.control.geometry.CrossSectioner;
 import org.hwyl.sexytopo.control.geometry.Space2DUtils;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Line;
@@ -56,25 +57,55 @@ class SketchSelector {
         return best;
     }
 
-    /** Where a line dragged across the plan cuts the survey, and which way the section faces. */
+    /**
+     * Where a line dragged across the plan cuts the survey, which way the section faces and how
+     * wide it is, in metres.
+     */
     static final class Cut {
         final Station station;
         final Station toStation;
         final float fraction;
         final float angle;
+        final float width;
 
-        Cut(Station station, Station toStation, float fraction, float angle) {
+        Cut(Station station, Station toStation, float fraction, float angle, float width) {
             this.station = station;
             this.toStation = toStation;
             this.fraction = fraction;
             this.angle = angle;
+            this.width = width;
         }
     }
 
     /**
+     * Whether a line dragged across the screen means looking downstream: dragged from top to
+     * bottom, or from left to right when it runs more across the screen than down it.
+     */
+    static boolean isDraggedDownstream(Coord2D startOnView, Coord2D endOnView) {
+        float across = endOnView.x - startOnView.x;
+        float down = endOnView.y - startOnView.y;
+        return Math.abs(down) >= Math.abs(across) ? down > 0 : across > 0;
+    }
+
+    /**
+     * Which way a section cut by a line faces. Square to the line, there are two ways it could
+     * face; downstream it is the one that looks the way the passage goes (the reference azimuth),
+     * and upstream the other.
+     */
+    static float getFacing(float lineAzimuth, float passageAzimuth, boolean downstream) {
+        float one = (lineAzimuth + 90) % 360;
+        float other = (lineAzimuth + 270) % 360;
+        float oneOff = Math.abs(((one - passageAzimuth + 540) % 360) - 180);
+        float otherOff = Math.abs(((other - passageAzimuth + 540) % 360) - 180);
+        boolean oneLooksDownstream = oneOff <= otherOff;
+        return oneLooksDownstream == downstream ? one : other;
+    }
+
+    /**
      * What a line dragged across the plan cuts: the station it passes close to or, failing that,
-     * the leg it crosses nearest to its middle. The section faces to the right of the way the line
-     * was dragged. Null if the line meets neither, or is too short to say which way it goes.
+     * the leg it crosses nearest to its middle. The section faces downstream or upstream according
+     * to the way the line was dragged, and is as wide as the line is long. Null if the line meets
+     * neither, or is too short to say which way it goes.
      */
     Cut findCut(Coord2D startOnView, Coord2D endOnView) {
         Coord2D start = viewport.toSurvey(startOnView);
@@ -83,7 +114,9 @@ class SketchSelector {
         if (along.mag() == 0) {
             return null;
         }
-        float angle = (CrossSectionLayer.toAzimuth(along.x, along.y) + 90) % 360;
+        float lineAzimuth = CrossSectionLayer.toAzimuth(along.x, along.y);
+        boolean downstream = isDraggedDownstream(startOnView, endOnView);
+        float width = along.mag();
         float tolerance = TouchTolerances.getSelectionRadius(viewport);
         Map<Station, Coord2D> stations = state.getProjection().getStationMap();
 
@@ -97,7 +130,9 @@ class SketchSelector {
             }
         }
         if (nearest != null) {
-            return new Cut(nearest, null, 0, angle);
+            float passage = CrossSectioner.getAngleOfSection(state.getSurvey(), nearest);
+            float angle = getFacing(lineAzimuth, passage, downstream);
+            return new Cut(nearest, null, 0, angle, width);
         }
 
         Coord2D middle = start.plus(along.scale(0.5f));
@@ -120,7 +155,8 @@ class SketchSelector {
             Coord2D crossing = fromCoord.plus(toCoord.minus(fromCoord).scale(fraction));
             float distance = crossing.minus(middle).mag();
             if (distance < bestDistance) {
-                best = new Cut(from, leg.getDestination(), fraction, angle);
+                float angle = getFacing(lineAzimuth, leg.getAzimuth(), downstream);
+                best = new Cut(from, leg.getDestination(), fraction, angle, width);
                 bestDistance = distance;
             }
         }

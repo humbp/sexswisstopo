@@ -46,6 +46,7 @@
     <color name="error">@color/md_red</color>
 
     <!-- Graph View Colors -->
+    <color name="crossSectionActive">#FFD54F</color>
     <color name="crossSectionIndicator">@color/md_red</color>
     <color name="crossSectionHorizontalBox">@color/sexyTopoDarkPurple</color>
 

@@ -111,6 +111,14 @@ public class CrossSectionDetail extends PointDetail {
     }
 
     /**
+     * Return a new detail at the same position and with the same sub-sketch, but a new
+     * cross-section width in metres.
+     */
+    public CrossSectionDetail withWidth(float newWidth) {
+        return new CrossSectionDetail(crossSection.withWidth(newWidth), getPosition(), sketch);
+    }
+
+    /**
      * Return a new detail at the same position and with the same sub-sketch, but cutting its leg at
      * another point along its length. A cross-section at a station is left as it is.
      */

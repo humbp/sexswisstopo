@@ -896,6 +896,7 @@
     <string name="menu_xsection_edit">Editar boceto</string>
     <string name="menu_xsection_set_direction">Fijar dirección</string>
     <string name="menu_xsection_slide">Mover a lo largo del tramo</string>
+    <string name="menu_xsection_flip">Invertir el sentido</string>
     <string name="menu_jump_to_station_in_table">&#10132; Tabla de Datos</string>
     <string name="menu_delete_station">Eliminar</string>
     <string name="menu_reverse">Invertir</string>

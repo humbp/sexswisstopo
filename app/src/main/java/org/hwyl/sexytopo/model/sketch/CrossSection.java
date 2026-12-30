@@ -33,15 +33,19 @@ public class CrossSection {
     /** Halfway along the leg. */
     public static final float DEFAULT_FRACTION = 0.5f;
 
+    /** The width of a cross-section that was not given one, so is as wide as its splays. */
+    public static final float NO_WIDTH = 0f;
+
     private final Station station;
     private final Station toStation;
     private final float fraction;
     private final float angle;
     private final Orientation orientation;
+    private final float width;
 
     /** A vertical cross-section at a station, facing the given compass azimuth (in degrees). */
     public CrossSection(Station station, float angle) {
-        this(station, null, 0f, angle, Orientation.VERTICAL);
+        this(station, null, 0f, angle, Orientation.VERTICAL, NO_WIDTH);
     }
 
     private CrossSection(
@@ -49,17 +53,19 @@ public class CrossSection {
             Station toStation,
             float fraction,
             float angle,
-            Orientation orientation) {
+            Orientation orientation,
+            float width) {
         this.station = station;
         this.toStation = toStation;
         this.fraction = fraction;
         this.angle = angle;
         this.orientation = orientation;
+        this.width = width;
     }
 
     /** A horizontal cross-section: a slice lying flat through the station. */
     public static CrossSection horizontal(Station station) {
-        return new CrossSection(station, null, 0f, 0f, Orientation.HORIZONTAL);
+        return new CrossSection(station, null, 0f, 0f, Orientation.HORIZONTAL, NO_WIDTH);
     }
 
     /**
@@ -174,7 +180,7 @@ public class CrossSection {
         if (!isRotatable()) {
             return this;
         }
-        return new CrossSection(station, toStation, fraction, newAngle, orientation);
+        return new CrossSection(station, toStation, fraction, newAngle, orientation, width);
     }
 
     /**
@@ -182,7 +188,7 @@ public class CrossSection {
      * second station null for one at a station.
      */
     public CrossSection withStations(Station newStation, Station newToStation) {
-        return new CrossSection(newStation, newToStation, fraction, angle, orientation);
+        return new CrossSection(newStation, newToStation, fraction, angle, orientation, width);
     }
 
     /** The same cross-section on a leg, cutting it at another point along its length. */
@@ -190,7 +196,38 @@ public class CrossSection {
         if (!isOnLeg()) {
             return this;
         }
-        return onLeg(station, toStation, newFraction, angle);
+        return new CrossSection(
+                station,
+                toStation,
+                Math.max(0f, Math.min(1f, newFraction)),
+                angle,
+                orientation,
+                width);
+    }
+
+    /**
+     * The same cross-section with another width: how far across the passage the line that defined
+     * it reached, in metres. Zero means no width was given.
+     */
+    public CrossSection withWidth(float newWidth) {
+        return new CrossSection(
+                station, toStation, fraction, angle, orientation, Math.max(0f, newWidth));
+    }
+
+    /**
+     * How far each way, in metres, the walls reach from the cut as seen facing the way the section
+     * faces: the first element is the distance to the left, the second to the right. Both are zero
+     * if there are no splays to the walls. It only has meaning for a vertical cross-section.
+     */
+    public float[] getReachToWalls() {
+        float left = 0f;
+        float right = 0f;
+        for (Line<Coord2D> line : getProjection().getLegLines(LegFilter.SPLAYS)) {
+            float across = line.getEnd().x;
+            left = Math.max(left, -across);
+            right = Math.max(right, across);
+        }
+        return new float[] {left, right};
     }
 
     /**
@@ -241,6 +278,14 @@ public class CrossSection {
 
     public Orientation getOrientation() {
         return orientation;
+    }
+
+    /**
+     * How wide the cross-section is, in metres, as set by the line that was dragged across the
+     * passage to make it, or zero if it was not given one.
+     */
+    public float getWidth() {
+        return width;
     }
 
     /** Whether the cross-section has a direction that can be set. Only vertical ones do. */

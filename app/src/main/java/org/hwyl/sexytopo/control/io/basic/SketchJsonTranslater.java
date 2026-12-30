@@ -54,6 +54,7 @@ public class SketchJsonTranslater {
     public static final String STATION_ID_TAG = "station-id";
     public static final String TO_STATION_ID_TAG = "to-station-id";
     public static final String FRACTION_TAG = "fraction";
+    public static final String WIDTH_TAG = "width";
     public static final String POSITION_TAG = "location";
     public static final String ANGLE_TAG = "angle";
     public static final String ORIENTATION_TAG = "orientation";
@@ -488,6 +489,11 @@ public class SketchJsonTranslater {
             json.put(FRACTION_TAG, crossSectionDetail.getCrossSection().getFraction());
         }
 
+        if (crossSectionDetail.getCrossSection().getWidth() > 0) {
+            // Only written when the section was given a width, so other files are unchanged
+            json.put(WIDTH_TAG, crossSectionDetail.getCrossSection().getWidth());
+        }
+
         Sketch subSketch = crossSectionDetail.getSketch();
         if (!isSketchEmpty(subSketch)) {
             json.put(SKETCH_TAG, toSubSketchJson(subSketch));
@@ -524,6 +530,9 @@ public class SketchJsonTranslater {
             crossSection = CrossSection.horizontal(station);
         } else {
             crossSection = new CrossSection(station, angle);
+        }
+        if (json.has(WIDTH_TAG)) {
+            crossSection = crossSection.withWidth((float) json.getDouble(WIDTH_TAG));
         }
 
         CrossSectionDetail crossSectionDetail =

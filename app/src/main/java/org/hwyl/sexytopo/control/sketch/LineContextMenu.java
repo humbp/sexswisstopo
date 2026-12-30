@@ -21,7 +21,7 @@ final class LineContextMenu {
     /**
      * Show the menu for a line at a point on the anchor view. onChanged is run after the line has
      * been changed or deleted, so the view can redraw; onReshape is given the line to start
-     * reshaping it.
+     * reshaping it, and without one the menu does not offer to reshape.
      */
     static void show(
             View anchorView,
@@ -41,6 +41,7 @@ final class LineContextMenu {
         menu.findItem(R.id.line_title).setTitle(currentType.getStringId());
         // Orientation means nothing for a plain sketch line or a rock edge
         menu.findItem(R.id.action_flip_line).setEnabled(currentType.isOriented());
+        menu.findItem(R.id.action_reshape_line).setVisible(onReshape != null);
 
         Map<Integer, LineType> itemIdsToLineTypes = new HashMap<>();
         SubMenu lineTypeMenu = menu.findItem(R.id.menu_line_type).getSubMenu();
@@ -63,7 +64,7 @@ final class LineContextMenu {
                         onChanged.run();
                         return true;
                     }
-                    if (item.getItemId() == R.id.action_reshape_line) {
+                    if (item.getItemId() == R.id.action_reshape_line && onReshape != null) {
                         onReshape.accept(lineDetail);
                         return true;
                     }

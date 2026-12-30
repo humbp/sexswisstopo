@@ -199,7 +199,8 @@
     <string name="sketch_factory_reset_title">¿Restablecer los ajustes de fábrica?</string>
     <string name="sketch_factory_reset_message">Las opciones de dibujo (color, símbolo, tipos de línea y de área, goma) vuelven a los valores de fábrica y se olvida tu estándar. Tus dibujos no se tocan.</string>
     <string name="sketch_factory_reset_done">Ajustes de fábrica restablecidos</string>
-    <string name="sketch_toolbar_edit">Herramienta de edición</string>
+    <string name="sketch_toolbar_edit">Ajustar el dibujo activo</string>
+    <string name="sketch_adjust_nothing">Toca primero un dibujo para activarlo</string>
     <string name="sketch_toolbar_reshape">Remodelar líneas</string>
     <string name="sketch_toolbar_transform_move">Mover un dibujo</string>
     <string name="sketch_toolbar_transform_resize">Cambiar el tamaño de un dibujo</string>

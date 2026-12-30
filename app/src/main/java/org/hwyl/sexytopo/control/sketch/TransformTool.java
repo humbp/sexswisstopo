@@ -21,11 +21,12 @@ import org.hwyl.sexytopo.model.sketch.TextDetail;
 
 /**
  * Moves, resizes, turns or reshapes a piece of the drawing: a line, area, symbol or text (only a
- * line for reshaping, which also needs the drag to start on the line). A tap picks the detail,
- * which stays highlighted, and then a drag starting anywhere changes it, whatever its starting
- * point, shown as it will be while the finger is down. The change is made when the finger lifts, as
- * a single undoable step, and the detail stays picked for another go. A tap on another detail picks
- * that one, and a tap on empty space lets go. When nothing is picked the touch pans.
+ * line for reshaping, which also needs the drag to start on the line). A tap makes the detail
+ * active, which keeps it highlighted, shared with the other tools of the modify menu, and then a
+ * drag starting anywhere changes it, whatever its starting point, shown as it will be while the
+ * finger is down. The change is made when the finger lifts, as a single undoable step, and the
+ * detail stays picked for another go. A tap on another detail picks that one, and a tap on empty
+ * space lets go. When nothing is picked the touch pans.
  */
 class TransformTool implements ToolHandler {
 
@@ -66,7 +67,7 @@ class TransformTool implements ToolHandler {
 
     private boolean isPaintSetUp = false;
     private Phase phase = Phase.IDLE;
-    private SketchDetail selected;
+    private final ActiveDetail active;
     private Coord2D downOnView;
     private Coord2D currentOnView;
 
@@ -76,8 +77,10 @@ class TransformTool implements ToolHandler {
             SketchState state,
             SketchRenderer sketchRenderer,
             ToolHost host,
-            ToolHandler panTool) {
+            ToolHandler panTool,
+            ActiveDetail active) {
         this.kind = kind;
+        this.active = active;
         this.viewport = viewport;
         this.state = state;
         this.sketchRenderer = sketchRenderer;
@@ -107,7 +110,7 @@ class TransformTool implements ToolHandler {
                     phase = Phase.DRAGGING;
                     return true;
                 }
-                selected = null;
+                active.set(null);
                 phase = Phase.PANNING;
                 return panTool.onTouch(event);
 
@@ -156,16 +159,17 @@ class TransformTool implements ToolHandler {
 
     private void onTap() {
         SketchDetail tapped = findDetailAt(currentOnView);
-        selected = tapped;
-        if (tapped != null) {
+        active.set(tapped);
+        boolean canAct = kind != Kind.RESHAPE || tapped instanceof LineDetail;
+        if (tapped != null && canAct) {
             host.showToast(getInstruction());
         }
         host.invalidate();
     }
 
     private boolean isOnSelectedLine(Coord2D pointOnView) {
-        return selected instanceof LineDetail
-                && selected.getDistanceFrom(viewport.toSurvey(pointOnView))
+        return active.get() instanceof LineDetail
+                && active.get().getDistanceFrom(viewport.toSurvey(pointOnView))
                         <= TouchTolerances.getSelectionRadius(viewport);
     }
 
@@ -184,9 +188,6 @@ class TransformTool implements ToolHandler {
     }
 
     private boolean isTransformable(SketchDetail detail) {
-        if (kind == Kind.RESHAPE) {
-            return detail instanceof LineDetail;
-        }
         return detail instanceof LineDetail
                 || detail instanceof AreaDetail
                 || detail instanceof SymbolDetail
@@ -204,18 +205,18 @@ class TransformTool implements ToolHandler {
 
     /** Whether the detail picked is still in the sketch; it may have been undone or erased. */
     private boolean isSelectionValid() {
-        if (selected == null) {
+        if (active.get() == null) {
             return false;
         }
         Sketch sketch = state.getSketch();
-        return sketch.getLineDetails().contains(selected)
-                || sketch.getAreaDetails().contains(selected)
-                || sketch.getSymbolDetails().contains(selected)
-                || sketch.getTextDetails().contains(selected);
+        return sketch.getLineDetails().contains(active.get())
+                || sketch.getAreaDetails().contains(active.get())
+                || sketch.getSymbolDetails().contains(active.get())
+                || sketch.getTextDetails().contains(active.get());
     }
 
     void deselect() {
-        selected = null;
+        active.clear();
         phase = Phase.IDLE;
     }
 
@@ -225,10 +226,10 @@ class TransformTool implements ToolHandler {
     }
 
     private void commit() {
-        SketchDetail changed = transform(selected, downOnView, currentOnView);
-        if (changed != selected) {
-            state.getSketch().deleteDetail(selected, Collections.singletonList(changed));
-            selected = changed;
+        SketchDetail changed = transform(active.get(), downOnView, currentOnView);
+        if (changed != active.get()) {
+            state.getSketch().deleteDetail(active.get(), Collections.singletonList(changed));
+            active.set(changed);
             host.broadcastSurveyUpdated();
         }
     }
@@ -312,7 +313,7 @@ class TransformTool implements ToolHandler {
 
     @Override
     public SketchDetail getHiddenDetail() {
-        return phase == Phase.DRAGGING && isSelectionValid() ? selected : null;
+        return phase == Phase.DRAGGING && isSelectionValid() ? active.get() : null;
     }
 
     @Override
@@ -325,9 +326,9 @@ class TransformTool implements ToolHandler {
             isPaintSetUp = true;
         }
 
-        SketchDetail shown = selected;
+        SketchDetail shown = active.get();
         if (phase == Phase.DRAGGING) {
-            shown = transform(selected, downOnView, currentOnView);
+            shown = transform(active.get(), downOnView, currentOnView);
             drawDetail(canvas, shown);
         }
 

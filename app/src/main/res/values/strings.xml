@@ -222,7 +222,8 @@
     <string name="sketch_factory_reset_title">Reset to factory settings?</string>
     <string name="sketch_factory_reset_message">The drawing options (colour, symbol, line and area types, eraser) go back to the factory values, and your standard is forgotten. Your drawings are not touched.</string>
     <string name="sketch_factory_reset_done">Factory settings restored</string>
-    <string name="sketch_toolbar_edit">Edit tool</string>
+    <string name="sketch_toolbar_edit">Adjust the active drawing</string>
+    <string name="sketch_adjust_nothing">Tap a drawing first to make it active</string>
     <string name="sketch_toolbar_reshape">Reshape lines</string>
     <string name="sketch_toolbar_transform_move">Move a drawing</string>
     <string name="sketch_toolbar_transform_resize">Resize a drawing</string>

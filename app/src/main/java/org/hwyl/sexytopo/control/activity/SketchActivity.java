@@ -850,6 +850,19 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return true;
         }
 
+        // ********** Handle adjusting the active drawing **********
+
+        if (itemId == R.id.buttonEdit) {
+            // not a tool to stay in: it opens the menu of what a tap made active, in whichever
+            // tool of the modify menu is in use
+            closePopUpToolbars();
+            if (!SketchMode.MODIFY.offers(sketchView.getSketchTool())) {
+                selectSketchTool(SketchMode.MODIFY.getDefaultTool());
+            }
+            sketchView.openMenuForActiveDetail();
+            return true;
+        }
+
         // ********** Handle generic sketch tools **********
 
         for (SketchTool sketchTool : SketchTool.values()) {

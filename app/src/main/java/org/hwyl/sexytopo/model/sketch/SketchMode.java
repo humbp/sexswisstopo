@@ -25,11 +25,10 @@ public enum SketchMode {
             SketchTool.RESHAPE,
             new int[] {
                 R.id.buttonReshape,
-                R.id.buttonMove,
-                R.id.buttonEdit,
                 R.id.buttonTransformMove,
+                R.id.buttonTransformRotate,
                 R.id.buttonTransformResize,
-                R.id.buttonTransformRotate
+                R.id.buttonEdit
             }),
     DELETE(
             R.string.sketch_mode_delete,

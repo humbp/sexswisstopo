@@ -199,7 +199,8 @@
     <string name="sketch_factory_reset_title">Revenir aux réglages d\'usine ?</string>
     <string name="sketch_factory_reset_message">Les options de dessin (couleur, symbole, types de traits et de surfaces, gomme) reviennent aux valeurs d\'usine et votre standard est oublié. Vos dessins ne sont pas modifiés.</string>
     <string name="sketch_factory_reset_done">Réglages d\'usine rétablis</string>
-    <string name="sketch_toolbar_edit">Outil de modification</string>
+    <string name="sketch_toolbar_edit">Régler le dessin actif</string>
+    <string name="sketch_adjust_nothing">Touchez d\'abord un dessin pour l\'activer</string>
     <string name="sketch_toolbar_reshape">Remodeler les lignes</string>
     <string name="sketch_toolbar_transform_move">Déplacer un dessin</string>
     <string name="sketch_toolbar_transform_resize">Dimensionner un dessin</string>

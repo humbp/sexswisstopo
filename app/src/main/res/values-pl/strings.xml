@@ -199,7 +199,8 @@
     <string name="sketch_factory_reset_title">Przywrócić ustawienia fabryczne?</string>
     <string name="sketch_factory_reset_message">Opcje rysowania (kolor, symbol, typy linii i obszarów, gumka) wracają do wartości fabrycznych, a Twoje ustawienia domyślne zostają zapomniane. Rysunki pozostają bez zmian.</string>
     <string name="sketch_factory_reset_done">Przywrócono ustawienia fabryczne</string>
-    <string name="sketch_toolbar_edit">Narzędzie edycji</string>
+    <string name="sketch_toolbar_edit">Dostosuj aktywny rysunek</string>
+    <string name="sketch_adjust_nothing">Najpierw dotknij rysunku, aby go aktywować</string>
     <string name="sketch_toolbar_reshape">Zmień kształt linii</string>
     <string name="sketch_toolbar_transform_move">Przesuń rysunek</string>
     <string name="sketch_toolbar_transform_resize">Zmień rozmiar rysunku</string>

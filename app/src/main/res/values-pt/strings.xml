@@ -199,7 +199,8 @@
     <string name="sketch_factory_reset_title">Repor as definições de fábrica?</string>
     <string name="sketch_factory_reset_message">As opções de desenho (cor, símbolo, tipos de linha e de área, borracha) voltam aos valores de fábrica e o seu padrão é esquecido. Os desenhos não são alterados.</string>
     <string name="sketch_factory_reset_done">Definições de fábrica repostas</string>
-    <string name="sketch_toolbar_edit">Ferramenta de edição</string>
+    <string name="sketch_toolbar_edit">Ajustar o desenho ativo</string>
+    <string name="sketch_adjust_nothing">Toque primeiro num desenho para o ativar</string>
     <string name="sketch_toolbar_reshape">Remodelar linhas</string>
     <string name="sketch_toolbar_transform_move">Mover um desenho</string>
     <string name="sketch_toolbar_transform_resize">Redimensionar um desenho</string>

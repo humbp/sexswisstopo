@@ -199,7 +199,8 @@
     <string name="sketch_factory_reset_title">Auf Werkseinstellungen zurücksetzen?</string>
     <string name="sketch_factory_reset_message">Die Zeichenoptionen (Farbe, Symbol, Linien- und Flächentypen, Radierer) kehren zu den Werkswerten zurück, dein Standard geht verloren. Deine Zeichnungen bleiben unverändert.</string>
     <string name="sketch_factory_reset_done">Werkseinstellungen wiederhergestellt</string>
-    <string name="sketch_toolbar_edit">Bearbeiten-Werkzeug</string>
+    <string name="sketch_toolbar_edit">Das aktive Element anpassen</string>
+    <string name="sketch_adjust_nothing">Tippe zuerst auf eine Zeichnung, um sie zu aktivieren</string>
     <string name="sketch_toolbar_reshape">Linien umformen</string>
     <string name="sketch_toolbar_transform_move">Zeichnung verschieben</string>
     <string name="sketch_toolbar_transform_resize">Zeichnung skalieren</string>

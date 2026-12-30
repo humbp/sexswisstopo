@@ -14,9 +14,13 @@ import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.widget.Toast;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.SurveyManager;
@@ -39,6 +43,7 @@ import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.sketch.SketchDetail;
+import org.hwyl.sexytopo.model.sketch.SketchMode;
 import org.hwyl.sexytopo.model.sketch.SketchTool;
 import org.hwyl.sexytopo.model.sketch.Symbol;
 import org.hwyl.sexytopo.model.sketch.SymbolDetail;
@@ -130,18 +135,43 @@ public class SketchView extends View {
             new GalleryTool(viewport, state, selector, host, moveTool);
     private final FictiveGalleryTool fictiveGalleryTool =
             new FictiveGalleryTool(viewport, state, selector, host, moveTool);
+    private final ActiveDetail activeDetail = new ActiveDetail();
     private final TransformTool transformMoveTool =
             new TransformTool(
-                    TransformTool.Kind.MOVE, viewport, state, sketchRenderer, host, moveTool);
+                    TransformTool.Kind.MOVE,
+                    viewport,
+                    state,
+                    sketchRenderer,
+                    host,
+                    moveTool,
+                    activeDetail);
     private final TransformTool transformResizeTool =
             new TransformTool(
-                    TransformTool.Kind.RESIZE, viewport, state, sketchRenderer, host, moveTool);
+                    TransformTool.Kind.RESIZE,
+                    viewport,
+                    state,
+                    sketchRenderer,
+                    host,
+                    moveTool,
+                    activeDetail);
     private final TransformTool transformRotateTool =
             new TransformTool(
-                    TransformTool.Kind.ROTATE, viewport, state, sketchRenderer, host, moveTool);
+                    TransformTool.Kind.ROTATE,
+                    viewport,
+                    state,
+                    sketchRenderer,
+                    host,
+                    moveTool,
+                    activeDetail);
     private final TransformTool reshapeTool =
             new TransformTool(
-                    TransformTool.Kind.RESHAPE, viewport, state, sketchRenderer, host, moveTool);
+                    TransformTool.Kind.RESHAPE,
+                    viewport,
+                    state,
+                    sketchRenderer,
+                    host,
+                    moveTool,
+                    activeDetail);
     private final MoveDetailTool moveDetailTool =
             new MoveDetailTool(viewport, state, sketchRenderer, host);
     private final ResizeDetailTool resizeDetailTool =
@@ -284,19 +314,21 @@ public class SketchView extends View {
         if (sketchTool != SketchTool.GALLERY_MOVE) {
             galleryMoveTool.deselect();
         }
-        if (sketchTool != SketchTool.RESHAPE) {
-            reshapeTool.deselect();
-        }
-        if (sketchTool != SketchTool.TRANSFORM_MOVE) {
-            transformMoveTool.deselect();
-        }
-        if (sketchTool != SketchTool.TRANSFORM_RESIZE) {
-            transformResizeTool.deselect();
-        }
-        if (sketchTool != SketchTool.TRANSFORM_ROTATE) {
-            transformRotateTool.deselect();
+        if (isOfOtherMenu(sketchTool)) {
+            // the active piece of the drawing stays active as long as the tool is one that works
+            // on it
+            activeDetail.clear();
         }
         state.setSketchTool(sketchTool);
+    }
+
+    /**
+     * Whether a tool belongs to another menu than modify, so that going to it lets the active
+     * drawing go. Tools that belong to none, such as zooming, keep it.
+     */
+    private static boolean isOfOtherMenu(SketchTool tool) {
+        SketchMode mode = SketchMode.forTool(tool);
+        return mode != null && mode != SketchMode.MODIFY;
     }
 
     public SketchTool getSketchTool() {
@@ -1106,45 +1138,103 @@ public class SketchView extends View {
         if (matchedDetail == null || matchedDetail instanceof CrossSectionDetail) {
             return;
         }
+        state.getSketch().abandonActivePath();
+        showDetailMenu(
+                matchedDetail,
+                (int) motionEvent.getX(),
+                (int) motionEvent.getY(),
+                reshapeLineTool::start);
+        menuShownInThisTouch = true;
+    }
+
+    /**
+     * Opens the menu of the piece of the drawing a tap made active, to change its type, colour or
+     * direction or to delete it, at its middle. With nothing active it says to tap something.
+     */
+    public void openMenuForActiveDetail() {
+        SketchDetail detail = activeDetail.get();
+        if (!isInSketch(detail)) {
+            activeDetail.clear();
+            Toast.makeText(getContext(), R.string.sketch_adjust_nothing, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Coord2D topLeft = viewport.toView(detail.getTopLeft());
+        Coord2D bottomRight = viewport.toView(detail.getBottomRight());
+        int x = Math.round((topLeft.x + bottomRight.x) / 2);
+        int y = Math.round((topLeft.y + bottomRight.y) / 2);
+        // the menu stays on the view even if the middle of a long line is off screen
+        x = Math.max(0, Math.min(getWidth() - 1, x));
+        y = Math.max(0, Math.min(getHeight() - 1, y));
+        showDetailMenu(detail, x, y, null);
+    }
+
+    /**
+     * The menu of a line, area, symbol or text, at a point on the view. The line menu offers to
+     * reshape the line only if it is given something to do that.
+     */
+    private void showDetailMenu(SketchDetail detail, int x, int y, Consumer<LineDetail> onReshape) {
         Sketch sketch = state.getSketch();
-        sketch.abandonActivePath();
-        int x = (int) motionEvent.getX();
-        int y = (int) motionEvent.getY();
-        Runnable onChanged = SketchView.this::invalidate;
-        if (matchedDetail instanceof LineDetail) {
+        Runnable onChanged = invalidateKeepingActive();
+        if (detail instanceof LineDetail) {
             LineContextMenu.show(
-                    SketchView.this,
-                    x,
-                    y,
-                    sketch,
-                    (LineDetail) matchedDetail,
-                    onChanged,
-                    reshapeLineTool::start);
-        } else if (matchedDetail instanceof AreaDetail) {
-            AreaContextMenu.show(
-                    SketchView.this, x, y, sketch, (AreaDetail) matchedDetail, onChanged);
-        } else if (matchedDetail instanceof SymbolDetail) {
+                    SketchView.this, x, y, sketch, (LineDetail) detail, onChanged, onReshape);
+        } else if (detail instanceof AreaDetail) {
+            AreaContextMenu.show(SketchView.this, x, y, sketch, (AreaDetail) detail, onChanged);
+        } else if (detail instanceof SymbolDetail) {
             SymbolContextMenu.show(
                     SketchView.this,
                     x,
                     y,
                     sketch,
-                    (SymbolDetail) matchedDetail,
+                    (SymbolDetail) detail,
                     onChanged,
                     moveDetailTool::start,
                     resizeDetailTool::start);
-        } else if (matchedDetail instanceof TextDetail) {
+        } else if (detail instanceof TextDetail) {
             TextContextMenu.show(
                     SketchView.this,
                     x,
                     y,
                     sketch,
-                    (TextDetail) matchedDetail,
+                    (TextDetail) detail,
                     onChanged,
                     moveDetailTool::start,
                     resizeDetailTool::start);
         }
-        menuShownInThisTouch = true;
+    }
+
+    private Set<SketchDetail> allDetails() {
+        Sketch sketch = state.getSketch();
+        Set<SketchDetail> details = Collections.newSetFromMap(new IdentityHashMap<>());
+        details.addAll(sketch.getLineDetails());
+        details.addAll(sketch.getAreaDetails());
+        details.addAll(sketch.getSymbolDetails());
+        details.addAll(sketch.getTextDetails());
+        return details;
+    }
+
+    private boolean isInSketch(SketchDetail detail) {
+        return detail != null && allDetails().contains(detail);
+    }
+
+    /**
+     * What to run once a menu has changed a detail, which redraws the view. A change swaps the
+     * detail for a new one, so the one that appears takes over as the active detail; if the detail
+     * was deleted, nothing is active any more.
+     */
+    private Runnable invalidateKeepingActive() {
+        Set<SketchDetail> before = allDetails();
+        return () -> {
+            if (activeDetail.get() != null && !isInSketch(activeDetail.get())) {
+                activeDetail.clear();
+                Set<SketchDetail> added = allDetails();
+                added.removeAll(before);
+                if (added.size() == 1) {
+                    activeDetail.set(added.iterator().next());
+                }
+            }
+            invalidate();
+        };
     }
 
     /**

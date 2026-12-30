@@ -19,6 +19,7 @@ import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import org.hwyl.sexytopo.R;
@@ -30,6 +31,7 @@ import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Projection2D;
 import org.hwyl.sexytopo.model.geometry.Space;
+import org.hwyl.sexytopo.model.sketch.ActiveGallery;
 import org.hwyl.sexytopo.model.sketch.AreaDetail;
 import org.hwyl.sexytopo.model.sketch.AreaType;
 import org.hwyl.sexytopo.model.sketch.BrushColour;
@@ -95,6 +97,11 @@ public class SketchView extends View {
     private GalleryUnderlay.Result cachedUnderlay;
     private long underlayFingerprint;
     private boolean underlayKnown = false;
+
+    // the gallery being drawn on, as worked out for a given projection and active station
+    private ActiveGallery cachedActiveGallery;
+    private Space<Coord2D> activeGalleryProjection;
+    private String activeGalleryStation;
 
     // the same for the layers of styled galleries
     private List<GalleryStyling.Layer> cachedLayers;
@@ -290,11 +297,39 @@ public class SketchView extends View {
     public void setSketch(Sketch sketch) {
         state.setSketch(sketch);
         // only the plan has galleries that move, so only there are details tied to them
-        sketch.setLayerResolver(
-                state.getProjectionType() == Projection2D.PLAN ? this::findLayerOf : null);
+        boolean isPlan = state.getProjectionType() == Projection2D.PLAN;
+        sketch.setLayerResolver(isPlan ? this::findLayerOf : null);
+        sketch.setEditableFilter(isPlan ? detail -> getActiveGallery().isEditable(detail) : null);
     }
 
+    /**
+     * The gallery being drawn on: that of the active station. It is worked out again only when the
+     * survey or the active station has changed.
+     */
+    private ActiveGallery getActiveGallery() {
+        Survey survey = state.getSurvey();
+        Space<Coord2D> shown = state.getProjection();
+        Station active = survey == null ? null : survey.getActiveStation();
+        String activeName = active == null ? null : active.getName();
+        if (cachedActiveGallery == null
+                || shown != activeGalleryProjection
+                || !Objects.equals(activeName, activeGalleryStation)) {
+            cachedActiveGallery = survey == null ? null : ActiveGallery.of(survey);
+            activeGalleryProjection = shown;
+            activeGalleryStation = activeName;
+        }
+        return cachedActiveGallery;
+    }
+
+    /**
+     * A new drawing is tied to the gallery being drawn on, whatever it is drawn beside. With no
+     * such gallery, it is tied to the station it is drawn beside.
+     */
     private String findLayerOf(SketchDetail detail) {
+        ActiveGallery gallery = getActiveGallery();
+        if (gallery.exists()) {
+            return gallery.getName();
+        }
         Space<Coord2D> shown = state.getProjection();
         if (shown == null) {
             return null;
@@ -755,22 +790,29 @@ public class SketchView extends View {
             List<AreaDetail> areas,
             List<SymbolDetail> symbols,
             List<TextDetail> texts) {
-        if (sketch.getGalleryStyles().isEmpty()) {
+        ActiveGallery gallery = getActiveGallery();
+        if (!gallery.exists() && sketch.getGalleryStyles().isEmpty()) {
             cachedLayersKnown = false;
             return null;
         }
         long fingerprint = fingerprintOf(sketch, projection);
+        fingerprint = fingerprint * 31 + Objects.hashCode(gallery.getName());
         if (!cachedLayersKnown || fingerprint != layersFingerprint) {
             try {
+                Map<String, GalleryStyle> styles = sketch.getGalleryStyles();
+                if (gallery.exists()) {
+                    // the galleries that are not being drawn on are shown faintly
+                    styles =
+                            GalleryStyling.withInactiveFaded(
+                                    survey,
+                                    styles,
+                                    GalleryUnderlay.getGalleryNames(survey),
+                                    gallery.getName(),
+                                    ActiveGallery.INACTIVE_OPACITY);
+                }
                 cachedLayers =
                         GalleryStyling.apply(
-                                survey,
-                                projection,
-                                sketch.getGalleryStyles(),
-                                lines,
-                                areas,
-                                symbols,
-                                texts);
+                                survey, projection, styles, lines, areas, symbols, texts);
             } catch (RuntimeException exception) {
                 Log.e(exception);
                 cachedLayers = null;

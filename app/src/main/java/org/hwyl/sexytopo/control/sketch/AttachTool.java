@@ -117,7 +117,7 @@ class AttachTool implements ToolHandler {
 
     private SketchDetail findDetailAt(Coord2D pointOnView) {
         return state.getSketch()
-                .findNearestVisibleDetailWithin(
+                .findNearestVisibleDetailOfAnyGalleryWithin(
                         viewport.toSurvey(pointOnView),
                         TouchTolerances.getSelectionRadius(viewport),
                         viewport.getScale(),

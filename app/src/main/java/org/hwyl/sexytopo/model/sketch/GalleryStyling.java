@@ -70,6 +70,35 @@ public final class GalleryStyling {
         return styling.sort(lines, areas, symbols, texts);
     }
 
+    /**
+     * The styles to draw with when one gallery is being drawn on: every gallery that is not the
+     * active one is shown no more solid than the given opacity, on top of whatever style it has or
+     * inherits. The active gallery keeps the style it has or inherits.
+     */
+    public static Map<String, GalleryStyle> withInactiveFaded(
+            Survey survey,
+            Map<String, GalleryStyle> styles,
+            List<String> galleries,
+            String active,
+            int opacity) {
+        GalleryStyling styling = new GalleryStyling(survey, null, styles);
+        Map<String, GalleryStyle> faded = new HashMap<>(styles);
+        for (String gallery : galleries) {
+            GalleryStyle own = styling.styleAt(gallery);
+            if (gallery.equals(active)) {
+                faded.put(gallery, own);
+            } else {
+                faded.put(
+                        gallery,
+                        new GalleryStyle(
+                                own.getColour(),
+                                Math.min(own.getOpacity(), opacity),
+                                own.getLineType()));
+            }
+        }
+        return faded;
+    }
+
     private List<Layer> sort(
             List<LineDetail> lines,
             List<AreaDetail> areas,

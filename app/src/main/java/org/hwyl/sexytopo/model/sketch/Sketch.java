@@ -72,6 +72,7 @@ public class Sketch extends Shape {
 
     // how to tell which gallery a new detail belongs to; not part of the sketch's saved state
     private Function<SketchDetail, String> layerResolver;
+    private Predicate<SketchDetail> editableFilter;
 
     private float crossSectionScale = DEFAULT_XSECTION_SCALE;
 
@@ -213,6 +214,14 @@ public class Sketch extends Shape {
      */
     public void setLayerResolver(Function<SketchDetail, String> layerResolver) {
         this.layerResolver = layerResolver;
+    }
+
+    /**
+     * Say which details may be picked out to be changed, as those of the gallery being drawn on.
+     * Without it, any of them may.
+     */
+    public void setEditableFilter(Predicate<SketchDetail> editableFilter) {
+        this.editableFilter = editableFilter;
     }
 
     private void assignLayer(SketchDetail detail) {
@@ -1251,6 +1260,24 @@ public class Sketch extends Shape {
     /** The nearest visible detail within delta of the point that passes the filter, or null. */
     public SketchDetail findNearestVisibleDetailWithin(
             Coord2D point, float delta, float viewScale, Predicate<SketchDetail> filter) {
+        return findNearest(point, delta, viewScale, filter, true);
+    }
+
+    /**
+     * The nearest visible detail within delta of the point, of any gallery, even one that is not
+     * being drawn on. For tools that move a detail from one gallery to another.
+     */
+    public SketchDetail findNearestVisibleDetailOfAnyGalleryWithin(
+            Coord2D point, float delta, float viewScale, Predicate<SketchDetail> filter) {
+        return findNearest(point, delta, viewScale, filter, false);
+    }
+
+    private SketchDetail findNearest(
+            Coord2D point,
+            float delta,
+            float viewScale,
+            Predicate<SketchDetail> filter,
+            boolean onlyEditable) {
 
         SketchDetail closest = null;
         float minDistance = Float.MAX_VALUE;
@@ -1259,7 +1286,8 @@ public class Sketch extends Shape {
             // a stroke still being drawn isn't part of the sketch yet
             if (detail == activePath
                     || !detail.couldBeVisibleAtScale(viewScale)
-                    || !filter.test(detail)) {
+                    || !filter.test(detail)
+                    || (onlyEditable && !isEditable(detail))) {
                 continue;
             }
             float distance = detail.getDistanceFrom(point);
@@ -1272,6 +1300,10 @@ public class Sketch extends Shape {
         return closest;
     }
 
+    private boolean isEditable(SketchDetail detail) {
+        return editableFilter == null || editableFilter.test(detail);
+    }
+
     /**
      * The area whose filled part covers this point, or null if there isn't one. Used by the eraser,
      * which needs to find an area the user has tapped the middle of — too far from the boundary for
@@ -1281,7 +1313,7 @@ public class Sketch extends Shape {
     public AreaDetail findAreaContaining(Coord2D point) {
         AreaDetail found = null;
         for (AreaDetail areaDetail : areaDetails) {
-            if (areaDetail.contains(point)) {
+            if (areaDetail.contains(point) && isEditable(areaDetail)) {
                 found = areaDetail;
             }
         }

@@ -33,6 +33,9 @@ public class CrossSectionActivity extends SketchActivity {
     /** The second station of a cross-section on a leg. Missing for one at a station. */
     public static final String EXTRA_TO_STATION_NAME = "crossSectionToStationName";
 
+    /** Which cross-section to open, as there can be several at one station or on one leg. */
+    public static final String EXTRA_DETAIL_ID = "crossSectionDetailId";
+
     // how much of its colour a chosen station button is tinted with
 
     private Station station;
@@ -76,10 +79,13 @@ public class CrossSectionActivity extends SketchActivity {
         Station toStation = toStationName == null ? null : survey.getStationByName(toStationName);
 
         parentSketch = getParentSketch(survey, projectionAbbreviation);
-        originalDetail =
-                toStation == null
-                        ? parentSketch.getCrossSectionDetail(station)
-                        : parentSketch.getCrossSectionDetail(station, toStation);
+        originalDetail = findDetailById(extras.getString(EXTRA_DETAIL_ID));
+        if (originalDetail == null) {
+            originalDetail =
+                    toStation == null
+                            ? parentSketch.getCrossSectionDetail(station)
+                            : parentSketch.getCrossSectionDetail(station, toStation);
+        }
         if (originalDetail == null) {
             finish();
             return;
@@ -236,6 +242,18 @@ public class CrossSectionActivity extends SketchActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private CrossSectionDetail findDetailById(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (CrossSectionDetail detail : parentSketch.getCrossSectionDetails()) {
+            if (id.equals(detail.getId())) {
+                return detail;
+            }
+        }
+        return null;
     }
 
     private void commitAndFinish() {

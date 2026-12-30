@@ -192,6 +192,10 @@ public abstract class SketchActivity extends SurveyEditorActivity
     // and what was in use before a button was kept on, to go back to when it is switched off
     private SketchMode railLatchBaseMode = SketchMode.CREATE;
     private SketchTool railLatchBaseTool = SketchTool.LINE;
+    // the tool that was in use when the cross-section tool was chosen, to go back to once a
+    // cross-section has been made
+    private SketchTool toolBeforeCrossSection = null;
+
     private final Map<SketchMode, SketchTool> lastToolInMode = new EnumMap<>(SketchMode.class);
 
     // the pop-up toolbars above the sketch toolbar; at most one is open at a time
@@ -1648,6 +1652,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
     private void selectSketchTool(SketchTool toSelect) {
 
+        SketchTool inUse = sketchView.getSketchTool();
+        if (toSelect == SketchTool.CROSS_SECTION && inUse != SketchTool.CROSS_SECTION) {
+            toolBeforeCrossSection = inUse;
+        }
+
         // zoom and info only last while their button is held or kept on
         if (toSelect != SketchTool.ZOOM
                 && toSelect != SketchTool.INFO
@@ -1708,6 +1717,25 @@ public abstract class SketchActivity extends SurveyEditorActivity
     @Override
     protected void invalidateView() {
         sketchView.invalidate();
+    }
+
+    /**
+     * A cross-section has been made. The cross-section tool is only for making one, so the tool
+     * that was in use before it is chosen again.
+     */
+    public void onCrossSectionCreated() {
+        if (sketchView.getSketchTool() != SketchTool.CROSS_SECTION) {
+            return;
+        }
+        SketchTool before = toolBeforeCrossSection;
+        boolean canGoBack =
+                before != null
+                        && before != SketchTool.CROSS_SECTION
+                        && before != SketchTool.ZOOM
+                        && before != SketchTool.INFO;
+        selectSketchTool(canGoBack ? before : SketchTool.LINE);
+        updateToolbarForMode();
+        invalidateView();
     }
 
     @Override

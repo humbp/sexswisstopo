@@ -53,6 +53,9 @@ class CrossSectionLayer {
 
         /** The view the layer is drawn on, for timing long presses and anchoring menus. */
         View getView();
+
+        /** A cross-section has been added to the sketch. */
+        void onCrossSectionCreated();
     }
 
     /** The part of a cross-section's mark on the plan that a finger is on. */
@@ -166,10 +169,10 @@ class CrossSectionLayer {
     private Coord2D pressAt = Coord2D.ORIGIN;
     private final Runnable longPressTimer = this::onLongPress;
 
-    // The cross-section last tapped, by name; it and its mark on the plan are highlighted
-    private String activeName = null;
+    // The cross-section last tapped, by id; it and its mark on the plan are highlighted
+    private String activeId = null;
 
-    // Where each cross-section's mark was last drawn, by name, for finding what a finger is on
+    // Where each cross-section's mark was last drawn, by id, for finding what a finger is on
     private final Map<String, DrawnSymbol> drawnSymbols = new LinkedHashMap<>();
 
     // The station and orientation a new cross-section is being made for, until it's placed
@@ -394,6 +397,7 @@ class CrossSectionLayer {
         Coord2D position = findPlaceBeside(onTheCut, anchor, stations);
         state.getSketch().addCrossSection(onTheCut.translate(position.minus(anchor)));
         host.invalidate();
+        host.onCrossSectionCreated();
     }
 
     /**
@@ -491,6 +495,7 @@ class CrossSectionLayer {
         if (toStation != null) {
             intent.putExtra(CrossSectionActivity.EXTRA_TO_STATION_NAME, toStation.getName());
         }
+        intent.putExtra(CrossSectionActivity.EXTRA_DETAIL_ID, detail.getId());
         Projection2D projectionType = state.getProjectionType();
         Projection2D parentProjection = projectionType == null ? Projection2D.PLAN : projectionType;
         intent.putExtra(CrossSectionActivity.EXTRA_PROJECTION, parentProjection.getAbbreviation());
@@ -544,8 +549,8 @@ class CrossSectionLayer {
             case MotionEvent.ACTION_DOWN:
                 Press pressed = findPress(onView);
                 if (pressed == null) {
-                    if (activeName != null) {
-                        activeName = null; // a touch elsewhere puts the highlight out
+                    if (activeId != null) {
+                        activeId = null; // a touch elsewhere puts the highlight out
                         host.invalidate();
                     }
                     return false;
@@ -611,7 +616,7 @@ class CrossSectionLayer {
 
     private void onTap(Press tapped) {
         CrossSectionDetail detail = tapped.frame != null ? tapped.frame : tapped.cut;
-        activeName = detail.getCrossSection().getName();
+        activeId = detail.getId();
         host.invalidate();
         if (tapped.frame != null) {
             launchEditor(tapped.frame);
@@ -633,7 +638,7 @@ class CrossSectionLayer {
         host.getView().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
 
         if (held.frame != null) {
-            activeName = held.frame.getCrossSection().getName();
+            activeId = held.frame.getId();
             beingMoved = held.frame;
             moveAnchorOnSurvey = viewport.toSurvey(held.onView);
             moveCurrentDelta = Coord2D.ORIGIN;
@@ -642,7 +647,7 @@ class CrossSectionLayer {
             return;
         }
 
-        boolean isActive = held.cut.getCrossSection().getName().equals(activeName);
+        boolean isActive = held.cut.getId().equals(activeId);
         if (!isActive) {
             return; // a mark must be tapped first, so that a pan can't move it by mistake
         }
@@ -695,12 +700,11 @@ class CrossSectionLayer {
                             return true;
                         case actionFlip:
                             float turned = (detail.getCrossSection().getAngle() + 180) % 360;
-                            state.getSketch()
-                                    .replaceCrossSectionDetail(detail, detail.withAngle(turned));
+                            replaceKeepingActive(detail, detail.withAngle(turned));
                             host.invalidate();
                             return true;
                         case actionDelete:
-                            activeName = null;
+                            activeId = null;
                             state.getSketch().deleteDetail(detail);
                             host.broadcastSurveyUpdated();
                             host.invalidate();
@@ -755,7 +759,7 @@ class CrossSectionLayer {
         }
         float tolerance = dpToPixels(SYMBOL_HIT_DP);
         for (CrossSectionDetail detail : state.getSketch().getCrossSectionDetails()) {
-            DrawnSymbol drawn = drawnSymbols.get(detail.getCrossSection().getName());
+            DrawnSymbol drawn = drawnSymbols.get(detail.getId());
             if (drawn == null) {
                 continue;
             }
@@ -830,8 +834,7 @@ class CrossSectionLayer {
 
             case MotionEvent.ACTION_UP:
                 if (previewWidth != null) {
-                    state.getSketch()
-                            .replaceCrossSectionDetail(beingResized, beingResized.withWidth(width));
+                    replaceKeepingActive(beingResized, beingResized.withWidth(width));
                 }
                 beingResized = null;
                 previewWidth = null;
@@ -845,6 +848,14 @@ class CrossSectionLayer {
                 state.endTemporaryTool();
                 host.invalidate();
                 return true;
+        }
+    }
+
+    /** Swaps a changed cross-section for the old one, which stays the active one if it was. */
+    private void replaceKeepingActive(CrossSectionDetail old, CrossSectionDetail replacement) {
+        state.getSketch().replaceCrossSectionDetail(old, replacement);
+        if (old.getId() != null && old.getId().equals(activeId)) {
+            activeId = replacement.getId();
         }
     }
 
@@ -904,6 +915,7 @@ class CrossSectionLayer {
 
         state.endTemporaryTool();
         host.invalidate();
+        host.onCrossSectionCreated();
 
         return true;
     }
@@ -944,7 +956,7 @@ class CrossSectionLayer {
                     beingMoved = null;
                     moveCurrentDelta = Coord2D.ORIGIN;
                     if (delta.x != 0 || delta.y != 0) {
-                        state.getSketch().replaceCrossSectionDetail(moved, moved.translate(delta));
+                        replaceKeepingActive(moved, moved.translate(delta));
                     }
                     host.invalidate();
                 }
@@ -1001,7 +1013,7 @@ class CrossSectionLayer {
                         previewAngle == null ? null : getRotationAngle(beingRotated, dx, dy);
                 if (newAngle != null) {
                     CrossSectionDetail rotated = beingRotated.withAngle(newAngle);
-                    state.getSketch().replaceCrossSectionDetail(beingRotated, rotated);
+                    replaceKeepingActive(beingRotated, rotated);
                 }
                 beingRotated = null;
                 rotateFingerOnView = null;
@@ -1044,8 +1056,7 @@ class CrossSectionLayer {
 
             case MotionEvent.ACTION_UP:
                 if (fraction != null && previewFraction != null) {
-                    state.getSketch()
-                            .replaceCrossSectionDetail(beingSlid, beingSlid.withFraction(fraction));
+                    replaceKeepingActive(beingSlid, beingSlid.withFraction(fraction));
                 }
                 beingSlid = null;
                 previewFraction = null;
@@ -1314,7 +1325,7 @@ class CrossSectionLayer {
                 sectionDetail.getCrossSection().getOrientation()
                         == CrossSection.Orientation.HORIZONTAL;
         Paint borderPaint = isHorizontal ? horizontalBorderPaint : verticalBorderPaint;
-        if (crossSection.getName().equals(activeName)) {
+        if (originalDetail.getId().equals(activeId)) {
             borderPaint = activeBorderPaint;
         }
         Paint handlePaint = isHorizontal ? horizontalHandlePaint : verticalHandlePaint;
@@ -1516,11 +1527,12 @@ class CrossSectionLayer {
 
     /** Draw the indicator at a station showing which way its cross-section faces, if it has one. */
     void drawIndicator(Canvas canvas, Station station, float x, float y, int alpha) {
-        CrossSectionDetail crossSectionDetail = state.getSketch().getCrossSectionDetail(station);
-        if (crossSectionDetail == null) {
-            return;
+        for (CrossSectionDetail detail : state.getSketch().getCrossSectionDetails()) {
+            CrossSection crossSection = detail.getCrossSection();
+            if (!crossSection.isOnLeg() && crossSection.getStation() == station) {
+                drawIndicator(canvas, detail, x, y, alpha);
+            }
         }
-        drawIndicator(canvas, crossSectionDetail, x, y, alpha);
     }
 
     private void drawIndicator(
@@ -1581,9 +1593,9 @@ class CrossSectionLayer {
                         dpToPixels(SYMBOL_ARM_DP),
                         dpToPixels(SYMBOL_HEAD_DP));
 
-        drawnSymbols.put(crossSection.getName(), new DrawnSymbol(symbol));
+        drawnSymbols.put(detail.getId(), new DrawnSymbol(symbol));
 
-        boolean isActive = crossSection.getName().equals(activeName);
+        boolean isActive = detail.getId().equals(activeId);
         if (isActive) {
             drawSymbolStrokes(canvas, symbol, haloPaint);
         }

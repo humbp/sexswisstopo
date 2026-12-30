@@ -4,6 +4,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.MotionEvent;
 import androidx.core.content.ContextCompat;
+import java.util.function.BiFunction;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 
@@ -27,15 +28,19 @@ class CutLineTool implements ToolHandler {
 
     private final ToolHost host;
     private final Listener listener;
+    // the compass bearing a section cut by a line would face, or null if it would cut nothing
+    private final BiFunction<Coord2D, Coord2D, Float> facingFinder;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private Coord2D start = null;
     private Coord2D end = null;
     private boolean isDragging = false;
 
-    CutLineTool(ToolHost host, Listener listener) {
+    CutLineTool(
+            ToolHost host, Listener listener, BiFunction<Coord2D, Coord2D, Float> facingFinder) {
         this.host = host;
         this.listener = listener;
+        this.facingFinder = facingFinder;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
     }
@@ -94,7 +99,6 @@ class CutLineTool implements ToolHandler {
         paint.setStrokeWidth(dpToPixels(STROKE_DP));
         canvas.drawLine(start.x, start.y, end.x, end.y, paint);
 
-        // the section faces to the right of the way the line was dragged
         Coord2D along = end.minus(start);
         float length = along.mag();
         if (length == 0) {
@@ -102,8 +106,17 @@ class CutLineTool implements ToolHandler {
         }
         float directionX = along.x / length;
         float directionY = along.y / length;
+
+        // The arrows point the way the section would look. Where the line cuts nothing yet, they
+        // are on the right of the way it was dragged.
         float facingX = -directionY;
         float facingY = directionX;
+        Float facing = facingFinder.apply(start, end);
+        if (facing != null) {
+            double radians = Math.toRadians(facing);
+            facingX = (float) Math.sin(radians);
+            facingY = (float) -Math.cos(radians);
+        }
         for (float fraction : new float[] {0.25f, 0.75f}) {
             float baseX = start.x + along.x * fraction;
             float baseY = start.y + along.y * fraction;

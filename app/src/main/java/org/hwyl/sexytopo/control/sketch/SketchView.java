@@ -115,7 +115,8 @@ public class SketchView extends View {
 
     private final MoveTool moveTool = new MoveTool(viewport, host);
     private final ZoomTool zoomTool = new ZoomTool(viewport, host);
-    private final CutLineTool cutLineTool = new CutLineTool(host, this::handleCutLine);
+    private final CutLineTool cutLineTool =
+            new CutLineTool(host, this::handleCutLine, this::findCutFacing);
     private final LineTool lineTool = new LineTool(viewport, state, host);
     private final AreaTool areaTool = new AreaTool(viewport, state, host);
     private final EraseTool eraseTool = new EraseTool(viewport, state, crossSections, host, false);
@@ -855,6 +856,11 @@ public class SketchView extends View {
         }
 
         @Override
+        public void onCrossSectionCreated() {
+            activity.onCrossSectionCreated();
+        }
+
+        @Override
         public void showToast(int stringId) {
             activity.showSimpleToast(stringId);
         }
@@ -1149,6 +1155,15 @@ public class SketchView extends View {
      * A line has been dragged across the plan with the cut tool: put a cross-section where it cuts
      * a station or a leg, facing the way it was dragged, ready to be placed with a tap.
      */
+    /** The compass bearing a section cut by a line would face, or null if it would cut nothing. */
+    private Float findCutFacing(Coord2D startOnView, Coord2D endOnView) {
+        if (state.getProjectionType() != Projection2D.PLAN) {
+            return null;
+        }
+        SketchSelector.Cut cut = selector.findCut(startOnView, endOnView);
+        return cut == null ? null : cut.angle;
+    }
+
     private void handleCutLine(Coord2D startOnView, Coord2D endOnView) {
         if (!getViewContext().canHaveLegCrossSections()
                 || state.getProjectionType() != Projection2D.PLAN) {

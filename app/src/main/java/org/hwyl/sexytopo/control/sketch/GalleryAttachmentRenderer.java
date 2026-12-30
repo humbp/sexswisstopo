@@ -9,21 +9,15 @@ import java.util.List;
 import java.util.Map;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Space;
-import org.hwyl.sexytopo.model.sketch.AreaDetail;
 import org.hwyl.sexytopo.model.sketch.GalleryUnderlay;
-import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.Sketch;
-import org.hwyl.sexytopo.model.sketch.SketchDetail;
-import org.hwyl.sexytopo.model.sketch.SymbolDetail;
-import org.hwyl.sexytopo.model.sketch.TextDetail;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
- * Shows which gallery each part of the drawing is tied to. Each gallery has a colour. Its stations
- * are ringed in it and its first station is named in it, and every line, area, symbol and text has
- * a fine line in the colour of its gallery to the station it is tied to. What is tied to no station
- * is marked by a grey cross.
+ * Shows the galleries of a survey, as the manage menu does: each gallery has a colour, its stations
+ * are ringed in it and its first station is named in it. The ties of the drawing to the galleries
+ * are not drawn.
  */
 class GalleryAttachmentRenderer {
 
@@ -37,17 +31,11 @@ class GalleryAttachmentRenderer {
         Color.rgb(240, 50, 230),
         Color.rgb(128, 128, 0)
     };
-    private static final int UNTIED_COLOUR = Color.rgb(120, 120, 120);
-    private static final float LINE_DP = 1.5f;
-    private static final float DOT_DP = 3.5f;
     private static final float RING_DP = 9;
     private static final float RING_STROKE_DP = 2.5f;
-    private static final float CROSS_DP = 5;
     private static final float TEXT_DP = 14;
 
     private final Viewport viewport;
-    private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -60,9 +48,6 @@ class GalleryAttachmentRenderer {
 
     GalleryAttachmentRenderer(Viewport viewport) {
         this.viewport = viewport;
-        linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(dpToPixels(LINE_DP));
-        dotPaint.setStyle(Paint.Style.FILL);
         ringPaint.setStyle(Paint.Style.STROKE);
         ringPaint.setStrokeWidth(dpToPixels(RING_STROKE_DP));
         textPaint.setFakeBoldText(true);
@@ -80,25 +65,6 @@ class GalleryAttachmentRenderer {
         sketchBeingDrawn = sketch;
         Map<Station, Coord2D> stations = space.getStationMap();
         drawStations(canvas, stations, alpha);
-
-        for (LineDetail line : sketch.getLineDetails()) {
-            List<Coord2D> path = line.getPath();
-            if (!path.isEmpty()) {
-                drawTie(canvas, survey, stations, line, path.get(path.size() / 2), alpha);
-            }
-        }
-        for (AreaDetail area : sketch.getAreaDetails()) {
-            List<Coord2D> outline = area.getOutline();
-            if (!outline.isEmpty()) {
-                drawTie(canvas, survey, stations, area, centreOf(outline), alpha);
-            }
-        }
-        for (SymbolDetail symbol : sketch.getSymbolDetails()) {
-            drawTie(canvas, survey, stations, symbol, symbol.getPosition(), alpha);
-        }
-        for (TextDetail text : sketch.getTextDetails()) {
-            drawTie(canvas, survey, stations, text, text.getPosition(), alpha);
-        }
     }
 
     /** Ring each station in the colour of its gallery, and name the galleries where they start. */
@@ -127,55 +93,8 @@ class GalleryAttachmentRenderer {
         }
     }
 
-    private void drawTie(
-            Canvas canvas,
-            Survey survey,
-            Map<Station, Coord2D> stations,
-            SketchDetail detail,
-            Coord2D where,
-            int alpha) {
-        Coord2D onView = viewport.toView(where);
-        String layer = detail.getLayer();
-        String gallery = layer == null ? null : stationGalleries.get(layer);
-        Station station = layer == null ? null : survey.getStationByName(layer);
-        Coord2D stationPosition = station == null ? null : stations.get(station);
-
-        if (gallery == null || stationPosition == null) {
-            drawUntied(canvas, onView, alpha);
-            return;
-        }
-        int colour = colourOf(gallery);
-        Coord2D stationOnView = viewport.toView(stationPosition);
-        linePaint.setColor(colour);
-        linePaint.setAlpha(alpha);
-        canvas.drawLine(onView.x, onView.y, stationOnView.x, stationOnView.y, linePaint);
-        dotPaint.setColor(colour);
-        dotPaint.setAlpha(alpha);
-        canvas.drawCircle(onView.x, onView.y, dpToPixels(DOT_DP), dotPaint);
-    }
-
-    private void drawUntied(Canvas canvas, Coord2D onView, int alpha) {
-        float half = dpToPixels(CROSS_DP);
-        linePaint.setColor(UNTIED_COLOUR);
-        linePaint.setAlpha(alpha);
-        canvas.drawLine(
-                onView.x - half, onView.y - half, onView.x + half, onView.y + half, linePaint);
-        canvas.drawLine(
-                onView.x - half, onView.y + half, onView.x + half, onView.y - half, linePaint);
-    }
-
     private int colourOf(String gallery) {
         int index = galleryNames.indexOf(gallery);
         return COLOURS[Math.max(index, 0) % COLOURS.length];
-    }
-
-    private static Coord2D centreOf(List<Coord2D> points) {
-        float x = 0;
-        float y = 0;
-        for (Coord2D point : points) {
-            x += point.x;
-            y += point.y;
-        }
-        return new Coord2D(x / points.size(), y / points.size());
     }
 }

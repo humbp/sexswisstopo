@@ -20,6 +20,8 @@ concurrency:
 jobs:
   scenarios:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 40
 
     steps:
@@ -56,6 +58,31 @@ jobs:
             mkdir -p scenario-shots
             adb pull /sdcard/Android/data/org.hwyl.sexytopo.sync/files/scenario-shots/. scenario-shots/ || true
             adb exec-out screencap -p > scenario-shots/zz-last-screen.png || true
+
+      - name: Show what failed
+        if: always()
+        run: |
+          find app/build -name 'TEST-*.xml' -print0 | xargs -0 -r grep -h -A12 -E '<failure|<error' | cut -c1-400 | head -80 || true
+
+      # The screenshots are also kept on a branch of their own, which can be read with git: the
+      # branch is replaced by each run, and a push made with this token starts no other workflow
+      - name: Publish the screenshots on a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -d scenario-shots ] && [ -n "$(ls -A scenario-shots)" ]; then
+            BRANCH="scenario-shots-$(echo "$GITHUB_REF_NAME" | tr '/' '-')"
+            cp -r scenario-shots "$RUNNER_TEMP/shots"
+            cd "$RUNNER_TEMP/shots"
+            git init -q
+            git checkout -q -b "$BRANCH"
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add .
+            git commit -q -m "Screenshots of $GITHUB_SHA"
+            git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+          fi
 
       - name: Keep the screenshots
         if: always()

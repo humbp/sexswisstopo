@@ -53,9 +53,7 @@ public class GalleryScenarioTest {
 
     @Rule
     public GrantPermissionRule permissions =
-            GrantPermissionRule.grant(
-                    "android.permission.ACCESS_COARSE_LOCATION",
-                    "android.permission.WRITE_EXTERNAL_STORAGE");
+            GrantPermissionRule.grant("android.permission.ACCESS_COARSE_LOCATION");
 
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private final Context context = instrumentation.getTargetContext();

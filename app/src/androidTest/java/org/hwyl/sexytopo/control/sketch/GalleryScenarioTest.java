@@ -15,7 +15,6 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.filters.LargeTest;
 import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner;
 import androidx.test.platform.app.InstrumentationRegistry;
-import androidx.test.rule.GrantPermissionRule;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -34,7 +33,6 @@ import org.hwyl.sexytopo.model.sketch.SketchTool;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.hwyl.sexytopo.testutils.BasicTestSurveyCreator;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -50,10 +48,6 @@ public class GalleryScenarioTest {
     private static final String SHOTS_FOLDER = "scenario-shots";
     private static final int DRAG_STEPS = 12;
     private static final int SETTLE_MILLISECONDS = 400;
-
-    @Rule
-    public GrantPermissionRule permissions =
-            GrantPermissionRule.grant("android.permission.ACCESS_COARSE_LOCATION");
 
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private final Context context = instrumentation.getTargetContext();

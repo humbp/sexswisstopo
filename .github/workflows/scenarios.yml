@@ -52,8 +52,11 @@ jobs:
           profile: pixel_c
           disable-animations: true
           script: |
+            adb shell settings put global hide_error_dialogs 1
             adb shell wm size 1600x2560
             adb shell wm density 320
+            sleep 20
+            adb shell input keyevent KEYCODE_HOME
             ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.hwyl.sexytopo.control.sketch.GalleryScenarioTest || echo "SCENARIOS_FAILED" > scenarios-failed.txt
             mkdir -p scenario-shots
             adb pull /sdcard/Android/data/org.hwyl.sexytopo.sync/files/scenario-shots/. scenario-shots/ || true

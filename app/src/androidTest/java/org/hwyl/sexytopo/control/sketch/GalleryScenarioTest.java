@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Instrumentation;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.SystemClock;
 import android.view.MotionEvent;
@@ -52,6 +53,9 @@ public class GalleryScenarioTest {
 
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private final Context context = instrumentation.getTargetContext();
+
+    // the screen being played on, brought back in front before each screenshot
+    private PlanActivity shown;
 
     /**
      * The app asks for Bluetooth the first time it starts, and the question would hide the screen
@@ -161,6 +165,7 @@ public class GalleryScenarioTest {
         AtomicReference<PlanActivity> found = new AtomicReference<>();
         scenario.onActivity(found::set);
         assertNotNull(found.get());
+        shown = found.get();
         instrumentation.waitForIdleSync();
         return found.get();
     }
@@ -273,7 +278,21 @@ public class GalleryScenarioTest {
 
     // ********** Looking **********
 
+    /** The app can open its Connect screen over the first one it starts: show the Plan again. */
+    private void bringToFront() {
+        if (shown == null) {
+            return;
+        }
+        instrumentation.runOnMainSync(
+                () -> {
+                    Intent intent = new Intent(shown, PlanActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                    shown.startActivity(intent);
+                });
+    }
+
     private void shoot(String name) throws IOException {
+        bringToFront();
         instrumentation.waitForIdleSync();
         SystemClock.sleep(SETTLE_MILLISECONDS);
         Bitmap bitmap = instrumentation.getUiAutomation().takeScreenshot();

@@ -93,4 +93,43 @@ public class GalleryUnderlayTest {
         Assert.assertNotNull(result);
         Assert.assertTrue(linesOf(result, LineType.UNDERLYING_WALL).isEmpty());
     }
+
+    private static GalleryUnderlay.Result crossingResult() {
+        Survey survey = crossingGalleries();
+        Sketch sketch = survey.getSketch(Projection2D.PLAN);
+        draw(sketch, 0, -1.5, 40, -1.5);
+        draw(sketch, 0, 1.5, 40, 1.5);
+        draw(sketch, 9, 10, 23, -4);
+        return GalleryUnderlay.compute(survey, Projection2D.PLAN.project(survey), sketch);
+    }
+
+    @Test
+    public void testDiagnosisResultExists() {
+        Assert.assertNotNull(crossingResult());
+    }
+
+    @Test
+    public void testDiagnosisAtLeastOneDashedRun() {
+        Assert.assertTrue(linesOf(crossingResult(), LineType.UNDERLYING_WALL).size() >= 1);
+    }
+
+    @Test
+    public void testDiagnosisAtMostOneDashedRun() {
+        Assert.assertTrue(linesOf(crossingResult(), LineType.UNDERLYING_WALL).size() <= 1);
+    }
+
+    @Test
+    public void testDiagnosisFiveLines() {
+        Assert.assertEquals(5, crossingResult().lines.size());
+    }
+
+    @Test
+    public void testDiagnosisThreeLines() {
+        Assert.assertEquals(3, crossingResult().lines.size());
+    }
+
+    @Test
+    public void testDiagnosisFourLines() {
+        Assert.assertEquals(4, crossingResult().lines.size());
+    }
 }

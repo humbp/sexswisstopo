@@ -119,6 +119,10 @@ public class SketchView extends View {
     private static final double FIT_FILL = 0.85;
 
     private MapLayer mapLayer;
+    private boolean movingMap;
+    private boolean draggingMap;
+    private float mapTouchX;
+    private float mapTouchY;
 
     // how far the view is turned, in degrees clockwise about its centre, and whether it was
     // turned to put the main gallery at the top
@@ -760,11 +764,76 @@ public class SketchView extends View {
         return handled;
     }
 
+    // ********** Moving the map **********
+
+    /**
+     * While the map is being moved, one finger drags the map and not the view, to line it up with
+     * the survey. Lifting the finger asks the activity whether to take the new place as the
+     * coordinates of the entrance.
+     */
+    public void setMovingMap(boolean moving) {
+        movingMap = moving;
+        draggingMap = false;
+        if (!moving && mapLayer != null) {
+            mapLayer.clearShift();
+        }
+        invalidate();
+    }
+
+    public boolean isMovingMap() {
+        return movingMap;
+    }
+
+    private boolean onMapMoveTouch(MotionEvent event) {
+        if (mapLayer == null) {
+            return true;
+        }
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mapTouchX = event.getX();
+                mapTouchY = event.getY();
+                draggingMap = true;
+                break;
+            case MotionEvent.ACTION_MOVE:
+                if (draggingMap) {
+                    float scale = viewport.getScale();
+                    mapLayer.addShift(
+                            (event.getX() - mapTouchX) / scale, (event.getY() - mapTouchY) / scale);
+                    mapTouchX = event.getX();
+                    mapTouchY = event.getY();
+                    invalidate();
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+                if (draggingMap && mapLayer.isShifted()) {
+                    activity.onMapShifted(mapLayer.getShiftX(), mapLayer.getShiftY());
+                }
+                draggingMap = false;
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                mapLayer.clearShift();
+                draggingMap = false;
+                invalidate();
+                break;
+            default:
+                break;
+        }
+        return true;
+    }
+
     // ********** Touch **********
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+
+        if (movingMap && event.getPointerCount() == 1) {
+            return onMapMoveTouch(event);
+        }
+        if (movingMap) {
+            // a second finger zooms or pans as usual, and the drag has to start again afterwards
+            draggingMap = false;
+        }
 
         // Reset per-touch flags at start of new touch sequence
         if (event.getAction() == MotionEvent.ACTION_DOWN) {

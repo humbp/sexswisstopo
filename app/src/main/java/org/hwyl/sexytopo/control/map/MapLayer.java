@@ -47,6 +47,10 @@ public class MapLayer {
     private Bitmap bitmap;
     private String requestedKey;
 
+    // how far the map has been dragged from where the coordinates put it, in plan metres
+    private float shiftX;
+    private float shiftY;
+
     public MapLayer(Context context, Viewport viewport, Host host) {
         this.viewport = viewport;
         this.host = host;
@@ -60,6 +64,29 @@ public class MapLayer {
     /** Forget a failure, so that the map is asked for again the next time it is drawn. */
     public void retry() {
         requestedKey = null;
+    }
+
+    /** Drags the map a little further, in metres of the plan. */
+    public void addShift(float x, float y) {
+        shiftX += x;
+        shiftY += y;
+    }
+
+    public float getShiftX() {
+        return shiftX;
+    }
+
+    public float getShiftY() {
+        return shiftY;
+    }
+
+    public boolean isShifted() {
+        return shiftX != 0 || shiftY != 0;
+    }
+
+    public void clearShift() {
+        shiftX = 0;
+        shiftY = 0;
     }
 
     /** Whether there is anything to place a map on: the survey needs coordinates. */
@@ -86,10 +113,10 @@ public class MapLayer {
         }
 
         destination.set(
-                toView(MapExtent.toPlanX(shownExtent.minEast, cave, origin), 0).x,
-                toView(0, MapExtent.toPlanY(shownExtent.maxNorth, cave, origin)).y,
-                toView(MapExtent.toPlanX(shownExtent.maxEast, cave, origin), 0).x,
-                toView(0, MapExtent.toPlanY(shownExtent.minNorth, cave, origin)).y);
+                toView(MapExtent.toPlanX(shownExtent.minEast, cave, origin) + shiftX, 0).x,
+                toView(0, MapExtent.toPlanY(shownExtent.maxNorth, cave, origin) + shiftY).y,
+                toView(MapExtent.toPlanX(shownExtent.maxEast, cave, origin) + shiftX, 0).x,
+                toView(0, MapExtent.toPlanY(shownExtent.minNorth, cave, origin) + shiftY).y);
         paint.setAlpha(Math.round(SketchPreferences.getMapOpacity() * 255 / 100f));
         canvas.drawBitmap(bitmap, null, destination, paint);
         drawCredit(canvas);

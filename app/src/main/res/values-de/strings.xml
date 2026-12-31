@@ -119,6 +119,12 @@
     <string name="kml_needs_coordinates">Koordinaten der ersten Station angeben, bevor für swisstopo exportiert wird</string>
     <string name="sketch_menu_map_opacity">Deckkraft der Karte …</string>
     <string name="map_opacity_title">Deckkraft der Karte</string>
+    <string name="sketch_view_map_move">Karte ausrichten</string>
+    <string name="map_move_hint">Die Karte ziehen, um sie an der Vermessung auszurichten</string>
+    <string name="map_move_plan_only">Die Karte lässt sich nur im Plan ausrichten</string>
+    <string name="map_move_title">Eingang korrigieren?</string>
+    <string name="map_move_message">Der Eingang wechselt von O %1$s, N %2$s zu O %3$s, N %4$s (%5$s m nach Osten, %6$s m nach Norden).</string>
+    <string name="map_move_apply">Korrigieren</string>
     <string name="map_credit">Karte: swisstopo</string>
     <string name="action_undo_edit">Korrektur rückgängig</string>
     <string name="action_redo_edit">Korrektur wiederholen</string>

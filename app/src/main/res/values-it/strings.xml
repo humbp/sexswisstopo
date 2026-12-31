@@ -119,6 +119,12 @@
     <string name="kml_needs_coordinates">Imposta le coordinate della prima stazione prima di esportare per swisstopo</string>
     <string name="sketch_menu_map_opacity">Opacità della carta…</string>
     <string name="map_opacity_title">Opacità della carta</string>
+    <string name="sketch_view_map_move">Allineare la carta</string>
+    <string name="map_move_hint">Trascina la carta per allinearla al rilievo</string>
+    <string name="map_move_plan_only">La carta si può allineare solo nella pianta</string>
+    <string name="map_move_title">Correggere l\'ingresso?</string>
+    <string name="map_move_message">L\'ingresso passa da E %1$s, N %2$s a E %3$s, N %4$s (%5$s m a est, %6$s m a nord).</string>
+    <string name="map_move_apply">Correggere</string>
     <string name="map_credit">Carta: swisstopo</string>
     <string name="action_undo_edit">Annulla correzione</string>
     <string name="action_redo_edit">Ripeti correzione</string>

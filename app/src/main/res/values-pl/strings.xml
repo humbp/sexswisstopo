@@ -119,6 +119,12 @@
     <string name="kml_needs_coordinates">Ustaw współrzędne pierwszej stacji przed eksportem do swisstopo</string>
     <string name="sketch_menu_map_opacity">Przezroczystość mapy…</string>
     <string name="map_opacity_title">Przezroczystość mapy</string>
+    <string name="sketch_view_map_move">Dopasuj mapę</string>
+    <string name="map_move_hint">Przeciągnij mapę, aby dopasować ją do pomiaru</string>
+    <string name="map_move_plan_only">Mapę można dopasować tylko w planie</string>
+    <string name="map_move_title">Poprawić wejście?</string>
+    <string name="map_move_message">Wejście przesuwa się z E %1$s, N %2$s do E %3$s, N %4$s (%5$s m na wschód, %6$s m na północ).</string>
+    <string name="map_move_apply">Popraw</string>
     <string name="map_credit">Mapa: swisstopo</string>
     <string name="action_undo_edit">Cofnij poprawkę</string>
     <string name="action_redo_edit">Ponów poprawkę</string>

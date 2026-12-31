@@ -59,6 +59,7 @@ import org.hwyl.sexytopo.control.map.InternetNotice;
 import org.hwyl.sexytopo.control.map.MapExtent;
 import org.hwyl.sexytopo.control.map.MapLayer;
 import org.hwyl.sexytopo.control.map.MapOpacityDialog;
+import org.hwyl.sexytopo.control.map.MapShiftDialog;
 import org.hwyl.sexytopo.control.map.TerrainLayer;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.sketch.CompassView;
@@ -88,6 +89,7 @@ import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.sketch.SketchMode;
 import org.hwyl.sexytopo.model.sketch.SketchTool;
 import org.hwyl.sexytopo.model.sketch.Symbol;
+import org.hwyl.sexytopo.model.survey.CaveCoordinates;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
@@ -587,6 +589,54 @@ public abstract class SketchActivity extends SurveyEditorActivity
         sketchView.reloadMap();
     }
 
+    /**
+     * Starts or stops lining the map up by hand: the map is dragged under the survey, and the shift
+     * becomes a correction of the coordinates of the entrance.
+     */
+    private void toggleMapMove() {
+        if (sketchView.isMovingMap()) {
+            sketchView.setMovingMap(false);
+            return;
+        }
+        if (getProjectionType() != Projection2D.PLAN) {
+            showSimpleToast(R.string.map_move_plan_only);
+            return;
+        }
+        if (!MapLayer.canShow(getSurvey())) {
+            showSimpleToast(R.string.map_needs_coordinates);
+            return;
+        }
+        if (!SketchPreferences.Toggle.SHOW_MAP.isOn()) {
+            setMapShown(true);
+        }
+        sketchView.setMovingMap(true);
+        showSimpleToast(R.string.map_move_hint);
+    }
+
+    /** The map was dragged, by this much in metres of the plan: ask whether to keep that. */
+    public void onMapShifted(float shiftX, float shiftY) {
+        CaveCoordinates old = getSurvey().getCoordinates();
+        if (old == null) {
+            sketchView.setMovingMap(false);
+            return;
+        }
+        // the map moved east and south by the shift, so the survey is that far west and north of
+        // where its coordinates put it
+        CaveCoordinates moved =
+                new CaveCoordinates(
+                        old.getEast() - shiftX, old.getNorth() + shiftY, old.getAltitude());
+        MapShiftDialog.show(
+                this,
+                old,
+                moved,
+                () -> {
+                    getSurvey().setCoordinates(moved);
+                    getSurvey().setSaved(false);
+                    sketchView.setMovingMap(false);
+                },
+                () -> sketchView.setMovingMap(false));
+    }
+
     /** Shows or hides the ground above the main gallery in the profiles. */
     private void setTerrainShown(boolean turningOn) {
         if (turningOn && !TerrainLayer.canShow(getSurvey())) {
@@ -836,6 +886,9 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 // ground above the cave
                 setTerrainShown(!SketchPreferences.Toggle.SHOW_TERRAIN.isOn());
             }
+            return true;
+        } else if (itemId == R.id.buttonViewMapMove) {
+            toggleMapMove();
             return true;
         } else if (itemId == R.id.buttonCentreView) {
             sketchView.centreViewOnActiveStation();

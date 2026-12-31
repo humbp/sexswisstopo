@@ -119,6 +119,12 @@
     <string name="kml_needs_coordinates">Définis les coordonnées de la première station avant d\'exporter pour swisstopo</string>
     <string name="sketch_menu_map_opacity">Opacité de la carte…</string>
     <string name="map_opacity_title">Opacité de la carte</string>
+    <string name="sketch_view_map_move">Recaler la carte</string>
+    <string name="map_move_hint">Fais glisser la carte pour la recaler sur la topo</string>
+    <string name="map_move_plan_only">La carte ne se recale que dans le plan</string>
+    <string name="map_move_title">Corriger l\'entrée ?</string>
+    <string name="map_move_message">L\'entrée passe de E %1$s, N %2$s à E %3$s, N %4$s (%5$s m vers l\'est, %6$s m vers le nord).</string>
+    <string name="map_move_apply">Corriger</string>
     <string name="map_credit">Carte : swisstopo</string>
     <string name="action_undo_edit">Annuler la correction</string>
     <string name="action_redo_edit">Rétablir la correction</string>

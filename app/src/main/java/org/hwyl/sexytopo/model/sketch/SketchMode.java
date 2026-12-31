@@ -56,7 +56,8 @@ public enum SketchMode {
                 R.id.buttonViewRotate,
                 R.id.buttonViewGlobal,
                 R.id.buttonViewObject,
-                R.id.buttonViewMap
+                R.id.buttonViewMap,
+                R.id.buttonViewMapMove
             }),
     SETTINGS(
             R.string.sketch_mode_settings,

@@ -134,6 +134,12 @@
     <string name="sketch_menu_map_opacity">Map opacity…</string>
     <string name="map_opacity_title">Map opacity</string>
     <string name="map_opacity_value" translatable="false">%1$d %%</string>
+    <string name="sketch_view_map_move">Line up the map</string>
+    <string name="map_move_hint">Drag the map to line it up with the survey</string>
+    <string name="map_move_plan_only">The map can only be lined up in the plan</string>
+    <string name="map_move_title">Correct the entrance?</string>
+    <string name="map_move_message">The entrance moves from E %1$s, N %2$s to E %3$s, N %4$s (%5$s m east, %6$s m north).</string>
+    <string name="map_move_apply">Correct</string>
     <string name="map_credit">Map: swisstopo</string>
     <string name="about_agn_logo" translatable="false">AGN logo</string>
     <string name="action_undo_edit">Undo correction</string>

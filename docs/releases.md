@@ -19,6 +19,11 @@
 - UIS symbols: pit, chimney, too tight, clay, moonmilk and debris redrawn after the UIS signs, and each symbol takes its UIS colour (speleothems yellow-orange, water blue, sand, clay and guano brown, air draught grey), which can still be changed by hand
 - Underlying walls: a wall of a gallery crossing under another is solid up to the walls of the gallery above, dashed between them and solid beyond, worked out from the walls drawn and following when galleries are moved
 - Correcting a reading in the table moves the drawing with the stations, and Undo Correction and Redo Correction in the Edit menu of the table take the correction back and make it again
+- Cave coordinates (Swiss grid) on the first station, from the Trip screen or the station menu
+- 1:10000 swisstopo map under the plan, in the layer 0.5 Carte, with an adjustable opacity; in the elevations the same button shows the ground above the main gallery as a curve; both are downloaded once after an internet warning and kept on the device
+- KML export of the walls, centre line and entrance for a GIS
+- The map can be lined up by hand (View menu, in the plan): drag it under the survey, and the shift becomes the correction of the entrance coordinates, after a confirmation
+- The Move menu is renamed View: move, rotate, whole survey, active gallery and background map; the active station is shown at the top left in a red outlined triangle; a latched side button is amber so it shows on the black theme
 - From Android 13 the app language can be set for SexyTopo alone in the system settings; the manual is also in German
 
 # 2026-12-14 1.16.4

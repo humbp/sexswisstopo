@@ -71,6 +71,10 @@ public final class GalleryUnderlay {
     private static final float MIN_GHOST_RUN = 1.0f;
     // a line whose ends are this close, in metres, is a closed shape, not part of a passage
     private static final float CLOSED_LOOP_GAP = 0.5f;
+    // how far apart, in metres, a wall is looked at for the galleries above it
+    private static final float SAMPLE_STEP = 0.5f;
+    private static final int MAX_SAMPLES_PER_SEGMENT = 200;
+    private static final float EDGE = 1e-5f;
     // for the second gallery down and below: the first keeps the colour of its walls
     private static final Colour[] STACK_COLOURS = {
         Colour.MAGENTA, Colour.GREEN, Colour.BLUE, Colour.ORANGE
@@ -117,6 +121,8 @@ public final class GalleryUnderlay {
 
     private static final class Wall {
         final Gallery owner;
+        // the points of the wall with those added where it crosses the walls of a gallery above
+        List<Coord2D> points;
         boolean[] under;
         boolean[] ghostUnder;
         List<Coord2D> basePoints;
@@ -584,25 +590,99 @@ public final class GalleryUnderlay {
         }
     }
 
+    /**
+     * Works out which stretches of a wall run beneath a gallery above it. A wall is under such a
+     * gallery from where it crosses one drawn wall of the gallery to where it crosses the next, so
+     * it is solid up to the gallery, dashed across it and solid again beyond. The walls are those
+     * of the gallery as it is drawn, wherever it has been moved to.
+     */
     private Wall analyseWall(LineDetail line, Gallery owner) {
         List<Coord2D> path = line.getPath();
         Wall wall = new Wall(owner);
-        wall.under = new boolean[path.size()];
+
+        // the galleries above it, looked for along the wall and not only at its points
+        List<Gallery> above = new ArrayList<>();
         for (int i = 0; i < path.size(); i++) {
-            List<Gallery> above = coveredBy(owner, path.get(i), true);
-            wall.under[i] = !above.isEmpty();
-            for (Gallery gallery : above) {
-                join(owner, gallery);
+            addAll(above, coveredBy(owner, path.get(i), true));
+            if (i + 1 < path.size()) {
+                Coord2D a = path.get(i);
+                Coord2D b = path.get(i + 1);
+                float length = (float) Math.hypot(b.x - a.x, b.y - a.y);
+                int steps = Math.min(MAX_SAMPLES_PER_SEGMENT, (int) (length / SAMPLE_STEP));
+                for (int step = 1; step < steps; step++) {
+                    float t = step / (float) steps;
+                    Coord2D at = new Coord2D(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y));
+                    addAll(above, coveredBy(owner, at, true));
+                }
+            }
+        }
+
+        List<Coord2D> points = new ArrayList<>();
+        List<Boolean> flags = new ArrayList<>();
+        boolean[] inside = new boolean[above.size()];
+        boolean[] used = new boolean[above.size()];
+        List<Gallery> coveringStart = coveredBy(owner, path.get(0), true);
+        for (int k = 0; k < inside.length; k++) {
+            inside[k] = coveringStart.contains(above.get(k));
+        }
+
+        points.add(path.get(0));
+        for (int i = 0; i + 1 < path.size(); i++) {
+            Coord2D a = path.get(i);
+            Coord2D b = path.get(i + 1);
+            List<float[]> crossings = new ArrayList<>();
+            for (int k = 0; k < inside.length; k++) {
+                for (float t : crossingsWith(a, b, above.get(k).borders)) {
+                    crossings.add(new float[] {t, k});
+                }
+            }
+            Collections.sort(crossings, (x, y) -> Float.compare(x[0], y[0]));
+
+            List<Integer> atEnd = new ArrayList<>();
+            float last = 0;
+            for (float[] crossing : crossings) {
+                int k = (int) crossing[1];
+                if (crossing[0] > 1 - EDGE) {
+                    atEnd.add(k);
+                    continue;
+                }
+                if (crossing[0] > last + EDGE) {
+                    markUsed(inside, used);
+                    flags.add(anyOf(inside));
+                    points.add(
+                            new Coord2D(
+                                    a.x + crossing[0] * (b.x - a.x),
+                                    a.y + crossing[0] * (b.y - a.y)));
+                    last = crossing[0];
+                }
+                inside[k] = !inside[k];
+            }
+            markUsed(inside, used);
+            flags.add(anyOf(inside));
+            points.add(b);
+            for (int k : atEnd) {
+                inside[k] = !inside[k];
+            }
+        }
+
+        wall.points = points;
+        wall.under = new boolean[points.size()];
+        for (int i = 0; i < flags.size(); i++) {
+            wall.under[i] = flags.get(i);
+        }
+        for (int k = 0; k < used.length; k++) {
+            if (used[k]) {
+                join(owner, above.get(k));
             }
         }
 
         boolean isMoved = owner.offset.x != 0 || owner.offset.y != 0;
         if (isMoved) {
             wall.basePoints = new ArrayList<>();
-            wall.ghostUnder = new boolean[path.size()];
+            wall.ghostUnder = new boolean[points.size()];
             Coord2D start = owner.segments.isEmpty() ? null : owner.segments.get(0).a;
-            for (int i = 0; i < path.size(); i++) {
-                Coord2D base = path.get(i).minus(owner.offset);
+            for (int i = 0; i < points.size(); i++) {
+                Coord2D base = points.get(i).minus(owner.offset);
                 wall.basePoints.add(base);
                 wall.ghostUnder[i] =
                         start != null
@@ -610,6 +690,60 @@ public final class GalleryUnderlay {
             }
         }
         return wall;
+    }
+
+    private static void addAll(List<Gallery> galleries, List<Gallery> more) {
+        for (Gallery gallery : more) {
+            if (!galleries.contains(gallery)) {
+                galleries.add(gallery);
+            }
+        }
+    }
+
+    private static boolean anyOf(boolean[] flags) {
+        for (boolean flag : flags) {
+            if (flag) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void markUsed(boolean[] inside, boolean[] used) {
+        for (int k = 0; k < inside.length; k++) {
+            used[k] = used[k] || inside[k];
+        }
+    }
+
+    /**
+     * How far along the segment from a to b, from 0 to 1, it crosses the walls drawn. A crossing at
+     * the very start is left to the segment before, and one at the very end of a wall to the wall's
+     * next segment, so that a crossing at a corner is counted once.
+     */
+    private static List<Float> crossingsWith(Coord2D a, Coord2D b, List<List<Coord2D>> borders) {
+        List<Float> found = new ArrayList<>();
+        float rx = b.x - a.x;
+        float ry = b.y - a.y;
+        for (List<Coord2D> border : borders) {
+            for (int i = 0; i + 1 < border.size(); i++) {
+                Coord2D c = border.get(i);
+                Coord2D d = border.get(i + 1);
+                float sx = d.x - c.x;
+                float sy = d.y - c.y;
+                float denominator = rx * sy - ry * sx;
+                if (Math.abs(denominator) < 1e-9f) {
+                    continue;
+                }
+                float cx = c.x - a.x;
+                float cy = c.y - a.y;
+                float t = (cx * sy - cy * sx) / denominator;
+                float u = (cx * ry - cy * rx) / denominator;
+                if (t > 0 && t <= 1 && u >= 0 && u < 1) {
+                    found.add(t);
+                }
+            }
+        }
+        return found;
     }
 
     /** The runs of a line that are alike in whether they're flagged, sharing their end points. */
@@ -645,7 +779,7 @@ public final class GalleryUnderlay {
             return;
         }
         Colour colour = wallColour(wall.owner);
-        for (Run run : runsOf(line.getPath(), wall.under)) {
+        for (Run run : runsOf(wall.points, wall.under)) {
             if (run.flagged) {
                 lines.add(
                         withLayerOf(

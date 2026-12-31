@@ -224,6 +224,37 @@ public enum Symbol {
         return isDirectional;
     }
 
+    /**
+     * The colour the UIS list draws this kind of feature in: yellow for the formations, blue for
+     * water, brown for sediments and guano, grey for the draught, black for the rest. It is where a
+     * symbol starts, and the person can change it.
+     */
+    public Colour getUisColour() {
+        switch (this) {
+            case STALACTITE:
+            case STALAGMITE:
+            case COLUMN:
+            case CURTAIN:
+            case STRAWS:
+            case HELICTITES:
+            case CRYSTALS:
+            case GOUR:
+            case FLOWSTONE:
+            case MOONMILK:
+                return Colour.ORANGE;
+            case WATER_FLOW:
+                return Colour.BLUE;
+            case SAND:
+            case CLAY:
+            case GUANO:
+                return Colour.BROWN;
+            case AIR_DRAUGHT:
+                return Colour.GREY;
+            default:
+                return Colour.BLACK;
+        }
+    }
+
     public AutoColour getAutoColour() {
         if (this == WATER_FLOW) {
             return AutoColour.WATER;

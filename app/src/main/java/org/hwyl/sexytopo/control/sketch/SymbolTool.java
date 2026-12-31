@@ -5,6 +5,7 @@ import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.geometry.Space2DUtils;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
+import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.Symbol;
 
 /**
@@ -18,6 +19,7 @@ class SymbolTool implements ToolHandler {
     private final ToolHost host;
 
     private Symbol symbol = Symbol.getDefault();
+    private boolean usesBrushColour = false;
 
     // where the press started, to place the symbol and, for a directional one, to point it from
     private Coord2D actionDownPointOnView = Coord2D.ORIGIN;
@@ -30,6 +32,18 @@ class SymbolTool implements ToolHandler {
 
     void setSymbol(Symbol symbol) {
         this.symbol = symbol;
+        // a symbol starts in its UIS colour, until another colour is picked
+        this.usesBrushColour = false;
+    }
+
+    /** Draws the symbols in the colour of the brush, as the person has picked one. */
+    void useBrushColour() {
+        usesBrushColour = true;
+    }
+
+    /** The colour the next symbol is drawn in. */
+    Colour getColour() {
+        return usesBrushColour ? state.getColour() : symbol.getUisColour();
     }
 
     @Override
@@ -53,8 +67,7 @@ class SymbolTool implements ToolHandler {
                             Space2DUtils.getAngleBetween(actionDownPointOnView, touchPointOnView);
                     angle = Space2DUtils.adjustAngle(angle, -90);
                     Coord2D firstTouch = viewport.toSurvey(actionDownPointOnView);
-                    state.getSketch()
-                            .addSymbolDetail(firstTouch, symbol, state.getColour(), size, angle);
+                    state.getSketch().addSymbolDetail(firstTouch, symbol, getColour(), size, angle);
                     float distance =
                             Space2DUtils.getDistance(actionDownPointOnView, touchPointOnView);
                     if (distance < 5) {
@@ -62,8 +75,7 @@ class SymbolTool implements ToolHandler {
                     }
                 } else {
                     state.getSketch()
-                            .addSymbolDetail(
-                                    touchPointOnSurvey, symbol, state.getColour(), size, 0);
+                            .addSymbolDetail(touchPointOnSurvey, symbol, getColour(), size, 0);
                 }
                 host.invalidate();
                 return true;

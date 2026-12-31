@@ -35,6 +35,7 @@ import org.hwyl.sexytopo.model.sketch.ActiveGallery;
 import org.hwyl.sexytopo.model.sketch.AreaDetail;
 import org.hwyl.sexytopo.model.sketch.AreaType;
 import org.hwyl.sexytopo.model.sketch.BrushColour;
+import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.CrossSection;
 import org.hwyl.sexytopo.model.sketch.CrossSectionDetail;
 import org.hwyl.sexytopo.model.sketch.GalleryLayout;
@@ -382,6 +383,12 @@ public class SketchView extends View {
 
     public void setBrushColour(BrushColour brushColour) {
         state.setColour(brushColour.getColour());
+        symbolTool.useBrushColour();
+    }
+
+    /** The colour the symbols are drawn in now: their own, or the one picked since. */
+    public Colour getSymbolColour() {
+        return symbolTool.getColour();
     }
 
     public void setLineType(LineType lineType) {

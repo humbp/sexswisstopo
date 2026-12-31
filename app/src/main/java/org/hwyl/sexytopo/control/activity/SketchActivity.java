@@ -1423,7 +1423,12 @@ public abstract class SketchActivity extends SurveyEditorActivity
         if (usesColour) {
             GradientDrawable swatch = new GradientDrawable();
             swatch.setShape(GradientDrawable.OVAL);
-            swatch.setColor(SketchPreferences.getSelectedBrushColour().getColour().intValue);
+            Colour shown =
+                    tool == SketchTool.SYMBOL
+                            ? sketchView.getSymbolColour()
+                            : SketchPreferences.getSelectedBrushColour().getColour();
+            swatch.setColor(shown.intValue);
+            highlightBrushColour(shown);
             swatch.setStroke(
                     Math.round(3 * getResources().getDisplayMetrics().density),
                     ContextCompat.getColor(this, R.color.modeTileText));
@@ -1833,11 +1838,16 @@ public abstract class SketchActivity extends SurveyEditorActivity
 
         SketchPreferences.setSelectedBrushColour(toSelect);
         sketchView.setBrushColour(toSelect);
+        highlightBrushColour(toSelect.getColour());
+        updateFloatingControls();
+    }
 
+    /** Rings the colour button of the colour in use, if it is one of the brush colours. */
+    private void highlightBrushColour(Colour inUse) {
         for (BrushColour brushColour : BrushColour.values()) {
 
             View button = findViewById(brushColour.getId());
-            if (brushColour == toSelect) {
+            if (brushColour.getColour() == inUse) {
                 button.getBackground()
                         .setColorFilter(buttonHighlightColour, PorterDuff.Mode.SRC_ATOP);
                 button.invalidate();
@@ -1845,7 +1855,6 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 button.getBackground().clearColorFilter();
             }
         }
-        updateFloatingControls();
     }
 
     @Override

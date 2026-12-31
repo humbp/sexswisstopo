@@ -50,11 +50,12 @@ public class GalleryScenarioTest {
     private static final String SHOTS_FOLDER = "scenario-shots";
     private static final int DRAG_STEPS = 12;
     private static final int SETTLE_MILLISECONDS = 400;
+    private static final int START_MILLISECONDS = 2500;
 
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private final Context context = instrumentation.getTargetContext();
 
-    // the screen being played on, brought back in front before each screenshot
+    // the screen being played on
     private PlanActivity shown;
 
     /**
@@ -161,12 +162,23 @@ public class GalleryScenarioTest {
         instrumentation.waitForIdleSync();
     }
 
+    /**
+     * The screen once it has started. The app can open its Connect screen over the first one it
+     * starts, so the Plan is brought to the front again, once, before anything is touched: doing it
+     * later would put the tools back as they were at the start.
+     */
     private PlanActivity getActivity(ActivityScenario<PlanActivity> scenario) {
+        instrumentation.waitForIdleSync();
+        SystemClock.sleep(START_MILLISECONDS);
         AtomicReference<PlanActivity> found = new AtomicReference<>();
         scenario.onActivity(found::set);
         assertNotNull(found.get());
         shown = found.get();
+        bringToFront();
         instrumentation.waitForIdleSync();
+        SystemClock.sleep(SETTLE_MILLISECONDS);
+        scenario.onActivity(found::set);
+        shown = found.get();
         return found.get();
     }
 
@@ -292,7 +304,6 @@ public class GalleryScenarioTest {
     }
 
     private void shoot(String name) throws IOException {
-        bringToFront();
         instrumentation.waitForIdleSync();
         SystemClock.sleep(SETTLE_MILLISECONDS);
         Bitmap bitmap = instrumentation.getUiAutomation().takeScreenshot();

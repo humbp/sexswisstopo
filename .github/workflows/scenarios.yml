@@ -1,6 +1,6 @@
 name: Scenarios on a tablet
 
-# Plays the scenarios of app/src/androidTest/.../GalleryScenarioTest on an emulated tablet held
+# Plays the scenarios of app/src/androidTest/.../PlanScenarioTest on an emulated tablet held
 # upright, and keeps the screenshot taken after each step, so that how the Plan screen looks can
 # be checked without a tablet at hand. Started by hand, and by a push that changes the app.
 
@@ -57,7 +57,7 @@ jobs:
             adb shell wm density 320
             sleep 20
             adb shell input keyevent KEYCODE_HOME
-            ./gradlew connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true -Pandroid.testInstrumentationRunnerArguments.class=org.hwyl.sexytopo.control.sketch.GalleryScenarioTest || echo "SCENARIOS_FAILED" > scenarios-failed.txt
+            ./gradlew connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true -Pandroid.testInstrumentationRunnerArguments.class=org.hwyl.sexytopo.control.sketch.PlanScenarioTest || echo "SCENARIOS_FAILED" > scenarios-failed.txt
             mkdir -p scenario-shots
             adb pull /sdcard/Android/data/org.hwyl.sexytopo.sync/files/scenario-shots/. scenario-shots/ || true
             adb exec-out screencap -p > scenario-shots/zz-last-screen.png || true

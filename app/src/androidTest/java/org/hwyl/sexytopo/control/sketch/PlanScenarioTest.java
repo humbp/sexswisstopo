@@ -19,6 +19,8 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.SurveyManager;
@@ -26,11 +28,15 @@ import org.hwyl.sexytopo.control.activity.PlanActivity;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Projection2D;
 import org.hwyl.sexytopo.model.geometry.Space;
+import org.hwyl.sexytopo.model.sketch.AreaDetail;
+import org.hwyl.sexytopo.model.sketch.AreaType;
 import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.LineDetail;
 import org.hwyl.sexytopo.model.sketch.LineType;
 import org.hwyl.sexytopo.model.sketch.Sketch;
 import org.hwyl.sexytopo.model.sketch.SketchTool;
+import org.hwyl.sexytopo.model.sketch.Symbol;
+import org.hwyl.sexytopo.model.sketch.SymbolDetail;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.hwyl.sexytopo.testutils.BasicTestSurveyCreator;
@@ -45,7 +51,7 @@ import org.junit.runner.RunWith;
  */
 @LargeTest
 @RunWith(AndroidJUnit4ClassRunner.class)
-public class GalleryScenarioTest {
+public class PlanScenarioTest {
 
     private static final String SHOTS_FOLDER = "scenario-shots";
     private static final int DRAG_STEPS = 12;
@@ -150,6 +156,84 @@ public class GalleryScenarioTest {
         }
     }
 
+    @Test
+    public void modifyTakesTheWallBeforeTheAreaUnderIt() throws Exception {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+
+        try (ActivityScenario<PlanActivity> scenario =
+                ActivityScenario.launch(PlanActivity.class)) {
+            PlanActivity activity = getActivity(scenario);
+            survey.setActiveStation(survey.getStationByName("2"));
+            showSurvey(activity, survey);
+            SketchView view = activity.findViewById(R.id.sketchView);
+            Sketch sketch = activity.getSketch();
+
+            frame(view, survey, "1", "4");
+            instrumentation.runOnMainSync(
+                    () -> {
+                        drawWall(sketch, survey, -1f, 0f, "1", "4");
+                        sketch.addAreaDetail(areaAround(wallMiddle(survey), 3f));
+                    });
+            shoot("20-wall-over-area");
+
+            Coord2D wallBefore = firstPointOfWall(sketch);
+            List<Coord2D> areaBefore = new ArrayList<>(sketch.getAreaDetails().get(0).getOutline());
+
+            instrumentation.runOnMainSync(() -> view.setSketchTool(SketchTool.TRANSFORM_MOVE));
+            Coord2D middle = toScreen(view, wallMiddle(survey));
+            tapAt(view, middle);
+            shoot("21-wall-picked");
+            dragFrom(view, middle, 140f, 0f);
+            shoot("22-wall-moved");
+
+            Coord2D wallAfter = firstPointOfWall(sketch);
+            assertTrue("the wall moved", Math.abs(wallAfter.x - wallBefore.x) > 0.5f);
+            assertEquals(
+                    "the area stayed", areaBefore, sketch.getAreaDetails().get(0).getOutline());
+        }
+    }
+
+    @Test
+    public void reshapeTakesTheWallAndLeavesTheSymbolOnIt() throws Exception {
+        Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
+
+        try (ActivityScenario<PlanActivity> scenario =
+                ActivityScenario.launch(PlanActivity.class)) {
+            PlanActivity activity = getActivity(scenario);
+            survey.setActiveStation(survey.getStationByName("2"));
+            showSurvey(activity, survey);
+            SketchView view = activity.findViewById(R.id.sketchView);
+            Sketch sketch = activity.getSketch();
+
+            frame(view, survey, "1", "4");
+            instrumentation.runOnMainSync(
+                    () -> {
+                        drawWall(sketch, survey, -1f, 0f, "1", "4");
+                        sketch.addSymbolDetail(
+                                wallMiddle(survey), Symbol.getDefault(), Colour.BLACK, 1f, 0f);
+                    });
+            shoot("30-wall-with-symbol");
+
+            Coord2D symbolBefore = sketch.getSymbolDetails().get(0).getPosition();
+
+            instrumentation.runOnMainSync(() -> view.setSketchTool(SketchTool.RESHAPE));
+            Coord2D middle = toScreen(view, wallMiddle(survey));
+            tapAt(view, middle);
+            shoot("31-wall-picked-to-reshape");
+            dragFrom(view, middle, 140f, 0f);
+            shoot("32-wall-reshaped");
+
+            float widest = 0;
+            Coord2D start = firstPointOfWall(sketch);
+            for (Coord2D point : wall(sketch).getPath()) {
+                widest = Math.max(widest, Math.abs(point.x - start.x));
+            }
+            assertTrue("the wall was bent", widest > 0.5f);
+            SymbolDetail symbol = sketch.getSymbolDetails().get(0);
+            assertEquals("the symbol stayed", symbolBefore, symbol.getPosition());
+        }
+    }
+
     // ********** Setting up **********
 
     /** The activity starts with a survey of its own: put the test's in its place. */
@@ -224,6 +308,41 @@ public class GalleryScenarioTest {
         sketch.finishPath();
     }
 
+    /** The middle of the wall drawn a metre west of the trunk, between stations 1 and 4. */
+    private static Coord2D wallMiddle(Survey survey) {
+        Coord2D a = positionOf(survey, "1");
+        Coord2D b = positionOf(survey, "4");
+        return new Coord2D((a.x + b.x) / 2 - 1f, (a.y + b.y) / 2);
+    }
+
+    private static AreaDetail areaAround(Coord2D centre, float half) {
+        List<Coord2D> outline = new ArrayList<>();
+        outline.add(new Coord2D(centre.x - half, centre.y - half));
+        outline.add(new Coord2D(centre.x + half, centre.y - half));
+        outline.add(new Coord2D(centre.x + half, centre.y + half));
+        outline.add(new Coord2D(centre.x - half, centre.y + half));
+        return new AreaDetail(outline, AreaType.WATER, Colour.YELLOW);
+    }
+
+    private static LineDetail wall(Sketch sketch) {
+        for (LineDetail line : sketch.getLineDetails()) {
+            if (line.getLineType().isWall()) {
+                return line;
+            }
+        }
+        throw new AssertionError("no wall");
+    }
+
+    private static Coord2D firstPointOfWall(Sketch sketch) {
+        return wall(sketch).getPath().get(0);
+    }
+
+    private Coord2D toScreen(SketchView view, Coord2D point) {
+        AtomicReference<Coord2D> found = new AtomicReference<>();
+        instrumentation.runOnMainSync(() -> found.set(view.viewport.toView(point)));
+        return found.get();
+    }
+
     private static int countWalls(Sketch sketch) {
         int count = 0;
         for (LineDetail line : sketch.getLineDetails()) {
@@ -251,7 +370,10 @@ public class GalleryScenarioTest {
     }
 
     private void tap(SketchView view, Survey survey, String stationName) {
-        Coord2D point = onScreen(view, survey, stationName);
+        tapAt(view, onScreen(view, survey, stationName));
+    }
+
+    private void tapAt(SketchView view, Coord2D point) {
         long down = SystemClock.uptimeMillis();
         send(view, down, down, MotionEvent.ACTION_DOWN, point.x, point.y);
         send(view, down, down + 60, MotionEvent.ACTION_UP, point.x, point.y);
@@ -259,7 +381,10 @@ public class GalleryScenarioTest {
     }
 
     private void drag(SketchView view, Survey survey, String stationName, float dx, float dy) {
-        Coord2D point = onScreen(view, survey, stationName);
+        dragFrom(view, onScreen(view, survey, stationName), dx, dy);
+    }
+
+    private void dragFrom(SketchView view, Coord2D point, float dx, float dy) {
         long down = SystemClock.uptimeMillis();
         send(view, down, down, MotionEvent.ACTION_DOWN, point.x, point.y);
         for (int step = 1; step <= DRAG_STEPS; step++) {

@@ -1,6 +1,6 @@
 # Unreleased
 - Fix SVG export failing on Android 13 and older (#365)
-- Fork build with a red theme, its own signing key and French menu names (Télémètre, Développement)
+- Fork build made for the AGN, with a black theme, the AGN logo as app icon and in the About screen, credit to SexyTopo and its authors, its own signing key and French menu names (Télémètre, Développement)
 - Two tablets can survey together over Bluetooth: the one paired with an instrument is the master and always has priority, the other draws, and the sketches and survey stay in sync automatically
 - Bluetooth debug log, to help trace problems with instrument connections (shareable from the system log)
 - Cross-sections on a leg: made from the long-press menu of a leg, a cut line dragged on the drawing, or a station; the section editor shows the upstream station, the downstream one, both or neither

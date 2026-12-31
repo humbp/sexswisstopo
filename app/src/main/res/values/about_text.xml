@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="aboutText">
+<b>SexyTopo AGN</b>\n
+A fork of SexyTopo made for the AGN. Credit goes to SexyTopo and its authors, below: all of the survey and sketch software is theirs, and this version adds to it under the same licence.\n\n
+
 <b>Authors</b>\n
 • SexyTopo is written and maintained by Rich Smith (rls@hwyl.org), copyright 2025\n
 • Additional code by: Dan Workman, Phil Underwood, Siwei Tian, Olly Legg, Michael Glazer, Thomas Holder, Damian Ivereigh, Andrew Atkinson\n

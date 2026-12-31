@@ -69,7 +69,7 @@ public class TerrainLoader {
             connection.setConnectTimeout(TIMEOUT_MILLIS);
             connection.setReadTimeout(TIMEOUT_MILLIS);
             int status = connection.getResponseCode();
-            if (status != HttpURLConnection.HTTP_OK) {
+            if (status < 200 || status > 299) {
                 throw new IOException("HTTP " + status);
             }
             try (InputStream in = connection.getInputStream()) {

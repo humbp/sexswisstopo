@@ -13,6 +13,20 @@ public class SwissGridTest {
     }
 
     @Test
+    public void testFromLatitudeAndLongitudeToTheGrid() {
+        Assert.assertEquals(2600000, SwissGrid.toEast(46.9510827861, 7.4386324175), 1);
+        Assert.assertEquals(1200000, SwissGrid.toNorth(46.9510827861, 7.4386324175), 1);
+    }
+
+    @Test
+    public void testGridAndDegreesGoBothWays() {
+        double latitude = SwissGrid.toLatitude(2650000, 1150000);
+        double longitude = SwissGrid.toLongitude(2650000, 1150000);
+        Assert.assertEquals(2650000, SwissGrid.toEast(latitude, longitude), 5);
+        Assert.assertEquals(1150000, SwissGrid.toNorth(latitude, longitude), 5);
+    }
+
+    @Test
     public void testNorthIsFurtherNorthAndEastFurtherEast() {
         Assert.assertTrue(
                 SwissGrid.toLatitude(2600000, 1201000) > SwissGrid.toLatitude(2600000, 1200000));

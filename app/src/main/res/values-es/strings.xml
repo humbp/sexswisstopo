@@ -125,6 +125,27 @@
     <string name="map_move_title">¿Corregir la entrada?</string>
     <string name="map_move_message">La entrada pasa de E %1$s, N %2$s a E %3$s, N %4$s (%5$s m al este, %6$s m al norte).</string>
     <string name="map_move_apply">Corregir</string>
+    <string name="coordinates_from_gps">Importar del GPS</string>
+    <string name="coordinates_from_map">Elegir en el mapa</string>
+    <string name="gps_title">Posición GPS</string>
+    <string name="gps_waiting">Esperando una posición GPS… Sal al exterior, cerca de la entrada.</string>
+    <string name="gps_position">E %1$s
+N %2$s
+Precisión: ± %3$s m</string>
+    <string name="gps_use">Usar</string>
+    <string name="gps_disabled">El GPS está apagado: activa la ubicación de la tableta</string>
+    <string name="gps_permission_refused">No se puede leer el GPS sin el permiso de usar la ubicación</string>
+    <string name="gps_outside_switzerland">Esta posición no está en Suiza, donde está la cuadrícula suiza</string>
+    <string name="map_picker_internet_message">El mapa se pide a swisstopo mientras lo mueves (unos cientos de kB por pantalla) y lo visto queda en esta tableta. ¿Abrirlo ahora?</string>
+    <string name="map_picker_use">Usar este punto</string>
+    <string name="map_picker_centre">E %1$s, N %2$s</string>
+    <string name="trip_cave_name">Nombre de la cueva</string>
+    <string name="trip_photo">Foto de la cueva</string>
+    <string name="trip_photo_add">Foto…</string>
+    <string name="trip_photo_remove">Quitar la foto</string>
+    <string name="trip_photo_failed">No se pudo guardar la foto: %1$s</string>
+    <string name="trip_map_preview">Mapa alrededor de la entrada</string>
+    <string name="trip_map_show">Mostrar el mapa</string>
     <string name="map_credit">Mapa: swisstopo</string>
     <string name="action_undo_edit">Deshacer corrección</string>
     <string name="action_redo_edit">Rehacer corrección</string>

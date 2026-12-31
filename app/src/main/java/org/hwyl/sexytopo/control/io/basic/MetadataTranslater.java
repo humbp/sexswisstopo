@@ -26,6 +26,7 @@ public class MetadataTranslater {
     public static final String ACTIVE_STATION_TAG = "active-station";
     public static final String LOOP_CLOSURES_TAG = "loop-closures";
     public static final String COORDINATES_TAG = "coordinates";
+    public static final String CAVE_NAME_TAG = "cave-name";
 
     public static String translate(Survey survey, String versionName, int versionCode)
             throws Exception {
@@ -69,6 +70,10 @@ public class MetadataTranslater {
                 closures.put(pair);
             }
             json.put(LOOP_CLOSURES_TAG, closures);
+        }
+
+        if (!survey.getCaveName().isEmpty()) {
+            json.put(CAVE_NAME_TAG, survey.getCaveName());
         }
 
         if (survey.hasCoordinates()) {
@@ -120,6 +125,7 @@ public class MetadataTranslater {
         translateAndUpdateActiveStation(survey, json);
         translateAndUpdateLoopClosures(survey, json);
         translateAndUpdateCoordinates(survey, json);
+        survey.setCaveName(json.optString(CAVE_NAME_TAG, ""));
         translateAndUpdateConnections(context, survey, json, surveyUrisNotToLoad);
     }
 

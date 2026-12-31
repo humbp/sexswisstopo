@@ -4,6 +4,10 @@ import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -16,8 +20,11 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Filter;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentManager;
@@ -26,6 +33,8 @@ import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import java.io.File;
+import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -34,6 +43,10 @@ import java.util.List;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.comms.Instrument;
 import org.hwyl.sexytopo.control.components.CoordinatesDialog;
+import org.hwyl.sexytopo.control.io.SurveyPhoto;
+import org.hwyl.sexytopo.control.map.InternetNotice;
+import org.hwyl.sexytopo.control.map.MapExtent;
+import org.hwyl.sexytopo.control.map.MapLoader;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.table.TeamMemberForm;
 import org.hwyl.sexytopo.control.util.TextTools;
@@ -67,6 +80,21 @@ public class TripActivity extends SexyTopoActivity {
     // licence is a perfectly valid answer; it just has to be chosen rather than defaulted into.
     private boolean isLicenceChosen = false;
 
+    // the map around the entrance shown on this screen is 400 m across, at the detail of the map
+    private static final int PREVIEW_METRES = 400;
+    private static final int PREVIEW_PIXELS = 800;
+
+    private MapLoader previewLoader;
+
+    private final ActivityResultLauncher<String> photoPicker =
+            registerForActivityResult(
+                    new ActivityResultContracts.GetContent(),
+                    uri -> {
+                        if (uri != null) {
+                            takePhoto(uri);
+                        }
+                    });
+
     private void showCoordinates() {
         TextView text = findViewById(R.id.trip_coordinates_text);
         CaveCoordinates coordinates = getSurvey().getCoordinates();
@@ -74,6 +102,110 @@ public class TripActivity extends SexyTopoActivity {
                 coordinates == null
                         ? getString(R.string.coordinates_none)
                         : coordinates.describe());
+        showMapPreview(false);
+    }
+
+    private void takePhoto(Uri source) {
+        try {
+            SurveyPhoto.save(this, getSurvey(), source);
+        } catch (IOException exception) {
+            showSimpleToast(getString(R.string.trip_photo_failed, exception.getMessage()));
+        }
+        showPhoto();
+    }
+
+    private void showPhoto() {
+        ImageView photo = findViewById(R.id.trip_photo);
+        Bitmap bitmap = SurveyPhoto.load(this, getSurvey());
+        photo.setImageBitmap(bitmap);
+        photo.setVisibility(bitmap == null ? View.GONE : View.VISIBLE);
+        findViewById(R.id.trip_photo_remove)
+                .setVisibility(bitmap == null ? View.GONE : View.VISIBLE);
+    }
+
+    /**
+     * Shows the map around the entrance, if the coordinates are known. A map kept on the tablet
+     * shows at once; otherwise a button asks, as getting it uses the internet.
+     */
+    private void showMapPreview(boolean mayUseInternet) {
+        ImageView preview = findViewById(R.id.trip_map_preview);
+        Button button = findViewById(R.id.trip_map_button);
+        CaveCoordinates coordinates = getSurvey().getCoordinates();
+        if (coordinates == null) {
+            preview.setVisibility(View.GONE);
+            button.setVisibility(View.GONE);
+            return;
+        }
+        if (previewLoader == null) {
+            previewLoader = new MapLoader(new File(getFilesDir(), "map_preview"));
+        }
+        long east = (long) Math.floor(coordinates.getEast());
+        long north = (long) Math.floor(coordinates.getNorth());
+        MapExtent extent =
+                new MapExtent(
+                        east - PREVIEW_METRES / 2,
+                        north - PREVIEW_METRES / 2,
+                        east + PREVIEW_METRES / 2,
+                        north + PREVIEW_METRES / 2);
+        previewLoader.load(
+                extent,
+                PREVIEW_PIXELS,
+                mayUseInternet,
+                new MapLoader.Listener() {
+                    @Override
+                    public void onLoaded(MapExtent loadedExtent, Bitmap bitmap) {
+                        runOnUiThread(
+                                () -> {
+                                    preview.setImageBitmap(
+                                            withCross(bitmap, coordinates, loadedExtent));
+                                    preview.setVisibility(View.VISIBLE);
+                                    button.setVisibility(View.GONE);
+                                });
+                    }
+
+                    @Override
+                    public void onMissing(MapExtent missingExtent) {
+                        runOnUiThread(
+                                () -> {
+                                    preview.setVisibility(View.GONE);
+                                    button.setVisibility(View.VISIBLE);
+                                });
+                    }
+
+                    @Override
+                    public void onFailed(MapExtent failedExtent, String reason) {
+                        runOnUiThread(
+                                () -> showSimpleToast(getString(R.string.map_failed, reason)));
+                    }
+                });
+    }
+
+    /** The map with a red cross where the entrance is. */
+    private static Bitmap withCross(Bitmap map, CaveCoordinates coordinates, MapExtent extent) {
+        Bitmap copy = map.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas canvas = new Canvas(copy);
+        float x =
+                (float)
+                        ((coordinates.getEast() - extent.minEast)
+                                / extent.width()
+                                * copy.getWidth());
+        float y =
+                (float)
+                        ((extent.maxNorth - coordinates.getNorth())
+                                / extent.height()
+                                * copy.getHeight());
+        float arm = copy.getWidth() / 30f;
+        Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        halo.setColor(Color.WHITE);
+        halo.setStrokeWidth(arm / 3);
+        Paint cross = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cross.setColor(Color.RED);
+        cross.setStrokeWidth(arm / 6);
+        for (Paint paint : new Paint[] {halo, cross}) {
+            canvas.drawLine(x - arm, y, x + arm, y, paint);
+            canvas.drawLine(x, y - arm, x, y + arm, paint);
+        }
+        return copy;
     }
 
     @Override
@@ -86,7 +218,42 @@ public class TripActivity extends SexyTopoActivity {
         findViewById(R.id.trip_coordinates_button)
                 .setOnClickListener(
                         button -> CoordinatesDialog.show(this, getSurvey(), this::showCoordinates));
+        findViewById(R.id.trip_map_button)
+                .setOnClickListener(
+                        button ->
+                                InternetNotice.ask(
+                                        this,
+                                        R.string.map_internet_message,
+                                        () -> showMapPreview(true),
+                                        () -> {}));
         showCoordinates();
+
+        EditText caveName = findViewById(R.id.trip_cave_name);
+        caveName.setText(getSurvey().getCaveName());
+        caveName.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        getSurvey().setCaveName(s.toString().trim());
+                        getSurvey().setSaved(false);
+                    }
+
+                    @Override
+                    public void beforeTextChanged(
+                            CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                });
+        findViewById(R.id.trip_photo_button)
+                .setOnClickListener(button -> photoPicker.launch("image/*"));
+        findViewById(R.id.trip_photo_remove)
+                .setOnClickListener(
+                        button -> {
+                            SurveyPhoto.delete(this, getSurvey());
+                            showPhoto();
+                        });
+        showPhoto();
 
         TextView commentsView = findViewById(R.id.trip_comments);
         commentsView.addTextChangedListener(
@@ -255,37 +422,6 @@ public class TripActivity extends SexyTopoActivity {
         surveyDateField.setOnClickListener(this::onChooseSurveyDateClicked);
         surveyDateLayout.setEndIconOnClickListener(this::onChooseSurveyDateClicked);
 
-        TextInputLayout exploDateLayout = findViewById(R.id.exploration_date_layout);
-        TextInputEditText exploDateField = findViewById(R.id.exploration_date_field);
-        exploDateField.setOnClickListener(this::onChooseExplorationDateClicked);
-        exploDateLayout.setEndIconOnClickListener(this::onChooseExplorationDateClicked);
-
-        CheckBox linkedCheckbox = findViewById(R.id.exploration_date_linked_checkbox);
-        linkedCheckbox.setOnCheckedChangeListener(
-                (buttonView, isChecked) -> {
-                    Trip t = getSurvey().getTrip();
-                    if (t == null) return;
-                    t.setExplorationDateLinked(isChecked);
-                    if (isChecked) {
-                        t.setExplorationDate(null);
-                    }
-                    syncTrip();
-                    updateDateDisplay();
-                    updateButtonStatus();
-                });
-
-        Button clearExploButton = findViewById(R.id.clear_exploration_date_button);
-        clearExploButton.setOnClickListener(
-                v -> {
-                    Trip t = getSurvey().getTrip();
-                    if (t == null) return;
-                    t.setExplorationDate(null);
-                    t.setExplorationDateLinked(false);
-                    syncTrip();
-                    updateDateDisplay();
-                    updateButtonStatus();
-                });
-
         syncListWithTeam();
         updateButtonStatus();
         updateDateDisplay();
@@ -324,32 +460,6 @@ public class TripActivity extends SexyTopoActivity {
         picker.show(fm, "survey_date_picker");
     }
 
-    public void onChooseExplorationDateClicked(View view) {
-        Trip trip = getSurvey().getTrip();
-        if (trip == null || trip.isExplorationDateLinked()) return;
-
-        Date seed =
-                trip.getExplorationDate() != null
-                        ? trip.getExplorationDate()
-                        : trip.getSurveyDate();
-        MaterialDatePicker<Long> picker =
-                MaterialDatePicker.Builder.datePicker()
-                        .setTitleText(R.string.trip_exploration_date_label)
-                        .setSelection(seed.getTime())
-                        .build();
-
-        picker.addOnPositiveButtonClickListener(
-                selection -> {
-                    trip.setExplorationDate(new Date(selection));
-                    updateDateDisplay();
-                    syncTrip();
-                    updateButtonStatus();
-                });
-
-        FragmentManager fm = getSupportFragmentManager();
-        picker.show(fm, "explo_date_picker");
-    }
-
     public void requestClear(View view) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.trip_dialog_confirm_clear_trip)
@@ -365,11 +475,6 @@ public class TripActivity extends SexyTopoActivity {
                             licence.setText("");
                             isLicenceChosen = false;
                             team.clear();
-                            Trip trip = getSurvey().getTrip();
-                            if (trip != null) {
-                                trip.setExplorationDate(null);
-                                trip.setExplorationDateLinked(true);
-                            }
                             syncListWithTeam();
                             updateDateDisplay();
                             updateButtonStatus();
@@ -689,8 +794,6 @@ public class TripActivity extends SexyTopoActivity {
         boolean hasInstrument = !instrumentField.getText().toString().trim().isEmpty();
 
         Trip currentTrip = getSurvey().getTrip();
-        boolean hasUnlinkedExploDate =
-                currentTrip != null && !currentTrip.isExplorationDateLinked();
 
         AutoCompleteTextView copyrightHolderField = findViewById(R.id.trip_copyright_holder);
         boolean hasCopyrightHolder = !copyrightHolderField.getText().toString().trim().isEmpty();
@@ -703,12 +806,7 @@ public class TripActivity extends SexyTopoActivity {
         // and copyright holder the user was looking at. hasChanges is what keeps the buttons
         // from staying lit once everything on screen has actually been written.
         boolean hasAnyData =
-                hasTeam
-                        || hasComments
-                        || hasInstrument
-                        || hasCopyrightHolder
-                        || hasLicence
-                        || hasUnlinkedExploDate;
+                hasTeam || hasComments || hasInstrument || hasCopyrightHolder || hasLicence;
         boolean hasChanges = savedTrip == null || !savedTrip.equals(currentTrip);
 
         findViewById(R.id.set_trip).setEnabled(hasAnyData && hasChanges && isLicenceChosen);
@@ -767,46 +865,6 @@ public class TripActivity extends SexyTopoActivity {
 
         TextInputEditText surveyDateField = findViewById(R.id.survey_date_field);
         surveyDateField.setText(DATE_FORMAT.format(trip.getSurveyDate()));
-
-        TextInputLayout exploDateLayout = findViewById(R.id.exploration_date_layout);
-        TextInputEditText exploDateField = findViewById(R.id.exploration_date_field);
-        Button clearExploButton = findViewById(R.id.clear_exploration_date_button);
-        CheckBox linkedCheckbox = findViewById(R.id.exploration_date_linked_checkbox);
-
-        // Update checkbox without triggering the listener
-        linkedCheckbox.setOnCheckedChangeListener(null);
-        linkedCheckbox.setChecked(trip.isExplorationDateLinked());
-        linkedCheckbox.setOnCheckedChangeListener(
-                (buttonView, isChecked) -> {
-                    Trip t = getSurvey().getTrip();
-                    if (t == null) return;
-                    t.setExplorationDateLinked(isChecked);
-                    if (isChecked) {
-                        t.setExplorationDate(null);
-                    }
-                    syncTrip();
-                    updateDateDisplay();
-                    updateButtonStatus();
-                });
-
-        if (trip.isExplorationDateLinked()) {
-            exploDateField.setText(DATE_FORMAT.format(trip.getSurveyDate()));
-            exploDateField.setEnabled(false);
-            exploDateLayout.setEndIconMode(TextInputLayout.END_ICON_NONE);
-            clearExploButton.setVisibility(View.GONE);
-        } else {
-            exploDateField.setEnabled(true);
-            exploDateLayout.setEndIconMode(TextInputLayout.END_ICON_CUSTOM);
-            exploDateLayout.setEndIconDrawable(R.drawable.ic_calendar);
-            exploDateLayout.setEndIconOnClickListener(this::onChooseExplorationDateClicked);
-            exploDateField.setOnClickListener(this::onChooseExplorationDateClicked);
-            if (trip.getExplorationDate() != null) {
-                exploDateField.setText(DATE_FORMAT.format(trip.getExplorationDate()));
-            } else {
-                exploDateField.setText("");
-            }
-            clearExploButton.setVisibility(View.VISIBLE);
-        }
     }
 
     private List<Trip.Role> getCheckedRoles(View dialogView) {

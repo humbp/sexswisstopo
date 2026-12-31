@@ -1,5 +1,6 @@
 package org.hwyl.sexytopo.control.activity;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityOptions;
@@ -688,6 +689,45 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
         exitWarningCallback.setEnabled(false);
         getOnBackPressedDispatcher().onBackPressed();
         exitWarningCallback.setEnabled(true);
+    }
+
+    private static final int LOCATION_REQUEST_CODE = 77;
+    private Runnable whenLocationGranted;
+    private Runnable whenLocationRefused;
+
+    /**
+     * Runs granted if the tablet may use its location, asking the person first if need be, and
+     * refused if they say no. The location is only used for reading the GPS for the coordinates.
+     */
+    public void requestLocation(Runnable granted, Runnable refused) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED) {
+            granted.run();
+            return;
+        }
+        whenLocationGranted = granted;
+        whenLocationRefused = refused;
+        ActivityCompat.requestPermissions(
+                this,
+                new String[] {Manifest.permission.ACCESS_FINE_LOCATION},
+                LOCATION_REQUEST_CODE);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != LOCATION_REQUEST_CODE) {
+            return;
+        }
+        boolean granted =
+                grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        Runnable next = granted ? whenLocationGranted : whenLocationRefused;
+        whenLocationGranted = null;
+        whenLocationRefused = null;
+        if (next != null) {
+            next.run();
+        }
     }
 
     private void requestPermissionsIfRequired() {

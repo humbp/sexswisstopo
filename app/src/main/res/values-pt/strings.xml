@@ -125,6 +125,27 @@
     <string name="map_move_title">Corrigir a entrada?</string>
     <string name="map_move_message">A entrada passa de E %1$s, N %2$s para E %3$s, N %4$s (%5$s m a este, %6$s m a norte).</string>
     <string name="map_move_apply">Corrigir</string>
+    <string name="coordinates_from_gps">Importar do GPS</string>
+    <string name="coordinates_from_map">Escolher no mapa</string>
+    <string name="gps_title">Posição GPS</string>
+    <string name="gps_waiting">A aguardar uma posição GPS… Vá para o exterior, perto da entrada.</string>
+    <string name="gps_position">E %1$s
+N %2$s
+Precisão: ± %3$s m</string>
+    <string name="gps_use">Usar</string>
+    <string name="gps_disabled">O GPS está desligado: ative a localização do tablet</string>
+    <string name="gps_permission_refused">Não é possível ler o GPS sem a permissão de usar a localização</string>
+    <string name="gps_outside_switzerland">Esta posição não está na Suíça, onde fica a grelha suíça</string>
+    <string name="map_picker_internet_message">O mapa é pedido à swisstopo enquanto o move (algumas centenas de kB por ecrã) e o que foi visto fica neste tablet. Abri-lo agora?</string>
+    <string name="map_picker_use">Usar este ponto</string>
+    <string name="map_picker_centre">E %1$s, N %2$s</string>
+    <string name="trip_cave_name">Nome da gruta</string>
+    <string name="trip_photo">Foto da gruta</string>
+    <string name="trip_photo_add">Foto…</string>
+    <string name="trip_photo_remove">Remover a foto</string>
+    <string name="trip_photo_failed">Não foi possível guardar a foto: %1$s</string>
+    <string name="trip_map_preview">Mapa à volta da entrada</string>
+    <string name="trip_map_show">Mostrar o mapa</string>
     <string name="map_credit">Mapa: swisstopo</string>
     <string name="action_undo_edit">Desfazer correção</string>
     <string name="action_redo_edit">Refazer correção</string>

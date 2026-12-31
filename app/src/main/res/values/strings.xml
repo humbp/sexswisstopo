@@ -140,6 +140,25 @@
     <string name="map_move_title">Correct the entrance?</string>
     <string name="map_move_message">The entrance moves from E %1$s, N %2$s to E %3$s, N %4$s (%5$s m east, %6$s m north).</string>
     <string name="map_move_apply">Correct</string>
+    <string name="coordinates_from_gps">Import from GPS</string>
+    <string name="coordinates_from_map">Pick on the map</string>
+    <string name="gps_title">GPS position</string>
+    <string name="gps_waiting">Waiting for a GPS position… Go outside, near the entrance.</string>
+    <string name="gps_position">E %1$s\nN %2$s\nPrecision: ± %3$s m</string>
+    <string name="gps_use">Use</string>
+    <string name="gps_disabled">The GPS is off: turn on the location of the tablet</string>
+    <string name="gps_permission_refused">The GPS cannot be read without the permission to use the location</string>
+    <string name="gps_outside_switzerland">This position is not in Switzerland, where the Swiss grid is</string>
+    <string name="map_picker_internet_message">The map is asked from swisstopo while you move over it (a few hundred ko a screen), and what was seen stays on this tablet. Open it now?</string>
+    <string name="map_picker_use">Use this point</string>
+    <string name="map_picker_centre">E %1$s, N %2$s</string>
+    <string name="trip_cave_name">Name of the cave</string>
+    <string name="trip_photo">Photo of the cave</string>
+    <string name="trip_photo_add">Photo…</string>
+    <string name="trip_photo_remove">Remove the photo</string>
+    <string name="trip_photo_failed">The photo could not be kept: %1$s</string>
+    <string name="trip_map_preview">Map around the entrance</string>
+    <string name="trip_map_show">Show the map</string>
     <string name="map_credit">Map: swisstopo</string>
     <string name="about_agn_logo" translatable="false">AGN logo</string>
     <string name="action_undo_edit">Undo correction</string>

@@ -34,6 +34,14 @@ public final class SwissMapService {
 
     /** The address of the image of an extent, drawn from a layer. */
     public static String imageUrl(String layer, MapExtent extent) {
+        return imageUrl(layer, extent, 0);
+    }
+
+    /**
+     * The address of the image of an extent, drawn from a layer, with the given number of pixels
+     * along each side, or as many as the detail of the map calls for if that is zero.
+     */
+    public static String imageUrl(String layer, MapExtent extent, int pixels) {
         double metresPerPixel = metresPerPixel(extent);
         return String.format(
                 Locale.ROOT,
@@ -45,7 +53,7 @@ public final class SwissMapService {
                 (long) extent.minNorth,
                 (long) extent.maxEast,
                 (long) extent.maxNorth,
-                pixelsAcross(extent.width(), metresPerPixel),
-                pixelsAcross(extent.height(), metresPerPixel));
+                pixels > 0 ? pixels : pixelsAcross(extent.width(), metresPerPixel),
+                pixels > 0 ? pixels : pixelsAcross(extent.height(), metresPerPixel));
     }
 }

@@ -125,6 +125,27 @@
     <string name="map_move_title">Eingang korrigieren?</string>
     <string name="map_move_message">Der Eingang wechselt von O %1$s, N %2$s zu O %3$s, N %4$s (%5$s m nach Osten, %6$s m nach Norden).</string>
     <string name="map_move_apply">Korrigieren</string>
+    <string name="coordinates_from_gps">Vom GPS übernehmen</string>
+    <string name="coordinates_from_map">Auf der Karte wählen</string>
+    <string name="gps_title">GPS-Position</string>
+    <string name="gps_waiting">Warten auf eine GPS-Position … Gehen Sie nach draußen, in die Nähe des Eingangs.</string>
+    <string name="gps_position">O %1$s
+N %2$s
+Genauigkeit: ± %3$s m</string>
+    <string name="gps_use">Übernehmen</string>
+    <string name="gps_disabled">Das GPS ist aus: den Standort des Tablets einschalten</string>
+    <string name="gps_permission_refused">Das GPS kann ohne die Erlaubnis zur Standortnutzung nicht gelesen werden</string>
+    <string name="gps_outside_switzerland">Diese Position liegt nicht in der Schweiz, wo das Landeskoordinatensystem gilt</string>
+    <string name="map_picker_internet_message">Die Karte wird bei swisstopo angefragt, während Sie sie bewegen (einige hundert kB pro Bildschirm), und das Gesehene bleibt auf diesem Tablet. Jetzt öffnen?</string>
+    <string name="map_picker_use">Diesen Punkt übernehmen</string>
+    <string name="map_picker_centre">O %1$s, N %2$s</string>
+    <string name="trip_cave_name">Name der Höhle</string>
+    <string name="trip_photo">Foto der Höhle</string>
+    <string name="trip_photo_add">Foto …</string>
+    <string name="trip_photo_remove">Foto entfernen</string>
+    <string name="trip_photo_failed">Das Foto konnte nicht gespeichert werden: %1$s</string>
+    <string name="trip_map_preview">Karte um den Eingang</string>
+    <string name="trip_map_show">Karte anzeigen</string>
     <string name="map_credit">Karte: swisstopo</string>
     <string name="action_undo_edit">Korrektur rückgängig</string>
     <string name="action_redo_edit">Korrektur wiederholen</string>

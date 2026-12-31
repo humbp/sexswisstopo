@@ -31,10 +31,15 @@ public class MapLoader {
     private static final int TIMEOUT_MILLIS = 20_000;
 
     private final File cacheDirectory;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final ExecutorService executor;
 
     public MapLoader(File cacheDirectory) {
+        this(cacheDirectory, 1);
+    }
+
+    public MapLoader(File cacheDirectory, int threads) {
         this.cacheDirectory = cacheDirectory;
+        this.executor = Executors.newFixedThreadPool(threads);
     }
 
     /**
@@ -42,11 +47,17 @@ public class MapLoader {
      * say, as it costs data and may not be there underground.
      */
     public void load(MapExtent extent, boolean mayUseInternet, Listener listener) {
-        executor.execute(() -> run(extent, mayUseInternet, listener));
+        load(extent, 0, mayUseInternet, listener);
     }
 
-    private void run(MapExtent extent, boolean mayUseInternet, Listener listener) {
-        File file = new File(cacheDirectory, extent.key() + ".png");
+    /** As above, for an image with a fixed number of pixels along its sides, such as a tile. */
+    public void load(MapExtent extent, int pixels, boolean mayUseInternet, Listener listener) {
+        executor.execute(() -> run(extent, pixels, mayUseInternet, listener));
+    }
+
+    private void run(MapExtent extent, int pixels, boolean mayUseInternet, Listener listener) {
+        File file =
+                new File(cacheDirectory, extent.key() + (pixels > 0 ? "_" + pixels : "") + ".png");
         if (file.exists()) {
             Bitmap cached = decode(file);
             if (cached != null) {
@@ -64,7 +75,7 @@ public class MapLoader {
         String reason = "";
         for (String layer : SwissMapService.LAYERS) {
             try {
-                download(SwissMapService.imageUrl(layer, extent), file);
+                download(SwissMapService.imageUrl(layer, extent, pixels), file);
                 Bitmap downloaded = decode(file);
                 if (downloaded != null) {
                     listener.onLoaded(extent, downloaded);

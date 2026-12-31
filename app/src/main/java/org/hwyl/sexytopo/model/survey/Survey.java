@@ -38,6 +38,9 @@ public class Survey {
     // where the first station is on the Swiss grid, if known
     private CaveCoordinates coordinates;
 
+    // the name of the cave, which the name of the survey, a folder, need not be
+    private String caveName = "";
+
     private final Map<Station, Set<SurveyConnection>> stationsToSurveyConnections = new HashMap<>();
 
     private boolean isSaved = true;
@@ -486,6 +489,15 @@ public class Survey {
     /** Where the first station, the entrance, is on the Swiss grid, or null if not known. */
     public CaveCoordinates getCoordinates() {
         return coordinates;
+    }
+
+    public String getCaveName() {
+        return caveName;
+    }
+
+    /** Sets the name of the cave, which the caller marks as unsaved if it is an edit. */
+    public void setCaveName(String caveName) {
+        this.caveName = caveName == null ? "" : caveName;
     }
 
     public boolean hasCoordinates() {

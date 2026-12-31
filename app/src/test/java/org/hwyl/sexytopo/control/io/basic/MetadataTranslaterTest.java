@@ -43,6 +43,20 @@ public class MetadataTranslaterTest {
     }
 
     @Test
+    public void testCaveNameIsWrittenAndReadBack() throws Exception {
+        Survey survey = new Survey();
+        survey.setCaveName("Nidlenloch");
+        String translated = MetadataTranslater.translate(survey, "1.0", 1);
+
+        Survey loaded = new Survey();
+        MetadataTranslater.translateAndUpdate(null, loaded, translated);
+        Assert.assertEquals("Nidlenloch", loaded.getCaveName());
+        Assert.assertFalse(
+                new JSONObject(MetadataTranslater.translate(new Survey(), "1.0", 1))
+                        .has("cave-name"));
+    }
+
+    @Test
     public void testNoCoordinatesAreWrittenWhenThereAreNone() throws Exception {
         String translated = MetadataTranslater.translate(new Survey(), "1.0", 1);
         Assert.assertFalse(new JSONObject(translated).has("coordinates"));

@@ -44,7 +44,8 @@ public class KmlExporter extends SingleFileExporter {
         StringBuilder kml = new StringBuilder();
         kml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         kml.append("<kml xmlns=\"http://www.opengis.net/kml/2.2\">\n<Document>\n");
-        kml.append("<name>").append(escape(survey.getName())).append("</name>\n");
+        String caveName = survey.getCaveName().isEmpty() ? survey.getName() : survey.getCaveName();
+        kml.append("<name>").append(escape(caveName)).append("</name>\n");
         kml.append(
                 "<Style id=\"wall\"><LineStyle><color>ff0000ff</color><width>2</width></LineStyle>"
                         + "<PolyStyle><color>400000ff</color></PolyStyle></Style>\n");

@@ -9,6 +9,29 @@ public final class SwissGrid {
 
     private SwissGrid() {}
 
+    /** The east coordinate of a point given by latitude and longitude, in degrees. */
+    public static double toEast(double latitude, double longitude) {
+        double p = (latitude * 3600 - 169028.66) / 10000;
+        double l = (longitude * 3600 - 26782.5) / 10000;
+        double y =
+                600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l * l * l;
+        return y + 2000000;
+    }
+
+    /** The north coordinate of a point given by latitude and longitude, in degrees. */
+    public static double toNorth(double latitude, double longitude) {
+        double p = (latitude * 3600 - 169028.66) / 10000;
+        double l = (longitude * 3600 - 26782.5) / 10000;
+        double x =
+                200147.07
+                        + 308807.95 * p
+                        + 3745.25 * l * l
+                        + 76.63 * p * p
+                        - 194.56 * l * l * p
+                        + 119.79 * p * p * p;
+        return x + 1000000;
+    }
+
     public static double toLatitude(double east, double north) {
         double y = (east - 2600000) / 1000000;
         double x = (north - 1200000) / 1000000;

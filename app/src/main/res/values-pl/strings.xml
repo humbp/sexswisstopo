@@ -125,6 +125,27 @@
     <string name="map_move_title">Poprawić wejście?</string>
     <string name="map_move_message">Wejście przesuwa się z E %1$s, N %2$s do E %3$s, N %4$s (%5$s m na wschód, %6$s m na północ).</string>
     <string name="map_move_apply">Popraw</string>
+    <string name="coordinates_from_gps">Importuj z GPS</string>
+    <string name="coordinates_from_map">Wybierz na mapie</string>
+    <string name="gps_title">Pozycja GPS</string>
+    <string name="gps_waiting">Oczekiwanie na pozycję GPS… Wyjdź na zewnątrz, w pobliże wejścia.</string>
+    <string name="gps_position">E %1$s
+N %2$s
+Dokładność: ± %3$s m</string>
+    <string name="gps_use">Użyj</string>
+    <string name="gps_disabled">GPS jest wyłączony: włącz lokalizację tabletu</string>
+    <string name="gps_permission_refused">Nie można odczytać GPS bez zgody na użycie lokalizacji</string>
+    <string name="gps_outside_switzerland">Ta pozycja nie leży w Szwajcarii, gdzie obowiązuje szwajcarska siatka</string>
+    <string name="map_picker_internet_message">Mapa jest pobierana z swisstopo podczas przesuwania (kilkaset kB na ekran), a to, co zobaczono, zostaje na tym tablecie. Otworzyć teraz?</string>
+    <string name="map_picker_use">Użyj tego punktu</string>
+    <string name="map_picker_centre">E %1$s, N %2$s</string>
+    <string name="trip_cave_name">Nazwa jaskini</string>
+    <string name="trip_photo">Zdjęcie jaskini</string>
+    <string name="trip_photo_add">Zdjęcie…</string>
+    <string name="trip_photo_remove">Usuń zdjęcie</string>
+    <string name="trip_photo_failed">Nie udało się zapisać zdjęcia: %1$s</string>
+    <string name="trip_map_preview">Mapa wokół wejścia</string>
+    <string name="trip_map_show">Pokaż mapę</string>
     <string name="map_credit">Mapa: swisstopo</string>
     <string name="action_undo_edit">Cofnij poprawkę</string>
     <string name="action_redo_edit">Ponów poprawkę</string>

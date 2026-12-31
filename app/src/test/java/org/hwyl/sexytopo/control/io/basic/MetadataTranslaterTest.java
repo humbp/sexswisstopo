@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anySet;
 
+import org.hwyl.sexytopo.model.survey.CaveCoordinates;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.hwyl.sexytopo.testhelpers.SurveyMocker;
@@ -27,6 +28,24 @@ public class MetadataTranslaterTest {
         Assert.assertEquals(survey.getName(), json.getString("name"));
         Assert.assertEquals("1", json.getString("active-station"));
         Assert.assertEquals(0, json.getJSONObject("connections").length());
+    }
+
+    @Test
+    public void testCoordinatesAreWrittenAndReadBack() throws Exception {
+        Survey survey = new Survey();
+        survey.setCoordinates(new CaveCoordinates(2615000, 1235000, 1234.5));
+        String translated = MetadataTranslater.translate(survey, "1.0", 1);
+
+        Survey loaded = new Survey();
+        MetadataTranslater.translateAndUpdate(null, loaded, translated);
+        Assert.assertEquals(new CaveCoordinates(2615000, 1235000, 1234.5), loaded.getCoordinates());
+        Assert.assertTrue(loaded.isSaved());
+    }
+
+    @Test
+    public void testNoCoordinatesAreWrittenWhenThereAreNone() throws Exception {
+        String translated = MetadataTranslater.translate(new Survey(), "1.0", 1);
+        Assert.assertFalse(new JSONObject(translated).has("coordinates"));
     }
 
     @Test

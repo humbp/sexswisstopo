@@ -43,6 +43,8 @@ public class SketchPreferences {
         AUTO_RECENTRE(R.id.buttonAutoRecentre, false),
         SNAP_TO_LINES(R.id.buttonSnapToLines, true),
         FADE_NON_ACTIVE(R.id.buttonFadeNonActive, false),
+        SHOW_MAP(R.id.buttonShowMap, false),
+        SHOW_TERRAIN(R.id.buttonShowTerrain, false),
         SHOW_GRID(R.id.buttonShowGrid, true),
         SHOW_SPLAYS(R.id.buttonShowSplays, true),
         SHOW_SKETCH(R.id.buttonShowSketch, true),

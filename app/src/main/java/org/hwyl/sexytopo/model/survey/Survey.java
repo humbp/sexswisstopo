@@ -35,6 +35,9 @@ public class Survey {
 
     private final List<LoopClosure> loopClosures = new ArrayList<>();
 
+    // where the first station is on the Swiss grid, if known
+    private CaveCoordinates coordinates;
+
     private final Map<Station, Set<SurveyConnection>> stationsToSurveyConnections = new HashMap<>();
 
     private boolean isSaved = true;
@@ -478,6 +481,20 @@ public class Survey {
     public void clearEditHistory() {
         editsToUndo.clear();
         editsToRedo.clear();
+    }
+
+    /** Where the first station, the entrance, is on the Swiss grid, or null if not known. */
+    public CaveCoordinates getCoordinates() {
+        return coordinates;
+    }
+
+    public boolean hasCoordinates() {
+        return coordinates != null;
+    }
+
+    /** Sets the coordinates, which the caller marks as unsaved if it is an edit. */
+    public void setCoordinates(CaveCoordinates coordinates) {
+        this.coordinates = coordinates;
     }
 
     public boolean canUndoAddLeg() {

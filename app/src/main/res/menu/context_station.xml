@@ -21,6 +21,12 @@
             android:id="@+id/action_rename_station"
             android:title="@string/menu_rename_station"/>
 
+        <!-- Only shown for the first station, the entrance of the cave -->
+        <item
+            android:id="@+id/action_coordinates"
+            android:title="@string/menu_coordinates"
+            android:visible="false"/>
+
         <!-- Cross-Section sub-menu (shown in PLAN and EXTENDED_ELEVATION views) -->
         <item
             android:id="@+id/menu_xsection"

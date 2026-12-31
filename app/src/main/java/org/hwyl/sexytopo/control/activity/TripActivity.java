@@ -33,9 +33,11 @@ import java.util.Date;
 import java.util.List;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.comms.Instrument;
+import org.hwyl.sexytopo.control.components.CoordinatesDialog;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.table.TeamMemberForm;
 import org.hwyl.sexytopo.control.util.TextTools;
+import org.hwyl.sexytopo.model.survey.CaveCoordinates;
 import org.hwyl.sexytopo.model.survey.Licence;
 import org.hwyl.sexytopo.model.survey.Trip;
 
@@ -65,12 +67,26 @@ public class TripActivity extends SexyTopoActivity {
     // licence is a perfectly valid answer; it just has to be chosen rather than defaulted into.
     private boolean isLicenceChosen = false;
 
+    private void showCoordinates() {
+        TextView text = findViewById(R.id.trip_coordinates_text);
+        CaveCoordinates coordinates = getSurvey().getCoordinates();
+        text.setText(
+                coordinates == null
+                        ? getString(R.string.coordinates_none)
+                        : coordinates.describe());
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_trip);
         setupMaterialToolbar();
         applyEdgeToEdgeInsets(R.id.rootLayout, true, true);
+
+        findViewById(R.id.trip_coordinates_button)
+                .setOnClickListener(
+                        button -> CoordinatesDialog.show(this, getSurvey(), this::showCoordinates));
+        showCoordinates();
 
         TextView commentsView = findViewById(R.id.trip_comments);
         commentsView.addTextChangedListener(

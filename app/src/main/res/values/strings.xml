@@ -108,6 +108,30 @@
     <string name="action_add_leg">Add Leg…</string>
     <string name="action_add_splay">Add Splay…</string>
     <string name="action_undo_last_leg">Undo last reading</string>
+    <string name="coordinates_title">Cave coordinates</string>
+    <string name="coordinates_hint">Position of the first station, the entrance, on the Swiss grid (LV95). The map is placed from it.</string>
+    <string name="coordinates_east">East (E), for example 2 600 000</string>
+    <string name="coordinates_north">North (N), for example 1 200 000</string>
+    <string name="coordinates_altitude">Altitude in metres (optional)</string>
+    <string name="coordinates_error">East and north must be on the Swiss grid (LV95)</string>
+    <string name="coordinates_remove">Remove</string>
+    <string name="coordinates_none">No coordinates yet</string>
+    <string name="coordinates_set">Set coordinates</string>
+    <string name="menu_coordinates">Coordinates…</string>
+    <string name="sketch_menu_show_map">0.5 Map</string>
+    <string name="map_needs_coordinates">Set the coordinates of the first station to show the map</string>
+    <string name="map_downloading">Downloading the map…</string>
+    <string name="map_failed">The map could not be downloaded: %1$s</string>
+    <string name="internet_notice_title">Internet needed</string>
+    <string name="internet_use">Use internet</string>
+    <string name="map_internet_message">The map is not on this tablet yet. It is downloaded from swisstopo, a few MB, and then stays here for use underground. Download it now?</string>
+    <string name="terrain_internet_message">The ground above the main gallery is asked from swisstopo, a few kB, and then stays on this tablet. Ask for it now?</string>
+    <string name="sketch_menu_show_terrain">Ground above the cave</string>
+    <string name="terrain_needs_coordinates">Set the coordinates of the first station, and its altitude, to show the ground</string>
+    <string name="terrain_downloading">Getting the ground…</string>
+    <string name="terrain_failed">The ground could not be got: %1$s</string>
+    <string name="kml_needs_coordinates">Set the coordinates of the first station before exporting for swisstopo</string>
+    <string name="map_credit">Map: swisstopo</string>
     <string name="about_agn_logo" translatable="false">AGN logo</string>
     <string name="action_undo_edit">Undo correction</string>
     <string name="action_redo_edit">Redo correction</string>
@@ -188,6 +212,7 @@
     <string name="export_failed">Export failed</string>
     <string name="export_survey_needs_saving">This survey needs to be saved before it can be exported</string>
     <string name="third_party_therion" translatable="false">Therion</string>
+    <string name="third_party_kml" translatable="false">KML (swisstopo, map.geo.admin.ch)</string>
     <string name="third_party_pocket_topo" translatable="false">PocketTopo (.top)</string>
     <string name="third_party_pocket_topo_txt" translatable="false">PocketTopo .txt</string>
     <string name="third_party_survex" translatable="false">Survex</string>

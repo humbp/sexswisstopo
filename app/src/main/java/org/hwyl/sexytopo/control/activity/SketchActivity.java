@@ -55,6 +55,10 @@ import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.components.RailMover;
 import org.hwyl.sexytopo.control.components.SwipeModeBar;
 import org.hwyl.sexytopo.control.components.ToolWheelView;
+import org.hwyl.sexytopo.control.map.InternetNotice;
+import org.hwyl.sexytopo.control.map.MapExtent;
+import org.hwyl.sexytopo.control.map.MapLayer;
+import org.hwyl.sexytopo.control.map.TerrainLayer;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.sketch.CompassView;
 import org.hwyl.sexytopo.control.sketch.CustomSymbolDialogs;
@@ -567,6 +571,45 @@ public abstract class SketchActivity extends SurveyEditorActivity
         sketchView.invalidate();
     }
 
+    /** The map could not be got: say so, with why, once, until the map is asked for again. */
+    public void onMapFailed(String reason) {
+        showSimpleToast(getString(R.string.map_failed, reason));
+    }
+
+    /** The map is not on the tablet: the internet is used only if the person agrees. */
+    public void onMapNeedsInternet(MapExtent extent) {
+        InternetNotice.ask(
+                this,
+                R.string.map_internet_message,
+                () -> {
+                    showSimpleToast(R.string.map_downloading);
+                    sketchView.downloadMap(extent);
+                },
+                () -> {
+                    SketchPreferences.Toggle.SHOW_MAP.set(false);
+                    sketchView.invalidate();
+                });
+    }
+
+    public void onTerrainFailed(String reason) {
+        showSimpleToast(getString(R.string.terrain_failed, reason));
+    }
+
+    /** The ground is not on the tablet: the internet is used only if the person agrees. */
+    public void onTerrainNeedsInternet(String address) {
+        InternetNotice.ask(
+                this,
+                R.string.terrain_internet_message,
+                () -> {
+                    showSimpleToast(R.string.terrain_downloading);
+                    sketchView.downloadTerrain(address);
+                },
+                () -> {
+                    SketchPreferences.Toggle.SHOW_TERRAIN.set(false);
+                    sketchView.invalidate();
+                });
+    }
+
     public boolean onMenuItemClick(MenuItem item) {
         int itemId = item.getItemId();
 
@@ -574,6 +617,24 @@ public abstract class SketchActivity extends SurveyEditorActivity
         // (itemId is no longer a constant in later Android versions)
         if (itemId == R.id.buttonSnapToLines) {
             SketchPreferences.Toggle.SNAP_TO_LINES.set(!item.isChecked());
+            return true;
+        } else if (itemId == R.id.buttonShowMap) {
+            boolean turningOn = !item.isChecked();
+            if (turningOn && !MapLayer.canShow(getSurvey())) {
+                showSimpleToast(R.string.map_needs_coordinates);
+                return true;
+            }
+            SketchPreferences.Toggle.SHOW_MAP.set(turningOn);
+            sketchView.reloadMap();
+            return true;
+        } else if (itemId == R.id.buttonShowTerrain) {
+            boolean turningOn = !item.isChecked();
+            if (turningOn && !TerrainLayer.canShow(getSurvey())) {
+                showSimpleToast(R.string.terrain_needs_coordinates);
+                return true;
+            }
+            SketchPreferences.Toggle.SHOW_TERRAIN.set(turningOn);
+            sketchView.reloadTerrain();
             return true;
         } else if (itemId == R.id.buttonShowGrid) {
             SketchPreferences.Toggle.SHOW_GRID.set(!item.isChecked());

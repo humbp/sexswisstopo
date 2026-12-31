@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.hwyl.sexytopo.control.io.thirdparty.compass.CompassExporter;
+import org.hwyl.sexytopo.control.io.thirdparty.kml.KmlExporter;
 import org.hwyl.sexytopo.control.io.thirdparty.pockettopo.PocketTopoTxtExporter;
 import org.hwyl.sexytopo.control.io.thirdparty.survex.SurvexExporter;
 import org.hwyl.sexytopo.control.io.thirdparty.svg.SvgExporter;
@@ -17,6 +18,7 @@ public class SelectableExporters {
                     new TherionExporter(),
                     new SurvexExporter(),
                     new SvgExporter(),
+                    new KmlExporter(),
                     new PocketTopoTxtExporter(),
                     new CompassExporter());
 

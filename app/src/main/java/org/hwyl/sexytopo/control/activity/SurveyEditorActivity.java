@@ -8,6 +8,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import org.hwyl.sexytopo.R;
+import org.hwyl.sexytopo.control.components.CoordinatesDialog;
 import org.hwyl.sexytopo.control.components.DialogUtils;
 import org.hwyl.sexytopo.control.components.StationSelectorDialog;
 import org.hwyl.sexytopo.control.preferences.InputMode;
@@ -18,6 +19,7 @@ import org.hwyl.sexytopo.control.util.TextTools;
 import org.hwyl.sexytopo.model.geometry.ExtendedElevationDirection;
 import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.Station;
+import org.hwyl.sexytopo.model.survey.Survey;
 
 /**
  * Abstract base class for activities that allow editing surveys with context menus. Provides
@@ -229,6 +231,15 @@ public abstract class SurveyEditorActivity extends SexyTopoActivity {
 
     public void onUnlinkSurvey(Station station) {
         unlinkSurvey(station);
+    }
+
+    /** Asks for the coordinates of the cave, which belong to the first station. */
+    public void onSetCoordinates(Station station) {
+        Survey survey = getSurvey();
+        if (survey == null || !survey.isOrigin(station)) {
+            return;
+        }
+        CoordinatesDialog.show(this, survey, this::invalidateView);
     }
 
     public void onRenameStation(Station station) {

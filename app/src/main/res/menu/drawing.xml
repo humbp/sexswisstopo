@@ -77,6 +77,14 @@
                     android:title="@string/sketch_menu_show_connect"
                     android:checkable="true"/>
                 <item
+                    android:id="@+id/buttonShowMap"
+                    android:title="@string/sketch_menu_show_map"
+                    android:checkable="true"/>
+                <item
+                    android:id="@+id/buttonShowTerrain"
+                    android:title="@string/sketch_menu_show_terrain"
+                    android:checkable="true"/>
+                <item
                     android:id="@+id/buttonShowGrid"
                     android:title="@string/sketch_menu_show_grid"
                     android:checkable="true"/>

@@ -11,6 +11,7 @@ import java.util.Set;
 import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.io.IoUtils;
+import org.hwyl.sexytopo.model.survey.CaveCoordinates;
 import org.hwyl.sexytopo.model.survey.LoopClosure;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
@@ -24,6 +25,7 @@ public class MetadataTranslater {
     public static final String CONNECTIONS_TAG = "connections";
     public static final String ACTIVE_STATION_TAG = "active-station";
     public static final String LOOP_CLOSURES_TAG = "loop-closures";
+    public static final String COORDINATES_TAG = "coordinates";
 
     public static String translate(Survey survey, String versionName, int versionCode)
             throws Exception {
@@ -69,6 +71,18 @@ public class MetadataTranslater {
             json.put(LOOP_CLOSURES_TAG, closures);
         }
 
+        if (survey.hasCoordinates()) {
+            CaveCoordinates coordinates = survey.getCoordinates();
+            JSONObject object = new JSONObject();
+            object.put("system", "LV95");
+            object.put("east", coordinates.getEast());
+            object.put("north", coordinates.getNorth());
+            if (coordinates.hasAltitude()) {
+                object.put("altitude", coordinates.getAltitude());
+            }
+            json.put(COORDINATES_TAG, object);
+        }
+
         return json;
     }
 
@@ -105,7 +119,20 @@ public class MetadataTranslater {
             throws Exception {
         translateAndUpdateActiveStation(survey, json);
         translateAndUpdateLoopClosures(survey, json);
+        translateAndUpdateCoordinates(survey, json);
         translateAndUpdateConnections(context, survey, json, surveyUrisNotToLoad);
+    }
+
+    private static void translateAndUpdateCoordinates(Survey survey, JSONObject json) {
+        JSONObject object = json.optJSONObject(COORDINATES_TAG);
+        CaveCoordinates coordinates = null;
+        if (object != null && object.has("east") && object.has("north")) {
+            Double altitude = object.has("altitude") ? object.optDouble("altitude") : null;
+            coordinates =
+                    new CaveCoordinates(
+                            object.optDouble("east"), object.optDouble("north"), altitude);
+        }
+        survey.setCoordinates(coordinates);
     }
 
     private static void translateAndUpdateLoopClosures(Survey survey, JSONObject json) {

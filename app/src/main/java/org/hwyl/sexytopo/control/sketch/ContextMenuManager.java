@@ -83,6 +83,7 @@ public class ContextMenuManager {
         menuActions.put(R.id.action_link_survey, activity::onLinkSurvey);
         menuActions.put(R.id.action_unlink_survey, activity::onUnlinkSurvey);
         menuActions.put(R.id.action_rename_station, activity::onRenameStation);
+        menuActions.put(R.id.action_coordinates, activity::onSetCoordinates);
         menuActions.put(R.id.action_delete_station, activity::onDeleteStation);
     }
 
@@ -317,6 +318,11 @@ public class ContextMenuManager {
         }
 
         viewContext.configureViewSpecificItems(menu);
+
+        MenuItem coordinatesItem = menu.findItem(R.id.action_coordinates);
+        if (coordinatesItem != null) {
+            coordinatesItem.setVisible(survey != null && survey.isOrigin(station));
+        }
 
         // only the plan can move a gallery, which can start at any station but the origin
         boolean hasGallery =

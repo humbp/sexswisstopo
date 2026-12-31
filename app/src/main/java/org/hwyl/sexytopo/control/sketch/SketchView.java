@@ -26,6 +26,9 @@ import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.SurveyManager;
 import org.hwyl.sexytopo.control.activity.SketchActivity;
+import org.hwyl.sexytopo.control.map.MapExtent;
+import org.hwyl.sexytopo.control.map.MapLayer;
+import org.hwyl.sexytopo.control.map.TerrainLayer;
 import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
@@ -110,6 +113,9 @@ public class SketchView extends View {
     private boolean cachedLayersKnown = false;
 
     private final OverlayRenderer overlays = new OverlayRenderer(viewport, state);
+
+    private MapLayer mapLayer;
+    private TerrainLayer terrainLayer;
 
     private final HotCorners hotCorners = new HotCorners();
 
@@ -249,6 +255,46 @@ public class SketchView extends View {
         sketchRenderer.initialise(getContext());
         surveyDataRenderer.initialise(getContext());
         overlays.initialise(getContext());
+        mapLayer =
+                new MapLayer(
+                        getContext(),
+                        viewport,
+                        new MapLayer.Host() {
+                            @Override
+                            public void redraw() {
+                                invalidate();
+                            }
+
+                            @Override
+                            public void mapFailed(String reason) {
+                                activity.onMapFailed(reason);
+                            }
+
+                            @Override
+                            public void mapNeedsInternet(MapExtent extent) {
+                                activity.onMapNeedsInternet(extent);
+                            }
+                        });
+        terrainLayer =
+                new TerrainLayer(
+                        getContext(),
+                        viewport,
+                        new TerrainLayer.Host() {
+                            @Override
+                            public void redraw() {
+                                invalidate();
+                            }
+
+                            @Override
+                            public void terrainFailed(String reason) {
+                                activity.onTerrainFailed(reason);
+                            }
+
+                            @Override
+                            public void terrainNeedsInternet(String address) {
+                                activity.onTerrainNeedsInternet(address);
+                            }
+                        });
         hotCorners.initialise(getContext());
         crossSections.initialisePaints(getContext());
         moveDetailTool.initialise(getContext());
@@ -710,9 +756,11 @@ public class SketchView extends View {
 
         updateViewBounds();
 
+        drawMap(canvas);
         drawGrid(canvas);
         drawConnectedSurveys(canvas);
         drawSurvey(canvas);
+        drawTerrain(canvas);
         drawToolFeedback(canvas);
         drawLegend(canvas);
         drawHotCorners(canvas);
@@ -922,6 +970,51 @@ public class SketchView extends View {
     /** Whether the surveys linked to this one are drawn, and so can be tapped on. */
     protected boolean areConnectedSurveysShown() {
         return SketchPreferences.Toggle.SHOW_CONNECTIONS.isOn();
+    }
+
+    /** The map of the cave's surroundings, under everything else, in the plan only. */
+    protected void drawMap(Canvas canvas) {
+        if (mapLayer != null && state.getProjectionType() == Projection2D.PLAN) {
+            mapLayer.draw(canvas, state.getSurvey(), state.getProjection());
+        }
+    }
+
+    /** The curve of the ground above the main gallery, in the profile views. */
+    protected void drawTerrain(Canvas canvas) {
+        if (terrainLayer != null) {
+            terrainLayer.draw(
+                    canvas, state.getSurvey(), state.getProjection(), state.getProjectionType());
+        }
+    }
+
+    /** Ask for the ground again, after it was turned on. */
+    public void reloadTerrain() {
+        if (terrainLayer != null) {
+            terrainLayer.retry();
+        }
+        invalidate();
+    }
+
+    /** Gets the map from the internet, once the person has agreed to that. */
+    public void downloadMap(MapExtent extent) {
+        if (mapLayer != null) {
+            mapLayer.download(extent);
+        }
+    }
+
+    /** Gets the ground from the internet, once the person has agreed to that. */
+    public void downloadTerrain(String address) {
+        if (terrainLayer != null) {
+            terrainLayer.download(address);
+        }
+    }
+
+    /** Ask for the map again, after it was turned on or the coordinates were changed. */
+    public void reloadMap() {
+        if (mapLayer != null) {
+            mapLayer.retry();
+        }
+        invalidate();
     }
 
     protected void drawGrid(Canvas canvas) {

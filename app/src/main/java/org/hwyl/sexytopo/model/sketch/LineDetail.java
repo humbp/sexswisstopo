@@ -3,6 +3,7 @@ package org.hwyl.sexytopo.model.sketch;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.geometry.LineReshaper;
@@ -261,6 +262,15 @@ public final class LineDetail extends SketchDetail {
         List<Coord2D> newPath = new ArrayList<>();
         for (Coord2D step : path) {
             newPath.add(step.plus(translation));
+        }
+        return new LineDetail(newPath, getColour(), lineType);
+    }
+
+    @Override
+    public LineDetail withPointsMoved(UnaryOperator<Coord2D> mover) {
+        List<Coord2D> newPath = new ArrayList<>();
+        for (Coord2D step : path) {
+            newPath.add(mover.apply(step));
         }
         return new LineDetail(newPath, getColour(), lineType);
     }

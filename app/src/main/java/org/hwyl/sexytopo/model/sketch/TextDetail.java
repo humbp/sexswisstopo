@@ -1,5 +1,6 @@
 package org.hwyl.sexytopo.model.sketch;
 
+import java.util.function.UnaryOperator;
 import org.hwyl.sexytopo.control.geometry.Space2DUtils;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 
@@ -68,6 +69,12 @@ public class TextDetail extends PointDetail implements AutoScalableDetail {
     public TextDetail translate(Coord2D translation) {
         return new TextDetail(
                 getPosition().plus(translation), getText(), getColour(), getSize(), bold, italic);
+    }
+
+    @Override
+    public TextDetail withPointsMoved(UnaryOperator<Coord2D> mover) {
+        return new TextDetail(
+                mover.apply(getPosition()), getText(), getColour(), getSize(), bold, italic);
     }
 
     @Override

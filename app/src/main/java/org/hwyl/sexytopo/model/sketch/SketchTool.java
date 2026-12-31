@@ -43,6 +43,10 @@ public enum SketchTool {
     GALLERY_MOVE(R.id.buttonGalleryMove),
     /** Ties a piece of the drawing to a station, by a tap on it and then on the station. */
     GALLERY_ATTACH(R.id.buttonGalleryAttach),
+    /**
+     * Closes a loop of the survey, by a tap on a station and then on the one that should meet it.
+     */
+    LOOP_CLOSURE(R.id.buttonLoopClosure),
     /** Zooms by a drag up or down, held on from the side bar. Not on the toolbar. */
     ZOOM(-1),
     /** Pans like the move tool, and shows what a tap lands on. Not on the toolbar. */

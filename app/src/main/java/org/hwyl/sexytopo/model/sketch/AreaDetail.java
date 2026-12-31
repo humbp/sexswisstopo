@@ -134,6 +134,11 @@ public final class AreaDetail extends SketchDetail {
     }
 
     @Override
+    public AreaDetail withPointsMoved(UnaryOperator<Coord2D> mover) {
+        return transform(mover);
+    }
+
+    @Override
     public AreaDetail scale(float scale) {
         return transform(point -> point.scale(scale));
     }

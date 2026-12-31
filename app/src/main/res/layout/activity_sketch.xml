@@ -923,6 +923,21 @@
 
             <ImageButton
                 style="@style/ToolbarImageButton"
+                android:id="@+id/buttonLoopClosure"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_toolbar_loop_closure"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/loop_closure"
+                android:tooltipText="@string/sketch_toolbar_loop_closure"
+                android:visibility="gone" />
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
                 android:id="@+id/buttonGalleryName"
                 android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"

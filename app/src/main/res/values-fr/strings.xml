@@ -894,6 +894,15 @@
     <string name="sketch_attach_instruction">Touchez maintenant la station où la rattacher</string>
     <string name="sketch_attach_pick_first">Touchez d\'abord un dessin, puis la station</string>
     <string name="sketch_attach_done">Rattaché à la station %1$s</string>
+    <string name="sketch_toolbar_loop_closure">Fermer une boucle</string>
+    <string name="sketch_loop_pick_second">Station %1$s : touche maintenant la station qui doit la rejoindre</string>
+    <string name="sketch_loop_pick_two">Choisis deux stations du relevé</string>
+    <string name="sketch_loop_close_title">Fermer la boucle</string>
+    <string name="sketch_loop_close_message">Après les mesures, les stations %1$s et %2$s sont distantes de %3$s, sur une boucle de %4$s. Fermer la boucle en répartissant l\'écart le long de la boucle ? Les visées mesurées sont conservées, le dessin suit, et Annuler rouvre la boucle.</string>
+    <string name="sketch_loop_close">Fermer</string>
+    <string name="sketch_loop_open_title">Rouvrir la boucle</string>
+    <string name="sketch_loop_open_message">Les stations %1$s et %2$s sont refermées ensemble. Rouvrir la boucle ?</string>
+    <string name="sketch_loop_open">Rouvrir</string>
     <string name="sketch_toolbar_gallery_style">Aspect d\'une galerie</string>
     <string name="menu_style_gallery">Aspect de la galerie à partir d\'ici</string>
     <string name="sketch_gallery_style_title">Aspect de la galerie à partir de %s</string>

@@ -892,6 +892,15 @@
     <string name="sketch_attach_instruction">Tippe jetzt auf die Station, an die sie gebunden wird</string>
     <string name="sketch_attach_pick_first">Tippe zuerst auf eine Zeichnung, dann auf die Station</string>
     <string name="sketch_attach_done">An Station %1$s gebunden</string>
+    <string name="sketch_toolbar_loop_closure">Schleife schließen</string>
+    <string name="sketch_loop_pick_second">Station %1$s: tippe jetzt auf die Station, die sie treffen soll</string>
+    <string name="sketch_loop_pick_two">Wähle zwei Stationen der Vermessung</string>
+    <string name="sketch_loop_close_title">Schleife schließen</string>
+    <string name="sketch_loop_close_message">Nach den Messungen liegen die Stationen %1$s und %2$s %3$s auseinander, bei einer Schleife von %4$s. Die Schleife schließen, indem die Lücke entlang der Schleife verteilt wird? Die gemessenen Strecken bleiben erhalten, die Zeichnung folgt, und Rückgängig öffnet die Schleife wieder.</string>
+    <string name="sketch_loop_close">Schließen</string>
+    <string name="sketch_loop_open_title">Schleife öffnen</string>
+    <string name="sketch_loop_open_message">Die Stationen %1$s und %2$s sind zusammengeschlossen. Die Schleife wieder öffnen?</string>
+    <string name="sketch_loop_open">Öffnen</string>
     <string name="sketch_toolbar_gallery_style">Aussehen einer Galerie</string>
     <string name="menu_style_gallery">Aussehen der Galerie ab hier</string>
     <string name="sketch_gallery_style_title">Aussehen der Galerie ab %s</string>

@@ -892,6 +892,15 @@
     <string name="sketch_attach_instruction">Toca ahora la estación a la que vincularlo</string>
     <string name="sketch_attach_pick_first">Toca primero un dibujo y luego la estación</string>
     <string name="sketch_attach_done">Vinculado a la estación %1$s</string>
+    <string name="sketch_toolbar_loop_closure">Cerrar un bucle</string>
+    <string name="sketch_loop_pick_second">Estación %1$s: toca ahora la estación que debe unirse a ella</string>
+    <string name="sketch_loop_pick_two">Elige dos estaciones de la topografía</string>
+    <string name="sketch_loop_close_title">Cerrar el bucle</string>
+    <string name="sketch_loop_close_message">Tras las mediciones, las estaciones %1$s y %2$s están a %3$s, en un bucle de %4$s. ¿Cerrar el bucle repartiendo la diferencia a lo largo de él? Se conservan las visuales medidas, el dibujo las sigue y Deshacer vuelve a abrir el bucle.</string>
+    <string name="sketch_loop_close">Cerrar</string>
+    <string name="sketch_loop_open_title">Abrir el bucle</string>
+    <string name="sketch_loop_open_message">Las estaciones %1$s y %2$s están cerradas juntas. ¿Abrir el bucle de nuevo?</string>
+    <string name="sketch_loop_open">Abrir</string>
     <string name="sketch_toolbar_gallery_style">Aspecto de una galería</string>
     <string name="menu_style_gallery">Aspecto de la galería desde aquí</string>
     <string name="sketch_gallery_style_title">Aspecto de la galería desde %s</string>

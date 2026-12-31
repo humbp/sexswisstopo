@@ -20,6 +20,7 @@ import org.hwyl.sexytopo.control.geometry.Space2DUtils;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.model.common.Shape;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
+import org.hwyl.sexytopo.model.survey.LoopClosure;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 
@@ -735,6 +736,11 @@ public class Sketch extends Shape {
 
             if (toUndo instanceof GalleryMove) {
                 applyGalleryMove((GalleryMove) toUndo, false);
+            } else if (toUndo instanceof LoopClosureStep) {
+                LoopClosureStep step = (LoopClosureStep) toUndo;
+                applyBentDetails(step, false);
+                step.applyToSurvey(false);
+                followLoopClosureInOtherSketch(step, false);
             } else if (toUndo instanceof DeletedDetail) {
                 DeletedDetail deletedDetail = (DeletedDetail) toUndo;
                 for (SketchDetail sketchDetail : deletedDetail.getDeletedDetails()) {
@@ -758,6 +764,11 @@ public class Sketch extends Shape {
 
             if (toRedo instanceof GalleryMove) {
                 applyGalleryMove((GalleryMove) toRedo, true);
+            } else if (toRedo instanceof LoopClosureStep) {
+                LoopClosureStep step = (LoopClosureStep) toRedo;
+                applyBentDetails(step, true);
+                step.applyToSurvey(true);
+                followLoopClosureInOtherSketch(step, true);
             } else if (toRedo instanceof DeletedDetail) {
                 DeletedDetail deletedDetail = (DeletedDetail) toRedo;
                 for (SketchDetail sketchDetail : deletedDetail.getDeletedDetails()) {
@@ -1090,6 +1101,69 @@ public class Sketch extends Shape {
         GalleryMove galleryMove = new GalleryMove(deltas, new DeletedDetail(original, moved));
         applyGalleryMove(galleryMove, true);
         addSketchDetail(galleryMove);
+    }
+
+    /**
+     * Bends the drawing to follow a loop of the survey being closed, or opened again, as one
+     * undoable step. The replacements are the details as they are after the change, by the detail
+     * they replace. Undoing the step in either sketch of the survey undoes it in both.
+     */
+    public void bendForLoopClosure(
+            Survey survey,
+            LoopClosure closure,
+            boolean closes,
+            Map<SketchDetail, SketchDetail> replacements) {
+        abandonActivePath();
+        List<SketchDetail> original = new ArrayList<>();
+        List<SketchDetail> bent = new ArrayList<>();
+        for (Map.Entry<SketchDetail, SketchDetail> entry : replacements.entrySet()) {
+            original.add(entry.getKey());
+            bent.add(entry.getValue());
+        }
+        LoopClosureStep step =
+                new LoopClosureStep(survey, closure, closes, new DeletedDetail(original, bent));
+        applyBentDetails(step, true);
+        addSketchDetail(step);
+    }
+
+    private void applyBentDetails(LoopClosureStep step, boolean forwards) {
+        DeletedDetail details = step.getBentDetails();
+        List<SketchDetail> toRemove =
+                forwards ? details.getDeletedDetails() : details.getReplacementDetails();
+        List<SketchDetail> toRestore =
+                forwards ? details.getReplacementDetails() : details.getDeletedDetails();
+        for (SketchDetail detail : toRemove) {
+            removeDetailFromSketch(detail);
+        }
+        for (SketchDetail detail : toRestore) {
+            restoreDetailToSketch(detail);
+        }
+        viewStamp = System.currentTimeMillis();
+    }
+
+    private void followLoopClosureInOtherSketch(LoopClosureStep step, boolean forwards) {
+        Survey survey = step.getSurvey();
+        for (Sketch other : new Sketch[] {survey.getPlanSketch(), survey.getElevationSketch()}) {
+            if (other != null && other != this) {
+                other.followLoopClosure(step, forwards);
+            }
+        }
+    }
+
+    private void followLoopClosure(LoopClosureStep step, boolean forwards) {
+        List<SketchDetail> from = forwards ? undoneHistory : sketchHistory;
+        List<SketchDetail> to = forwards ? sketchHistory : undoneHistory;
+        for (int i = from.size() - 1; i >= 0; i--) {
+            SketchDetail entry = from.get(i);
+            if (entry instanceof LoopClosureStep
+                    && ((LoopClosureStep) entry).isSameChangeAs(step)) {
+                from.remove(i);
+                applyBentDetails((LoopClosureStep) entry, forwards);
+                to.add(entry);
+                setSaved(false);
+                return;
+            }
+        }
     }
 
     private void applyGalleryMove(GalleryMove galleryMove, boolean forwards) {

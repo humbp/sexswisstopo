@@ -892,6 +892,15 @@
     <string name="sketch_attach_instruction">Toque agora na estação a que o associar</string>
     <string name="sketch_attach_pick_first">Toque primeiro num desenho e depois na estação</string>
     <string name="sketch_attach_done">Associado à estação %1$s</string>
+    <string name="sketch_toolbar_loop_closure">Fechar um circuito</string>
+    <string name="sketch_loop_pick_second">Estação %1$s: toque agora na estação que deve encontrá-la</string>
+    <string name="sketch_loop_pick_two">Escolha duas estações do levantamento</string>
+    <string name="sketch_loop_close_title">Fechar o circuito</string>
+    <string name="sketch_loop_close_message">Depois das medições, as estações %1$s e %2$s estão a %3$s, num circuito de %4$s. Fechar o circuito repartindo a diferença ao longo dele? As visadas medidas são mantidas, o desenho acompanha e Desfazer volta a abrir o circuito.</string>
+    <string name="sketch_loop_close">Fechar</string>
+    <string name="sketch_loop_open_title">Abrir o circuito</string>
+    <string name="sketch_loop_open_message">As estações %1$s e %2$s estão fechadas juntas. Abrir o circuito de novo?</string>
+    <string name="sketch_loop_open">Abrir</string>
     <string name="sketch_toolbar_gallery_style">Aspeto de uma galeria</string>
     <string name="menu_style_gallery">Aspeto da galeria a partir daqui</string>
     <string name="sketch_gallery_style_title">Aspeto da galeria a partir de %s</string>

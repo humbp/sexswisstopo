@@ -938,6 +938,15 @@
     <string name="sketch_attach_instruction">Now tap the station to tie it to</string>
     <string name="sketch_attach_pick_first">Tap a drawing first, then the station</string>
     <string name="sketch_attach_done">Tied to station %1$s</string>
+    <string name="sketch_toolbar_loop_closure">Close a loop</string>
+    <string name="sketch_loop_pick_second">Station %1$s: now tap the station that should meet it</string>
+    <string name="sketch_loop_pick_two">Pick two stations of the survey</string>
+    <string name="sketch_loop_close_title">Close the loop</string>
+    <string name="sketch_loop_close_message">After the measures, stations %1$s and %2$s are %3$s apart, over a loop of %4$s. Close the loop by sharing the gap along it? The measured legs are kept, the drawing follows, and Undo opens the loop again.</string>
+    <string name="sketch_loop_close">Close</string>
+    <string name="sketch_loop_open_title">Open the loop</string>
+    <string name="sketch_loop_open_message">Stations %1$s and %2$s are closed together. Open the loop again?</string>
+    <string name="sketch_loop_open">Open</string>
     <string name="sketch_toolbar_gallery_style">Look of a gallery</string>
     <string name="menu_style_gallery">Look of the gallery from here</string>
     <string name="sketch_gallery_style_title">Look of the gallery from %s</string>

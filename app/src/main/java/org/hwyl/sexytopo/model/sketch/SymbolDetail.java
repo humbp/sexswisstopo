@@ -1,6 +1,7 @@
 package org.hwyl.sexytopo.model.sketch;
 
 import android.graphics.drawable.Drawable;
+import java.util.function.UnaryOperator;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 
 public class SymbolDetail extends PointDetail implements AutoScalableDetail {
@@ -46,6 +47,12 @@ public class SymbolDetail extends PointDetail implements AutoScalableDetail {
     public SymbolDetail translate(Coord2D translation) {
         return new SymbolDetail(
                 getPosition().plus(translation), getSymbol(), getColour(), getSize(), getAngle());
+    }
+
+    @Override
+    public SymbolDetail withPointsMoved(UnaryOperator<Coord2D> mover) {
+        return new SymbolDetail(
+                mover.apply(getPosition()), getSymbol(), getColour(), getSize(), getAngle());
     }
 
     /** A symbol that points somewhere is turned as well as moved. */

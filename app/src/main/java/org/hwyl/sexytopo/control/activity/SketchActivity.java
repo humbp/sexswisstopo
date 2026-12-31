@@ -139,6 +139,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
                 R.id.buttonGalleryName,
                 R.id.buttonGalleryReset,
                 R.id.buttonGalleryStyle,
+                R.id.buttonLoopClosure,
                 R.id.buttonStandard,
                 R.id.buttonSaveStandard,
                 R.id.buttonFactoryReset

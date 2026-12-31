@@ -181,6 +181,8 @@ public class SketchView extends View {
                     activeDetail);
     private final AttachTool attachTool =
             new AttachTool(viewport, state, selector, host, moveTool, activeDetail);
+    private final LoopClosureTool loopClosureTool =
+            new LoopClosureTool(viewport, state, selector, host, moveTool);
     private final MoveDetailTool moveDetailTool =
             new MoveDetailTool(viewport, state, sketchRenderer, host);
     private final ResizeDetailTool resizeDetailTool =
@@ -206,6 +208,7 @@ public class SketchView extends View {
         handlers.put(SketchTool.CROSS_SECTION, cutLineTool);
         handlers.put(SketchTool.GALLERY_MOVE, galleryMoveTool);
         handlers.put(SketchTool.GALLERY_ATTACH, attachTool);
+        handlers.put(SketchTool.LOOP_CLOSURE, loopClosureTool);
         handlers.put(SketchTool.FICTIVE_GALLERY, fictiveGalleryTool);
         handlers.put(SketchTool.RESHAPE, reshapeTool);
         handlers.put(SketchTool.TRANSFORM_MOVE, transformMoveTool);
@@ -352,6 +355,9 @@ public class SketchView extends View {
     public void setSketchTool(SketchTool sketchTool) {
         if (sketchTool != SketchTool.GALLERY_MOVE) {
             galleryMoveTool.deselect();
+        }
+        if (sketchTool != SketchTool.LOOP_CLOSURE) {
+            loopClosureTool.deselect();
         }
         if (isOfOtherMenu(sketchTool)) {
             // the active piece of the drawing stays active as long as the tool is one that works
@@ -514,13 +520,24 @@ public class SketchView extends View {
     }
 
     public void undo() {
+        int closures = state.getSurvey().getLoopClosures().hashCode();
         state.getSketch().undo();
+        broadcastIfLoopClosuresChanged(closures);
         invalidate();
     }
 
     public void redo() {
+        int closures = state.getSurvey().getLoopClosures().hashCode();
         state.getSketch().redo();
+        broadcastIfLoopClosuresChanged(closures);
         invalidate();
+    }
+
+    // undoing or redoing a closed loop changes the survey too, so its layout is worked out again
+    private void broadcastIfLoopClosuresChanged(int closuresBefore) {
+        if (state.getSurvey().getLoopClosures().hashCode() != closuresBefore) {
+            broadcastSurveyUpdated();
+        }
     }
 
     // ********** Touch **********

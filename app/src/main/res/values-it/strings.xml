@@ -892,6 +892,15 @@
     <string name="sketch_attach_instruction">Tocca ora la stazione a cui collegarlo</string>
     <string name="sketch_attach_pick_first">Tocca prima un disegno, poi la stazione</string>
     <string name="sketch_attach_done">Collegato alla stazione %1$s</string>
+    <string name="sketch_toolbar_loop_closure">Chiudi un anello</string>
+    <string name="sketch_loop_pick_second">Stazione %1$s: tocca ora la stazione che deve incontrarla</string>
+    <string name="sketch_loop_pick_two">Scegli due stazioni del rilievo</string>
+    <string name="sketch_loop_close_title">Chiudi l\'anello</string>
+    <string name="sketch_loop_close_message">Dopo le misure, le stazioni %1$s e %2$s distano %3$s, su un anello di %4$s. Chiudere l\'anello distribuendo lo scarto lungo di esso? Le battute misurate restano, il disegno segue e Annulla riapre l\'anello.</string>
+    <string name="sketch_loop_close">Chiudi</string>
+    <string name="sketch_loop_open_title">Apri l\'anello</string>
+    <string name="sketch_loop_open_message">Le stazioni %1$s e %2$s sono chiuse insieme. Riaprire l\'anello?</string>
+    <string name="sketch_loop_open">Apri</string>
     <string name="sketch_toolbar_gallery_style">Aspetto di una galleria</string>
     <string name="menu_style_gallery">Aspetto della galleria da qui</string>
     <string name="sketch_gallery_style_title">Aspetto della galleria da %s</string>

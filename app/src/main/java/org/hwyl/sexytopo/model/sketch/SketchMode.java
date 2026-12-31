@@ -44,7 +44,8 @@ public enum SketchMode {
                 R.id.buttonGalleryAttach,
                 R.id.buttonGalleryName,
                 R.id.buttonGalleryReset,
-                R.id.buttonGalleryStyle
+                R.id.buttonGalleryStyle,
+                R.id.buttonLoopClosure
             }),
     SETTINGS(
             R.string.sketch_mode_settings,
@@ -123,6 +124,7 @@ public enum SketchMode {
                 return DELETE;
             case GALLERY_MOVE:
             case GALLERY_ATTACH:
+            case LOOP_CLOSURE:
                 return MANAGE;
             default:
                 return null;

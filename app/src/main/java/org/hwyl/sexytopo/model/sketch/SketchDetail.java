@@ -1,6 +1,7 @@
 package org.hwyl.sexytopo.model.sketch;
 
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 import org.hwyl.sexytopo.model.common.Shape;
 import org.hwyl.sexytopo.model.geometry.Coord2D;
 
@@ -60,6 +61,14 @@ public abstract class SketchDetail extends Shape {
 
     @Override
     public abstract SketchDetail translate(Coord2D translation);
+
+    /**
+     * A copy with each of its points put where the mover says, which bends it rather than moving it
+     * as a whole. Details that have no points of their own of this kind come back unchanged.
+     */
+    public SketchDetail withPointsMoved(UnaryOperator<Coord2D> mover) {
+        return this;
+    }
 
     @Override
     public abstract SketchDetail scale(float scale);

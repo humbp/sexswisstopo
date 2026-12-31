@@ -440,6 +440,7 @@ public class SurveyUpdater {
     }
 
     public static void deleteLeg(Survey survey, Station fromStation, Leg leg) {
+        survey.clearEditHistory();
 
         // First remove all legs in the subtree from the survey record
         if (leg.hasDestination()) {

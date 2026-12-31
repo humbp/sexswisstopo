@@ -43,6 +43,10 @@ public class Survey {
 
     private final Stack<Leg> legsInChronoOrder = new Stack<>();
 
+    // corrections made by hand that can be undone, and those that were undone and can be redone
+    private final Stack<SurveyEdit> editsToUndo = new Stack<>();
+    private final Stack<SurveyEdit> editsToRedo = new Stack<>();
+
     public Survey() {
         this.setName(DEFAULT_NAME);
     }
@@ -192,6 +196,7 @@ public class Survey {
         trip = other.trip;
         legsInChronoOrder.clear();
         legsInChronoOrder.addAll(other.legsInChronoOrder);
+        clearEditHistory();
         stationsToSurveyConnections.clear();
         stationsToSurveyConnections.putAll(other.stationsToSurveyConnections);
         Station kept = activeName == null ? null : getStationByName(activeName);
@@ -433,6 +438,48 @@ public class Survey {
         return (Station) (wrapper.value);
     }
 
+    /** Notes a correction that has just been made, which can then be undone. */
+    public void recordEdit(SurveyEdit edit) {
+        editsToUndo.push(edit);
+        editsToRedo.clear();
+    }
+
+    public boolean canUndoEdit() {
+        return !editsToUndo.isEmpty();
+    }
+
+    public boolean canRedoEdit() {
+        return !editsToRedo.isEmpty();
+    }
+
+    /** Takes back the latest correction, which the runner runs. */
+    public void undoEdit(SurveyEdit.Runner runner) {
+        if (editsToUndo.isEmpty()) {
+            return;
+        }
+        SurveyEdit edit = editsToUndo.pop();
+        edit.revert(runner);
+        editsToRedo.push(edit);
+        setSaved(false);
+    }
+
+    /** Makes the latest correction that was taken back again, which the runner runs. */
+    public void redoEdit(SurveyEdit.Runner runner) {
+        if (editsToRedo.isEmpty()) {
+            return;
+        }
+        SurveyEdit edit = editsToRedo.pop();
+        edit.apply(runner);
+        editsToUndo.push(edit);
+        setSaved(false);
+    }
+
+    /** Forgets the corrections, for when the survey has changed in a way they do not fit. */
+    public void clearEditHistory() {
+        editsToUndo.clear();
+        editsToRedo.clear();
+    }
+
     public boolean canUndoAddLeg() {
         return !legsInChronoOrder.isEmpty();
     }
@@ -443,6 +490,7 @@ public class Survey {
             return;
         }
 
+        clearEditHistory();
         final Leg toDelete = legsInChronoOrder.pop();
         SurveyTraversal.traverseLegs(
                 this,

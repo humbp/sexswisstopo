@@ -94,6 +94,8 @@
     <string name="action_add_leg">Messstrecke hinzufügen…</string>
     <string name="action_add_splay">Splay hinzufügen…</string>
     <string name="action_undo_last_leg">Letzte Messung rückgängig machen</string>
+    <string name="action_undo_edit">Korrektur rückgängig</string>
+    <string name="action_redo_edit">Korrektur wiederholen</string>
     <string name="action_flip_last_line">Letzte Linie umdrehen</string>
     <string name="tools_flip_last_line_none">Keine typisierte Linie zum Umdrehen</string>
     <string name="action_find_station">Station finden…</string>

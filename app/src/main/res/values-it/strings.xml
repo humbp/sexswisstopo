@@ -94,6 +94,8 @@
     <string name="action_add_leg">Aggiungi Tratto…</string>
     <string name="action_add_splay">Aggiungi Splay…</string>
     <string name="action_undo_last_leg">Annulla ultima lettura</string>
+    <string name="action_undo_edit">Annulla correzione</string>
+    <string name="action_redo_edit">Ripeti correzione</string>
     <string name="action_flip_last_line">Inverti ultima linea</string>
     <string name="tools_flip_last_line_none">Nessuna linea tipizzata da invertire</string>
     <string name="action_find_station">Trova Stazione…</string>

@@ -94,6 +94,8 @@
     <string name="action_add_leg">Dodaj ciąg…</string>
     <string name="action_add_splay">Dodaj pomiar szczegółowy…</string>
     <string name="action_undo_last_leg">Cofnij ostatni pomiar</string>
+    <string name="action_undo_edit">Cofnij poprawkę</string>
+    <string name="action_redo_edit">Ponów poprawkę</string>
     <string name="action_flip_last_line">Odwróć ostatnią linię</string>
     <string name="tools_flip_last_line_none">Brak linii z typem do odwrócenia</string>
     <string name="action_find_station">Znajdź stanowisko…</string>

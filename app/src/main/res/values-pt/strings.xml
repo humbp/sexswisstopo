@@ -94,6 +94,8 @@
     <string name="action_add_leg">Adicionar Trecho…</string>
     <string name="action_add_splay">Adicionar Raio…</string>
     <string name="action_undo_last_leg">Desfazer última leitura</string>
+    <string name="action_undo_edit">Desfazer correção</string>
+    <string name="action_redo_edit">Refazer correção</string>
     <string name="action_flip_last_line">Inverter última linha</string>
     <string name="tools_flip_last_line_none">Nenhuma linha com tipo para inverter</string>
     <string name="action_find_station">Localizar Estação…</string>

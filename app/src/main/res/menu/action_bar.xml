@@ -65,6 +65,10 @@
             <group android:id="@+id/edit_group_survey">
                 <item android:id="@+id/action_undo_last_leg"
                       android:title="@string/action_undo_last_leg"/>
+                <item android:id="@+id/action_undo_edit"
+                      android:title="@string/action_undo_edit"/>
+                <item android:id="@+id/action_redo_edit"
+                      android:title="@string/action_redo_edit"/>
             </group>
             <group android:id="@+id/edit_group_manual_entry">
                 <item android:id="@+id/action_add_leg"

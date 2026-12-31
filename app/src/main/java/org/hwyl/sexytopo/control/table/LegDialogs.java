@@ -22,6 +22,7 @@ import org.hwyl.sexytopo.control.survey.SurveyUpdater;
 import org.hwyl.sexytopo.model.survey.Leg;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
+import org.hwyl.sexytopo.model.survey.SurveyEdit;
 import org.hwyl.sexytopo.model.table.LRUD;
 
 /** Utility class for creating and managing leg/station/splay dialogs. */
@@ -264,43 +265,72 @@ public class LegDialogs {
                     String newFromStationName = form.getUpdatedFromStationName();
                     String oldFromStationName = fromStation.getName();
 
-                    // The drawing follows the stations when a reading is corrected
-                    LoopClosureDrawing.followEdit(
-                            survey,
+                    // What the form says is kept now, as the correction can be done again later
+                    final String newFromComment = form.getUpdatedFromComment();
+                    final String oldFromComment = newFromStation.getComment();
+                    final boolean hasDestination = toEdit.hasDestination();
+                    final Station destination = toEdit.getDestination();
+                    final String newToStationName =
+                            hasDestination ? form.getUpdatedToStationName() : null;
+                    final String newToComment = hasDestination ? form.getUpdatedToComment() : null;
+                    final String oldToStationName = hasDestination ? destination.getName() : null;
+                    final String oldToComment = hasDestination ? destination.getComment() : null;
+                    final boolean isFromRenamed = !newFromStationName.equals(oldFromStationName);
+                    final boolean isOriginRenamed =
+                            isFromRenamed
+                                    && newFromStation == fromStation
+                                    && survey.isOrigin(newFromStation);
+
+                    Runnable apply =
                             () -> {
                                 // Apply changes in the correct order:
                                 // 1. First, edit the leg measurements
                                 SurveyUpdater.editLeg(survey, toEdit, edited);
 
                                 // 2. Move leg (or rename origin station) if from station changed
-                                if (!newFromStationName.equals(oldFromStationName)) {
-                                    if (newFromStation == fromStation
-                                            && survey.isOrigin(newFromStation)) {
-                                        // The station is the origin and is the same: just rename it
-                                        SurveyUpdater.renameOrigin(survey, newFromStationName);
-                                    } else {
-                                        SurveyUpdater.moveLeg(survey, edited, newFromStation);
-                                    }
+                                if (isOriginRenamed) {
+                                    SurveyUpdater.renameOrigin(survey, newFromStationName);
+                                } else if (isFromRenamed) {
+                                    SurveyUpdater.moveLeg(survey, edited, newFromStation);
                                 }
 
-                                newFromStation.setComment(form.getUpdatedFromComment());
+                                newFromStation.setComment(newFromComment);
 
-                                // 3. Rename destination station if to station name changed (for
-                                // full legs)
-                                if (toEdit.hasDestination()) {
-                                    Station newToStation = toEdit.getDestination();
-                                    String newToStationName = form.getUpdatedToStationName();
-                                    String newToComment = form.getUpdatedToComment();
-
-                                    newToStation.setComment(newToComment);
-
-                                    String oldToStationName = toEdit.getDestination().getName();
+                                // 3. Rename destination station if to station name changed
+                                if (hasDestination) {
+                                    destination.setComment(newToComment);
                                     if (!newToStationName.equals(oldToStationName)) {
                                         SurveyUpdater.renameStation(
-                                                survey, edited.getDestination(), newToStationName);
+                                                survey, destination, newToStationName);
                                     }
                                 }
-                            });
+                            };
+
+                    // Taking it back goes through the same steps the other way round
+                    Runnable revert =
+                            () -> {
+                                if (hasDestination) {
+                                    if (!newToStationName.equals(oldToStationName)) {
+                                        SurveyUpdater.renameStation(
+                                                survey, destination, oldToStationName);
+                                    }
+                                    destination.setComment(oldToComment);
+                                }
+
+                                newFromStation.setComment(oldFromComment);
+
+                                if (isOriginRenamed) {
+                                    SurveyUpdater.renameOrigin(survey, oldFromStationName);
+                                } else if (isFromRenamed) {
+                                    SurveyUpdater.moveLeg(survey, edited, fromStation);
+                                }
+
+                                SurveyUpdater.editLeg(survey, edited, toEdit);
+                            };
+
+                    // The drawing follows the stations when a reading is corrected
+                    LoopClosureDrawing.followEdit(survey, apply);
+                    survey.recordEdit(new SurveyEdit(apply, revert));
 
                     activity.getSurveyManager().broadcastSurveyUpdated();
 

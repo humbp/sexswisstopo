@@ -46,6 +46,11 @@ public class TableActivity extends SurveyEditorActivity
     private View highlightedRow;
 
     @Override
+    protected boolean offersUndoEdit() {
+        return true;
+    }
+
+    @Override
     protected int getActiveViewMenuItemId() {
         return R.id.action_table;
     }

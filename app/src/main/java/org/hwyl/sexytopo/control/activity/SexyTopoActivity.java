@@ -64,6 +64,7 @@ import org.hwyl.sexytopo.control.SurveyManager;
 import org.hwyl.sexytopo.control.components.DialogImportChooser;
 import org.hwyl.sexytopo.control.components.DialogUtils;
 import org.hwyl.sexytopo.control.components.StationSelectorDialog;
+import org.hwyl.sexytopo.control.geometry.LoopClosureDrawing;
 import org.hwyl.sexytopo.control.io.IoUtils;
 import org.hwyl.sexytopo.control.io.StartLocation;
 import org.hwyl.sexytopo.control.io.SurveyDirectory;
@@ -339,6 +340,7 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
         }
 
         updateUndoLastLegItem(menu);
+        updateUndoEditItems(menu);
 
         // disable Flip Last Line by default — only meaningful in a sketch view
         MenuItem flipLastLineItem = menu.findItem(R.id.action_flip_last_line);
@@ -359,6 +361,7 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
     @Override
     public boolean onMenuOpened(int featureId, @NonNull Menu menu) {
         updateUndoLastLegItem(menu);
+        updateUndoEditItems(menu);
         return super.onMenuOpened(featureId, menu);
     }
 
@@ -368,6 +371,43 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
      */
     protected boolean offersUndoLastLeg() {
         return false;
+    }
+
+    /** Whether this screen offers Undo and Redo for corrections made by hand, as the table does. */
+    protected boolean offersUndoEdit() {
+        return false;
+    }
+
+    private void updateUndoEditItems(Menu menu) {
+        Survey survey = getSurvey();
+        MenuItem undoItem = menu.findItem(R.id.action_undo_edit);
+        if (undoItem != null) {
+            undoItem.setEnabled(offersUndoEdit() && survey != null && survey.canUndoEdit());
+        }
+        MenuItem redoItem = menu.findItem(R.id.action_redo_edit);
+        if (redoItem != null) {
+            redoItem.setEnabled(offersUndoEdit() && survey != null && survey.canRedoEdit());
+        }
+    }
+
+    private void undoEdit() {
+        try {
+            Survey survey = getSurvey();
+            survey.undoEdit(change -> LoopClosureDrawing.followEdit(survey, change));
+            getSurveyManager().broadcastSurveyUpdated();
+        } catch (Exception exception) {
+            showExceptionAndLog(exception);
+        }
+    }
+
+    private void redoEdit() {
+        try {
+            Survey survey = getSurvey();
+            survey.redoEdit(change -> LoopClosureDrawing.followEdit(survey, change));
+            getSurveyManager().broadcastSurveyUpdated();
+        } catch (Exception exception) {
+            showExceptionAndLog(exception);
+        }
     }
 
     private void updateUndoLastLegItem(Menu menu) {
@@ -485,6 +525,12 @@ public abstract class SexyTopoActivity extends AppCompatActivity {
             return true;
         } else if (itemId == R.id.action_undo_last_leg) {
             undoLastLeg();
+            return true;
+        } else if (itemId == R.id.action_undo_edit) {
+            undoEdit();
+            return true;
+        } else if (itemId == R.id.action_redo_edit) {
+            redoEdit();
             return true;
         } else if (itemId == R.id.action_find_station) {
             onFindStation();

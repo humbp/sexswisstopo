@@ -108,6 +108,8 @@
     <string name="action_add_leg">Add Leg…</string>
     <string name="action_add_splay">Add Splay…</string>
     <string name="action_undo_last_leg">Undo last reading</string>
+    <string name="action_undo_edit">Undo correction</string>
+    <string name="action_redo_edit">Redo correction</string>
     <string name="action_flip_last_line">Flip last line</string>
     <string name="tools_flip_last_line_none">No typed line to flip</string>
     <string name="action_find_station">Find Station…</string>

@@ -94,6 +94,8 @@
     <string name="action_add_leg">Ajouter un segment…</string>
     <string name="action_add_splay">Ajouter une radiale…</string>
     <string name="action_undo_last_leg">Annuler la dernière lecture</string>
+    <string name="action_undo_edit">Annuler la correction</string>
+    <string name="action_redo_edit">Rétablir la correction</string>
     <string name="action_flip_last_line">Inverser la dernière ligne</string>
     <string name="tools_flip_last_line_none">Aucune ligne typée à inverser</string>
     <string name="action_find_station">Rechercher une station…</string>

@@ -94,6 +94,8 @@
     <string name="action_add_leg">Añadir Tramo…</string>
     <string name="action_add_splay">Añadir Radial…</string>
     <string name="action_undo_last_leg">Deshacer última lectura</string>
+    <string name="action_undo_edit">Deshacer corrección</string>
+    <string name="action_redo_edit">Rehacer corrección</string>
     <string name="action_flip_last_line">Invertir última línea</string>
     <string name="tools_flip_last_line_none">No hay ninguna línea con tipo que invertir</string>
     <string name="action_find_station">Buscar Estación…</string>

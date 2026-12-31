@@ -59,6 +59,8 @@ public class GalleryScenarioTest {
         try (ActivityScenario<PlanActivity> scenario =
                 ActivityScenario.launch(PlanActivity.class)) {
             PlanActivity activity = getActivity(scenario);
+            // what is drawn goes with the gallery of the active station
+            survey.setActiveStation(survey.getStationByName("2"));
             showSurvey(activity, survey);
             SketchView view = activity.findViewById(R.id.sketchView);
             Sketch sketch = activity.getSketch();
@@ -98,6 +100,7 @@ public class GalleryScenarioTest {
         try (ActivityScenario<PlanActivity> scenario =
                 ActivityScenario.launch(PlanActivity.class)) {
             PlanActivity activity = getActivity(scenario);
+            survey.setActiveStation(survey.getStationByName("5"));
             showSurvey(activity, survey);
             SketchView view = activity.findViewById(R.id.sketchView);
             Sketch sketch = activity.getSketch();

@@ -26,12 +26,13 @@ public class Space3DTransformerForElevation extends Space3DTransformer {
 
     protected void updateLeg(Space<Coord3D> space, Leg leg, Coord3D start) {
         Station destination = leg.getDestination();
-        Leg projected = projectLeg(leg, destination.getExtendedElevationDirection());
+        Leg measured = laidOut(leg);
+        Leg projected = projectLeg(measured, destination.getExtendedElevationDirection());
 
         Coord3D end = Space3DUtils.toCartesian(start, projected);
         space.addLeg(leg, new Line<>(start, end));
 
-        float rotation = projected.getAzimuth() - leg.getAzimuth();
+        float rotation = projected.getAzimuth() - measured.getAzimuth();
         update(space, destination, end, rotation);
     }
 

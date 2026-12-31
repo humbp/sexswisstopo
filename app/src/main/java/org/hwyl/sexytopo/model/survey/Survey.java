@@ -4,6 +4,7 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.documentfile.provider.DocumentFile;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,6 +33,8 @@ public class Survey {
 
     private Trip trip = null;
 
+    private final List<LoopClosure> loopClosures = new ArrayList<>();
+
     private final Map<Station, Set<SurveyConnection>> stationsToSurveyConnections = new HashMap<>();
 
     private boolean isSaved = true;
@@ -46,6 +49,33 @@ public class Survey {
 
     public String getName() {
         return name;
+    }
+
+    /** The loops that are closed, in the order they were closed. */
+    public List<LoopClosure> getLoopClosures() {
+        return Collections.unmodifiableList(loopClosures);
+    }
+
+    public boolean hasLoopClosures() {
+        return !loopClosures.isEmpty();
+    }
+
+    public void addLoopClosure(LoopClosure closure) {
+        if (!loopClosures.contains(closure)) {
+            loopClosures.add(closure);
+            setSaved(false);
+        }
+    }
+
+    public void removeLoopClosure(LoopClosure closure) {
+        if (loopClosures.remove(closure)) {
+            setSaved(false);
+        }
+    }
+
+    public void setLoopClosures(List<LoopClosure> closures) {
+        loopClosures.clear();
+        loopClosures.addAll(closures);
     }
 
     private void setName(String name) {

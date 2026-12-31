@@ -11,6 +11,7 @@ import java.util.Set;
 import org.hwyl.sexytopo.SexyTopoConstants;
 import org.hwyl.sexytopo.control.Log;
 import org.hwyl.sexytopo.control.io.IoUtils;
+import org.hwyl.sexytopo.model.survey.LoopClosure;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.hwyl.sexytopo.model.survey.SurveyConnection;
@@ -22,6 +23,7 @@ public class MetadataTranslater {
 
     public static final String CONNECTIONS_TAG = "connections";
     public static final String ACTIVE_STATION_TAG = "active-station";
+    public static final String LOOP_CLOSURES_TAG = "loop-closures";
 
     public static String translate(Survey survey, String versionName, int versionCode)
             throws Exception {
@@ -55,6 +57,17 @@ public class MetadataTranslater {
         Map<Station, Set<SurveyConnection>> connectedSurveys = survey.getConnectedSurveys();
         JSONObject jsonMap = toJson(connectedSurveys);
         json.put(CONNECTIONS_TAG, jsonMap);
+
+        if (survey.hasLoopClosures()) {
+            JSONArray closures = new JSONArray();
+            for (LoopClosure closure : survey.getLoopClosures()) {
+                JSONArray pair = new JSONArray();
+                pair.put(closure.getFrom());
+                pair.put(closure.getTo());
+                closures.put(pair);
+            }
+            json.put(LOOP_CLOSURES_TAG, closures);
+        }
 
         return json;
     }
@@ -91,7 +104,22 @@ public class MetadataTranslater {
             Context context, Survey survey, JSONObject json, Set<Uri> surveyUrisNotToLoad)
             throws Exception {
         translateAndUpdateActiveStation(survey, json);
+        translateAndUpdateLoopClosures(survey, json);
         translateAndUpdateConnections(context, survey, json, surveyUrisNotToLoad);
+    }
+
+    private static void translateAndUpdateLoopClosures(Survey survey, JSONObject json) {
+        List<LoopClosure> closures = new ArrayList<>();
+        JSONArray array = json.optJSONArray(LOOP_CLOSURES_TAG);
+        if (array != null) {
+            for (int i = 0; i < array.length(); i++) {
+                JSONArray pair = array.optJSONArray(i);
+                if (pair != null && pair.length() == 2) {
+                    closures.add(new LoopClosure(pair.optString(0), pair.optString(1)));
+                }
+            }
+        }
+        survey.setLoopClosures(closures);
     }
 
     private static void translateAndUpdateActiveStation(Survey survey, JSONObject json)

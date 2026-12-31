@@ -117,6 +117,8 @@
     <string name="terrain_downloading">Récupération du terrain…</string>
     <string name="terrain_failed">Le terrain n\'a pas pu être récupéré : %1$s</string>
     <string name="kml_needs_coordinates">Définis les coordonnées de la première station avant d\'exporter pour swisstopo</string>
+    <string name="sketch_menu_map_opacity">Opacité de la carte…</string>
+    <string name="map_opacity_title">Opacité de la carte</string>
     <string name="map_credit">Carte : swisstopo</string>
     <string name="action_undo_edit">Annuler la correction</string>
     <string name="action_redo_edit">Rétablir la correction</string>

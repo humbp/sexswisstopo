@@ -31,6 +31,7 @@ public class SketchPreferences {
     private static final String CUSTOM_SYMBOLS_PREFERENCE_KEY = "pref_sketch_custom_symbols";
     private static final String TEXT_BOLD_PREFERENCE_KEY = "pref_sketch_text_bold";
     private static final String TEXT_ITALIC_PREFERENCE_KEY = "pref_sketch_text_italic";
+    private static final String MAP_OPACITY_PREFERENCE_KEY = "pref_sketch_map_opacity";
     private static final String TEXT_SIZE_STEP_PREFERENCE_KEY = "pref_sketch_text_size_step";
     private static final String CUSTOM_SYMBOL_PREFERENCE_KEY = "pref_sketch_custom_symbol";
     private static final String STANDARD_PREFIX = "standard_";
@@ -122,6 +123,30 @@ public class SketchPreferences {
     private static void setBoolean(String id, Boolean value) {
         SharedPreferences.Editor editor = prefs.edit();
         editor.putBoolean(id, value);
+        editor.apply();
+    }
+
+    // ********** Map ***********
+
+    public static final int MIN_MAP_OPACITY = 10;
+    public static final int MAX_MAP_OPACITY = 100;
+    public static final int DEFAULT_MAP_OPACITY = 70;
+
+    /** How much the map under the plan shows, as a percentage. */
+    public static int getMapOpacity() {
+        // prefs is only null outside a running app (i.e. unit tests)
+        int opacity =
+                prefs == null
+                        ? DEFAULT_MAP_OPACITY
+                        : prefs.getInt(MAP_OPACITY_PREFERENCE_KEY, DEFAULT_MAP_OPACITY);
+        return Math.max(MIN_MAP_OPACITY, Math.min(MAX_MAP_OPACITY, opacity));
+    }
+
+    public static void setMapOpacity(int opacity) {
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putInt(
+                MAP_OPACITY_PREFERENCE_KEY,
+                Math.max(MIN_MAP_OPACITY, Math.min(MAX_MAP_OPACITY, opacity)));
         editor.apply();
     }
 

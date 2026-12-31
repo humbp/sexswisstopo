@@ -117,6 +117,8 @@
     <string name="terrain_downloading">A obter o terreno…</string>
     <string name="terrain_failed">Não foi possível obter o terreno: %1$s</string>
     <string name="kml_needs_coordinates">Define as coordenadas da primeira estação antes de exportar para o swisstopo</string>
+    <string name="sketch_menu_map_opacity">Opacidade do mapa…</string>
+    <string name="map_opacity_title">Opacidade do mapa</string>
     <string name="map_credit">Mapa: swisstopo</string>
     <string name="action_undo_edit">Desfazer correção</string>
     <string name="action_redo_edit">Refazer correção</string>

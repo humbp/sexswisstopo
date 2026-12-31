@@ -117,6 +117,8 @@
     <string name="terrain_downloading">Recupero del terreno…</string>
     <string name="terrain_failed">Impossibile recuperare il terreno: %1$s</string>
     <string name="kml_needs_coordinates">Imposta le coordinate della prima stazione prima di esportare per swisstopo</string>
+    <string name="sketch_menu_map_opacity">Opacità della carta…</string>
+    <string name="map_opacity_title">Opacità della carta</string>
     <string name="map_credit">Carta: swisstopo</string>
     <string name="action_undo_edit">Annulla correzione</string>
     <string name="action_redo_edit">Ripeti correzione</string>

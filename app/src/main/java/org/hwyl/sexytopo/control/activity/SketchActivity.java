@@ -58,6 +58,7 @@ import org.hwyl.sexytopo.control.components.ToolWheelView;
 import org.hwyl.sexytopo.control.map.InternetNotice;
 import org.hwyl.sexytopo.control.map.MapExtent;
 import org.hwyl.sexytopo.control.map.MapLayer;
+import org.hwyl.sexytopo.control.map.MapOpacityDialog;
 import org.hwyl.sexytopo.control.map.TerrainLayer;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.sketch.CompassView;
@@ -586,6 +587,16 @@ public abstract class SketchActivity extends SurveyEditorActivity
         sketchView.reloadMap();
     }
 
+    /** Shows or hides the ground above the main gallery in the profiles. */
+    private void setTerrainShown(boolean turningOn) {
+        if (turningOn && !TerrainLayer.canShow(getSurvey())) {
+            showSimpleToast(R.string.terrain_needs_coordinates);
+            return;
+        }
+        SketchPreferences.Toggle.SHOW_TERRAIN.set(turningOn);
+        sketchView.reloadTerrain();
+    }
+
     private void turnView() {
         sketchView.turnView();
         if (sketchView.isViewOnMainGallery()) {
@@ -645,14 +656,11 @@ public abstract class SketchActivity extends SurveyEditorActivity
         } else if (itemId == R.id.buttonShowMap) {
             setMapShown(!item.isChecked());
             return true;
+        } else if (itemId == R.id.buttonMapOpacity) {
+            MapOpacityDialog.show(this, sketchView::invalidate);
+            return true;
         } else if (itemId == R.id.buttonShowTerrain) {
-            boolean turningOn = !item.isChecked();
-            if (turningOn && !TerrainLayer.canShow(getSurvey())) {
-                showSimpleToast(R.string.terrain_needs_coordinates);
-                return true;
-            }
-            SketchPreferences.Toggle.SHOW_TERRAIN.set(turningOn);
-            sketchView.reloadTerrain();
+            setTerrainShown(!item.isChecked());
             return true;
         } else if (itemId == R.id.buttonShowGrid) {
             SketchPreferences.Toggle.SHOW_GRID.set(!item.isChecked());
@@ -821,7 +829,13 @@ public abstract class SketchActivity extends SurveyEditorActivity
             sketchView.showActiveGallery();
             return true;
         } else if (itemId == R.id.buttonViewMap) {
-            setMapShown(!SketchPreferences.Toggle.SHOW_MAP.isOn());
+            if (getProjectionType() == Projection2D.PLAN) {
+                setMapShown(!SketchPreferences.Toggle.SHOW_MAP.isOn());
+            } else {
+                // a map seen from above means nothing in a profile, where the background is the
+                // ground above the cave
+                setTerrainShown(!SketchPreferences.Toggle.SHOW_TERRAIN.isOn());
+            }
             return true;
         } else if (itemId == R.id.buttonCentreView) {
             sketchView.centreViewOnActiveStation();

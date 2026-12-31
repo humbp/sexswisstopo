@@ -90,6 +90,7 @@ public class MapLayer {
                 toView(0, MapExtent.toPlanY(shownExtent.maxNorth, cave, origin)).y,
                 toView(MapExtent.toPlanX(shownExtent.maxEast, cave, origin), 0).x,
                 toView(0, MapExtent.toPlanY(shownExtent.minNorth, cave, origin)).y);
+        paint.setAlpha(Math.round(SketchPreferences.getMapOpacity() * 255 / 100f));
         canvas.drawBitmap(bitmap, null, destination, paint);
         drawCredit(canvas);
     }

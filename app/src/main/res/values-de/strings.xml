@@ -117,6 +117,8 @@
     <string name="terrain_downloading">Gelände wird abgefragt …</string>
     <string name="terrain_failed">Das Gelände konnte nicht abgefragt werden: %1$s</string>
     <string name="kml_needs_coordinates">Koordinaten der ersten Station angeben, bevor für swisstopo exportiert wird</string>
+    <string name="sketch_menu_map_opacity">Deckkraft der Karte …</string>
+    <string name="map_opacity_title">Deckkraft der Karte</string>
     <string name="map_credit">Karte: swisstopo</string>
     <string name="action_undo_edit">Korrektur rückgängig</string>
     <string name="action_redo_edit">Korrektur wiederholen</string>

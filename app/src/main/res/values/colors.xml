@@ -122,6 +122,7 @@
     <color name="modeTile">#DADADA</color>
     <color name="cutLine">#8E24AA</color>
     <color name="modeTileSelected">#FFFFFF</color>
+    <color name="modeTileLatched">#FFC107</color>
     <color name="modeTileText">#1A1A1A</color>
     <color name="floatingControl">#E6DADADA</color>
     <color name="toolWheelScrim">#99000000</color>

@@ -131,6 +131,9 @@
     <string name="terrain_downloading">Getting the ground…</string>
     <string name="terrain_failed">The ground could not be got: %1$s</string>
     <string name="kml_needs_coordinates">Set the coordinates of the first station before exporting for swisstopo</string>
+    <string name="sketch_menu_map_opacity">Map opacity…</string>
+    <string name="map_opacity_title">Map opacity</string>
+    <string name="map_opacity_value" translatable="false">%1$d %%</string>
     <string name="map_credit">Map: swisstopo</string>
     <string name="about_agn_logo" translatable="false">AGN logo</string>
     <string name="action_undo_edit">Undo correction</string>

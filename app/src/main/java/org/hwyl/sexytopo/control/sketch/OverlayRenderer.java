@@ -38,7 +38,7 @@ class OverlayRenderer {
     private final Paint legendPaint = new Paint();
     private final Paint gridPaint = new Paint();
 
-    private final Paint activeStationFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint activeStationOutline = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint activeStationText = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path activeStationTriangle = new Path();
 
@@ -67,9 +67,11 @@ class OverlayRenderer {
 
         legendTickSizePx = dpToPixels(LEGEND_TICK_SIZE_DP);
 
-        activeStationFill.setStyle(Paint.Style.FILL);
-        activeStationFill.setColor(Color.RED);
-        activeStationText.setColor(Color.WHITE);
+        activeStationOutline.setStyle(Paint.Style.STROKE);
+        activeStationOutline.setStrokeJoin(Paint.Join.ROUND);
+        activeStationOutline.setStrokeWidth(dpToPixels(3));
+        activeStationOutline.setColor(Color.RED);
+        activeStationText.setColor(Color.RED);
         activeStationText.setTextAlign(Paint.Align.CENTER);
         activeStationText.setFakeBoldText(true);
 
@@ -161,8 +163,9 @@ class OverlayRenderer {
     }
 
     /**
-     * Draw the active station at the top left, in a red triangle, with its number or name. It is
-     * the station that new legs are added to, so it is what the person needs to see in the dark.
+     * Draw the active station at the top left, in a red outlined triangle (not filled), with its
+     * number or name. It is the station that new legs are added to, so it is what the person needs
+     * to see in the dark.
      */
     void drawActiveStation(Canvas canvas) {
         Station active = state.getSurvey() == null ? null : state.getSurvey().getActiveStation();
@@ -187,7 +190,7 @@ class OverlayRenderer {
         activeStationTriangle.lineTo(left + base, top + height);
         activeStationTriangle.lineTo(left, top + height);
         activeStationTriangle.close();
-        canvas.drawPath(activeStationTriangle, activeStationFill);
+        canvas.drawPath(activeStationTriangle, activeStationOutline);
 
         float textBaseline = top + height - height * 0.18f;
         canvas.drawText(name, left + base / 2, textBaseline, activeStationText);

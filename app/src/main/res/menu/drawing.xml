@@ -81,6 +81,10 @@
                     android:title="@string/sketch_menu_show_map"
                     android:checkable="true"/>
                 <item
+                    android:id="@+id/buttonMapOpacity"
+                    android:title="@string/sketch_menu_map_opacity"
+                    android:checkable="false"/>
+                <item
                     android:id="@+id/buttonShowTerrain"
                     android:title="@string/sketch_menu_show_terrain"
                     android:checkable="true"/>

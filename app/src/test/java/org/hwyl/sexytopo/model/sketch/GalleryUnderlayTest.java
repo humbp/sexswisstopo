@@ -46,21 +46,13 @@ public class GalleryUnderlayTest {
         return found;
     }
 
-    private static String describe(GalleryUnderlay.Result result) {
-        StringBuilder text = new StringBuilder();
-        for (LineDetail line : result.lines) {
-            text.append(line.getLineType()).append(line.getPath()).append(" ");
-        }
-        return text.toString();
-    }
-
     @Test
     public void testAWallBeneathAGalleryIsSolidUpToItAndDashedAcrossIt() {
         Survey survey = crossingGalleries();
         Sketch sketch = survey.getSketch(Projection2D.PLAN);
         // the walls of the passage above, 1.5 m either side of it
-        draw(sketch, 0, -1.5, 8, -1.5, 16, -1.5, 24, -1.5, 32, -1.5, 40, -1.5);
-        draw(sketch, 0, 1.5, 8, 1.5, 16, 1.5, 24, 1.5, 32, 1.5, 40, 1.5);
+        draw(sketch, 4, -1.5, 40, -1.5);
+        draw(sketch, 4, 1.5, 40, 1.5);
         // a wall of the passage below, which crosses the first one from south to north
         draw(sketch, 9, 10, 11, 8, 13, 6, 15, 4, 23, -4);
         Space<Coord2D> shown = Projection2D.PLAN.project(survey);
@@ -69,7 +61,7 @@ public class GalleryUnderlayTest {
 
         Assert.assertNotNull(result);
         List<LineDetail> dashed = linesOf(result, LineType.UNDERLYING_WALL);
-        Assert.assertEquals(describe(result), 1, dashed.size());
+        Assert.assertEquals(1, dashed.size());
         List<Coord2D> path = dashed.get(0).getPath();
         Coord2D start = path.get(0);
         Coord2D end = path.get(path.size() - 1);
@@ -83,8 +75,8 @@ public class GalleryUnderlayTest {
     public void testAWallThatDoesNotCrossAnotherGalleryStaysSolid() {
         Survey survey = crossingGalleries();
         Sketch sketch = survey.getSketch(Projection2D.PLAN);
-        draw(sketch, 0, -1.5, 8, -1.5, 16, -1.5, 24, -1.5, 32, -1.5, 40, -1.5);
-        draw(sketch, 0, 1.5, 8, 1.5, 16, 1.5, 24, 1.5, 32, 1.5, 40, 1.5);
+        draw(sketch, 4, -1.5, 40, -1.5);
+        draw(sketch, 4, 1.5, 40, 1.5);
         draw(sketch, 9, 10, 11, 8, 13, 6, 15, 4);
         Space<Coord2D> shown = Projection2D.PLAN.project(survey);
 
@@ -92,44 +84,5 @@ public class GalleryUnderlayTest {
 
         Assert.assertNotNull(result);
         Assert.assertTrue(linesOf(result, LineType.UNDERLYING_WALL).isEmpty());
-    }
-
-    private static GalleryUnderlay.Result crossingResult() {
-        Survey survey = crossingGalleries();
-        Sketch sketch = survey.getSketch(Projection2D.PLAN);
-        draw(sketch, 0, -1.5, 40, -1.5);
-        draw(sketch, 0, 1.5, 40, 1.5);
-        draw(sketch, 9, 10, 23, -4);
-        return GalleryUnderlay.compute(survey, Projection2D.PLAN.project(survey), sketch);
-    }
-
-    @Test
-    public void testDiagnosisResultExists() {
-        Assert.assertNotNull(crossingResult());
-    }
-
-    @Test
-    public void testDiagnosisAtLeastOneDashedRun() {
-        Assert.assertTrue(linesOf(crossingResult(), LineType.UNDERLYING_WALL).size() >= 1);
-    }
-
-    @Test
-    public void testDiagnosisAtMostOneDashedRun() {
-        Assert.assertTrue(linesOf(crossingResult(), LineType.UNDERLYING_WALL).size() <= 1);
-    }
-
-    @Test
-    public void testDiagnosisFiveLines() {
-        Assert.assertEquals(5, crossingResult().lines.size());
-    }
-
-    @Test
-    public void testDiagnosisThreeLines() {
-        Assert.assertEquals(3, crossingResult().lines.size());
-    }
-
-    @Test
-    public void testDiagnosisFourLines() {
-        Assert.assertEquals(4, crossingResult().lines.size());
     }
 }

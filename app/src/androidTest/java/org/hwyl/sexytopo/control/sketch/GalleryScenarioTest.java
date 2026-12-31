@@ -55,11 +55,11 @@ public class GalleryScenarioTest {
     @Test
     public void movingPartOfAGalleryCutsItsWallAndUndoPutsItBack() throws Exception {
         Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
-        useSurvey(survey);
 
         try (ActivityScenario<PlanActivity> scenario =
                 ActivityScenario.launch(PlanActivity.class)) {
             PlanActivity activity = getActivity(scenario);
+            showSurvey(activity, survey);
             SketchView view = activity.findViewById(R.id.sketchView);
             Sketch sketch = activity.getSketch();
             assertSame(
@@ -94,11 +94,11 @@ public class GalleryScenarioTest {
     @Test
     public void movingABranchKeepsItsWallInOnePiece() throws Exception {
         Survey survey = BasicTestSurveyCreator.createStraightNorthWith1EBranch();
-        useSurvey(survey);
 
         try (ActivityScenario<PlanActivity> scenario =
                 ActivityScenario.launch(PlanActivity.class)) {
             PlanActivity activity = getActivity(scenario);
+            showSurvey(activity, survey);
             SketchView view = activity.findViewById(R.id.sketchView);
             Sketch sketch = activity.getSketch();
 
@@ -120,9 +120,14 @@ public class GalleryScenarioTest {
 
     // ********** Setting up **********
 
-    private void useSurvey(Survey survey) {
+    /** The activity starts with a survey of its own: put the test's in its place. */
+    private void showSurvey(PlanActivity activity, Survey survey) {
         instrumentation.runOnMainSync(
-                () -> SurveyManager.getInstance(context).setCurrentSurvey(survey));
+                () -> {
+                    SurveyManager.getInstance(context).setCurrentSurvey(survey);
+                    activity.syncWithSurvey();
+                });
+        instrumentation.waitForIdleSync();
     }
 
     private PlanActivity getActivity(ActivityScenario<PlanActivity> scenario) {

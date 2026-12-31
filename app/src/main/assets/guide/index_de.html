@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SexyTopo-Handbuch</title>
+	<style>
+		body {
+			font-family: sans-serif;
+			line-height: 1.6;
+			margin: 0 auto;
+			padding: 1rem;
+			max-width: min(70ch, 90%);
+			background-color: #ffffff;
+			color: #000000;
+		}
+		#toc {
+			background: #f5f5f5;
+			border: 1px solid #ccc;
+			padding: 1rem;
+			margin: 1.5rem 0;
+			max-width: min(50ch, 100%);
+			border-radius: 0.3rem;
+		}
+		#toc h2 {
+			margin-top: 0;
+		}
+		#toc ul {
+			list-style-type: none;
+			padding-left: 0;
+			margin: 10px 0;
+		}
+		#toc li {
+			margin: 8px 0;
+		}
+		#toc a {
+			text-decoration: none;
+			color: #0066cc;
+		}
+		#toc a:hover {
+			text-decoration: underline;
+		}
+
+		@media (prefers-color-scheme: dark) {
+			body {
+				background-color: #1e1e1e;
+				color: #e0e0e0;
+			}
+			#toc {
+				background: #2a2a2a;
+				border: 1px solid #444;
+			}
+			#toc a {
+				color: #66b3ff;
+			}
+		}
+	</style>
+</head>
+<body>
+<h1>SexyTopo-Handbuch</h1>
+
+<div id="toc"></div>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function() {
+		var toc = document.getElementById('toc');
+		var headings = document.querySelectorAll('h2');
+
+		if (headings.length > 0) {
+			var title = document.createElement('h2');
+			title.textContent = 'Inhalt';
+			toc.appendChild(title);
+
+			var ul = document.createElement('ul');
+
+			headings.forEach(function(heading, index) {
+				if (!heading.id) {
+					heading.id = 'section-' + index;
+				}
+
+				var li = document.createElement('li');
+				var a = document.createElement('a');
+				a.href = '#' + heading.id;
+				a.textContent = heading.textContent;
+				li.appendChild(a);
+				ul.appendChild(li);
+			});
+
+			toc.appendChild(ul);
+		}
+	});
+</script>
+
+<h2 id="overview">Überblick</h2>
+<p>SexyTopo ist eine App zur Vermessung von Höhlen und unterirdischen Räumen. Sie ist für die Zusammenarbeit mit einem elektronischen Messgerät gedacht, mit dem die Vermessenden die Messzüge aufnehmen. Man kann SexyTopo auch zur manuellen Eingabe von Messdaten verwenden (deutlich weniger bequem).</p>
+
+<p>SexyTopo läuft auf Android-Geräten (je neuer und leistungsfähiger, desto besser). Ein wasser- und staubdichtes Gerät ist aus naheliegenden Gründen empfehlenswert. Smartphones und Tablets werden unterstützt. SexyTopo lässt sich mit den Fingern bedienen, ist aber für die Verwendung mit einem Stift ausgelegt.</p>
+
+<h2 id="surveying">Vermessen mit SexyTopo</h2>
+<p>Eine vollständige Beschreibung der Höhlenvermessung würde den Rahmen dieses Dokuments sprengen; hier ein kurzer Überblick, wie man mit SexyTopo vermisst.</p>
+<p>Beim Vermessen bewegt man sich durch die Höhle entlang einer Reihe von Punkten, den <strong>Stationen</strong>. Diese sind durch Messungen verbunden, die <strong>Messzüge</strong> (englisch <strong>legs</strong> oder in manchen Ländern <strong>shots</strong>) heißen. Stationen und Messzüge bilden das Gerüst der Vermessung, den <strong>Polygonzug</strong> (englisch <strong>centreline</strong>). Die Vermessung kann auch Messungen enthalten, die nicht zu einer Station führen, aber die Form der Höhle erfassen (<strong>Splays</strong>, Seitenschüsse).</p>
+<p>Üblicherweise beginnt man an einer Station und nimmt mehrere Splays auf (idealerweise teilen sich mindestens zwei Personen die Arbeit: eine misst, die andere bedient SexyTopo). Eine verbreitete Methode ist die Eselsbrücke LRUD: Links-, Rechts-, Oben- und Unten-Splays von der Station aus; in verwickelten Höhlenteilen sind zusätzliche Splays oft nützlich. Dann sucht man die nächste Station. Man kann SexyTopo anweisen, eine neue Station (statt eines Splays) anzulegen, indem man eine Messung dreimal wiederholt. Liegen die Messwerte genügend nah beieinander, wird eine neue Station angelegt. Anschließend ergänzt man die Skizzen von Grundriss und Aufriss auf den Grafikseiten, geht zur neuen Station und wiederholt den Vorgang.</p>
+<p>Messzüge werden an der <strong>aktiven Station</strong> angefügt. Standardmäßig ist das die zuletzt hinzugefügte Station. Im üblichen Ablauf (siehe oben) ist die aktive Station automatisch die richtige; bei einem Fehler oder für eine Abzweigung muss man sie ändern. Hat man zum Beispiel eine neue Station angelegt, aber an der vorherigen die Splays vergessen, wählt man die vorherige Station als aktiv, nimmt die fehlenden Splays auf und setzt dann die neue Station wieder aktiv.</p>
+<p>Abzweigungen sind genauso einfach: Die Station, von der abgezweigt wird, als aktiv wählen und wie gewohnt eine neue Station anlegen.</p>
+
+
+<h2 id="instruments">Messgeräte</h2>
+<p>SexyTopo unterstützt viele Höhlenvermessungsgeräte, darunter DistoX, DistoX BLE, CavwayX1, Bric4, Bric5, SAP5, SAP6, FCL und DiscoX.</p>
+<p>Um ein Gerät zu verbinden, öffnet man das Menü Gerät und wählt Verbinden. Die Verbindungsseite führt durch das Koppeln und Verbinden. Eine Konsole am unteren Rand zeigt Statusmeldungen des Geräts an.</p>
+
+<h3>Schritte zum Verbinden</h3>
+<ol>
+	<li><strong>Bluetooth einschalten</strong> - Bluetooth am Android-Gerät einschalten, falls noch nicht geschehen</li>
+	<li><strong>Gerät koppeln</strong> - Das Messgerät einschalten und in SexyTopo auf „Koppeln“ tippen. Falls verlangt, „0000“ eingeben. Hinweis: Es kann immer nur ein Gerät gekoppelt sein. Zum Wechseln auf „Entkoppeln“ und dann wieder auf „Koppeln“ tippen</li>
+	<li><strong>Verbinden</strong> - Den Schalter „Verbinden“ aktivieren, um die Kommunikation zu starten. Messungen des Geräts sollten nun in den Datenansichten von SexyTopo erscheinen</li>
+	<li><strong>Kalibrieren</strong> - Vor dem Vermessen die für das Gerät nötige Kalibrierung durchführen. Manche Geräte kalibrieren sich selbst; andere (etwa die DistoX2) lassen sich mit Hilfe von SexyTopo kalibrieren (siehe <a href="#calibration">Kalibrierung</a> unten).</li>
+</ol>
+
+
+<h2 id="calibration">Kalibrierung</h2>
+<p>Kompass und Neigungsmesser eines Vermessungsgeräts müssen kalibriert werden, damit sie genaue Werte liefern.</p>
+
+<h3>DistoX-Kalibrierung</h3>
+<p>SexyTopo kann die DistoX (A3), DistoX2 (X310) und DistoX BLE kalibrieren. Mit dem Gerät verbinden und im Menü Gerät <strong>Kalibrierung…</strong> wählen, um die Kalibrieransicht zu öffnen.</p>
+<p>Mindestens 56 Messungen aufnehmen: 4 Drehungen in jeder von 14 Richtungen, vom Mittelpunkt eines Würfels auf seine 6 Flächen und 8 Ecken gerichtet. Den Laser beim Drehen auf demselben Punkt halten. Die Richtungen können in beliebiger Reihenfolge aufgenommen werden, solange die Drehungen einer Richtung zusammen erfolgen. Zusätzliche Messungen sind in Ordnung: Alle werden verwendet.</p>
+<ol>
+	<li><strong>Kalibriermodus einschalten</strong> - Auf <strong>Disto Cal Mode On</strong> tippen. Das Gerät sendet nun Rohdaten der Sensoren an SexyTopo statt Vermessungswerten</li>
+	<li><strong>Messungen aufnehmen</strong> - Für jede Position einen Schuss aufnehmen. <strong>Next (suggested)</strong> zeigt Richtung und Ausrichtung der nächsten Messung, wenn man der üblichen Reihenfolge folgen möchte. Die Karte Messungen zeigt, wie viele Messungen und Sätze es gibt (ein Satz ist <em>vollständig</em>, sobald er 4 Messungen hat), und unter <strong>Abgedeckte Richtungen</strong>, wie viele der horizontalen, aufwärts, abwärts und Eckrichtungen erledigt sind; grün, sobald es genug sind. Die Karte <strong>Letzte Messung</strong> zeigt die jüngste Messung: wohin sie zeigte, ihre Neigung, ihren Azimut und die Drehung (eine unkalibrierte Schätzung, bis die Kalibrierung berechnet ist) sowie die Rohwerte der Sensoren</li>
+	<li><strong>Fehler beheben</strong> - <strong>Messung löschen</strong> auf der Karte Letzte Messung löscht die angezeigte Messung. <strong>Messungen anzeigen</strong> listet alle Messungen auf; auf eine tippen, um sie zu <strong>ersetzen</strong> (sie behält ihren Platz, die nächste Messung füllt ihn) oder zu <strong>löschen</strong> (sie wird entfernt und die späteren rücken auf). Die Liste bleibt offen, damit man mehrere Messungen, etwa einen ganzen Satz, bearbeiten kann. <strong>Leeren</strong> entfernt alle Messungen, um von vorn zu beginnen</li>
+	<li><strong>Ergebnis prüfen</strong> - Sobald mindestens 56 Messungen vorliegen und keine zur Wiederholung ansteht, berechnet SexyTopo die Kalibrierung und zeigt die <strong>Kalibrierungsbewertung</strong>. Sie sollte unter 0,5 liegen; grün, wenn ja, sonst rot. Messungen, die mehr als 1° vom Rest ihres Satzes abweichen, stehen unter <strong>Am wenigsten konsistente Messungen</strong>; darauf tippen, um sie in der Liste zu finden und zu ersetzen. Weichen die meisten Messungen ab, sind eher magnetische Störungen die Ursache - auch Metall, das man trägt, wie Gürtelschnalle oder Stirnlampe, da es sich mit einem bewegt und nicht mit dem Gerät - oder das Gerät selbst. An einem anderen Ort erneut versuchen</li>
+	<li><strong>Hochladen</strong> - Auf <strong>Kalibrierung hochladen</strong> und dann auf <strong>Schreiben</strong> tippen, um die neuen Koeffizienten an das Gerät zu senden</li>
+	<li><strong>Kalibriermodus verlassen</strong> - Auf <strong>Disto Cal Mode Off</strong> tippen, damit das Gerät wieder normale Vermessungswerte aufnimmt</li>
+</ol>
+<p>Nach dem Kalibrieren lohnt es sich, das Gerät zu prüfen: einige Schüsse zwischen zwei festen Punkten in beide Richtungen aufnehmen; Hin- und Rückwert sollten gut übereinstimmen.</p>
+<p><strong>Speichern</strong> und <strong>Laden</strong> legen die Kalibriermessungen in einer Datei ab. So kann man eine Kalibrierung aufbewahren oder später wieder aufgreifen.</p>
+<p>SexyTopo verwendet für die ursprüngliche DistoX einen linearen und für die DistoX2 und DistoX BLE einen nichtlinearen Kalibrieralgorithmus. Das lässt sich unter Einstellungen → Geräte → Disto-X-Kalibrieralgorithmus ändern.</p>
+
+<h3>Andere Geräte</h3>
+<p>Manche Geräte (wie SAP6 und CavwayX1) kalibrieren sich selbst am Gerät. Für diese bietet SexyTopo im Menü Gerät Befehle, um das Gerät in den Kalibriermodus zu versetzen und ihn zu beenden; für das Verfahren selbst gilt die Anleitung des Geräts.</p>
+
+
+<h2 id="table-view">Tabellenansicht</h2>
+<p>Das ist eine tabellarische Ansicht der erfassten Daten. Sie ist über das erste Symbol der Aktionsleiste erreichbar. SexyTopo ist so gedacht, dass die meiste Arbeit auf den Skizzenseiten stattfindet, aber gelegentlich ist es nützlich, die Rohdaten zu prüfen.</p>
+<p>Zur manuellen Dateneingabe gibt es zwei Schaltflächen auf dem Bildschirm: eine für neue Stationen und eine für Splays.</p>
+<p>Ein Tipp auf eine Tabellenzeile öffnet den Anzeige- und Bearbeitungsdialog dieser Zeile, in dem die Daten im Detail zu sehen sind und bei Bedarf geändert werden können.</p>
+<p>Wird eine Messung korrigiert, folgen die Skizzen den Stationen, die sich verschieben: Eine Wand, die zwischen zwei Stationen gezeichnet ist, wird so verbogen, dass sie beiden weiter folgt, im Grundriss und im Aufriss. <strong>Korrektur rückgängig</strong> und <strong>Korrektur wiederholen</strong> im Menü Bearbeiten nehmen eine Korrektur samt Zeichnung zurück und führen sie wieder aus. Sie gelten nur für in der Tabelle bearbeitete Messungen und werden vergessen, sobald ein Messzug gelöscht oder die letzte Messung rückgängig gemacht wird.</p>
+<p>Ein langer Druck auf eine Tabellenzeile oder auf eine Station in den Skizzenansichten öffnet ein einheitliches Kontextmenü.</p>
+
+
+<h2 id="sketch-views">Skizzenansichten</h2>
+<p>Die Skizzenansichten (Grundriss und abgewickelter Aufriss) sind über Schaltflächen in der Aktionsleiste oben erreichbar. Sie zeigen eine Projektion der berechneten Vermessung auf einer Zeichenfläche, damit man eine Skizze der Höhle darüber zeichnen kann. Der Grundriss ist eine anschauliche Karte der Höhle, der abgewickelte Aufriss eine „abgerollte“ Ansicht ihres vertikalen Verlaufs.</p>
+<p>Auf einem aufrecht gehaltenen Tablet haben die Skizzenseiten Bedienelemente für schnelles Arbeiten bei wenig Licht: eine <strong>Seitenleiste</strong> mit Schaltflächen (Erstellen, Ändern, Löschen, Verschieben und Zoom), eine <strong>zentrale Pille</strong> unten, die das aktive Menü und seine Optionen zeigt (nach links oder rechts wischen, um das Menü zu wechseln), eine <strong>runde Schaltfläche</strong>, die Verwalten, Info, Einstellungen und Standard öffnet, sowie schwebende Schaltflächen <strong>Rückgängig</strong> und <strong>Wiederholen</strong>. Eine Schaltfläche der Leiste wirkt, solange man sie hält, und bleibt nach einem Doppeltipp eingeschaltet. Die Leiste lässt sich mit ihrem Reiter einklappen und verschieben: den Griff an den anderen Bildschirmrand oder nach oben und unten ziehen. Sie merkt sich, wo sie hingestellt wurde. Das Werkzeug <strong>Info</strong> gibt Länge, Fläche (in m&sup2;) und Einzelheiten dessen an, was angetippt wird. Die Werkzeuge werden unten unter den Namen der klassischen Werkzeugleiste beschrieben:</p>
+<p>Eine Auswahl an Zeichenwerkzeugen steht in einer Werkzeugleiste am unteren Bildschirmrand bereit:</p>
+<ul>
+	<li><strong>Farben</strong> legen die aktuelle Zeichenfarbe fest</li>
+	<li><strong>Verschieben</strong> schaltet in den Ansichtsmodus, in dem man schwenken und zoomen kann, ohne zu bearbeiten</li>
+	<li><strong>Linie</strong> schaltet in den Linienmodus (erneut tippen öffnet die Auswahl des Linientyps, siehe unten)</li>
+	<li><strong>Symbol</strong> schaltet in den Symbolmodus (erneut tippen öffnet die Auswahl von Symbol und Text)</li>
+	<li><strong>Fläche</strong> schaltet in den Flächenmodus zum Markieren von Bereichen wie Wasser (siehe unten)</li>
+	<li><strong>Löschen</strong> löscht Skizzenelemente</li>
+	<li><strong>Schnelleinstellungen</strong> öffnen Einstellungen, die man während des Zeichnens anpassen kann (siehe <a href="#quick-settings">Schnelleinstellungen</a> unten)</li>
+	<li><strong>Rückgängig</strong> macht den letzten Zeichenbefehl rückgängig</li>
+	<li><strong>Wiederholen</strong> führt den letzten rückgängig gemachten Zeichenbefehl wieder aus</li>
+	<li><strong>Zoom +/−</strong> skaliert die Vermessung (Alternative zum Zweifinger-Zoom)</li>
+</ul>
+
+<p>Das Werkzeug <strong>Linie</strong> zeichnet standardmäßig eine freie Linie; damit lassen sich Einzelheiten jeder Art in die Skizze zeichnen. Zweimaliges Tippen auf das Symbol öffnet die Auswahl eines Linientyps, darunter Wände und andere Merkmale. Auf das geöffnete Auswahlsymbol tippen, um es zu wählen, und erneut tippen (oder lang drücken), um den Namen des Typs zu sehen. Die Linie wird dann mit dem passenden Muster gezeichnet. Die Wahl eines Linientyps erlaubt es SexyTopo zu verstehen, was gezeichnet wird, und das sinnvoll zu nutzen. Zum Beispiel können Linien wahlweise <a href="#therion-export">nach Therion exportiert</a> werden, als richtige semantische Linien (z. B. <i>line wall</i>), und die Schnelleinstellung „An Wänden abschneiden“ (standardmäßig an) beschneidet Flächen und andere Linien, sodass sie Wände nicht überlappen. Manche Linientypen haben eine Richtung (siehe <a href="#auto-orientation">Automatische Ausrichtung</a>): Verzierungen an der Linie zeigen, welche Seite welche ist. Eine Linie lang drücken, um sie zu spiegeln, umzuformen oder ihren Typ zu ändern (siehe <a href="#editing-sketch-details">Skizzenelemente bearbeiten</a> unten).</p>
+
+<p>Das Werkzeug <strong>Symbol</strong> dient zum Zeichnen von Punktsymbolen (z. B. um die Lage eines Stalaktiten zu zeigen). Zweimal auf das Symbol tippen, um den Symboltyp zu wählen, wie beim Linienwerkzeug, und das gewählte Symbol erneut antippen (oder lang drücken), um seinen Namen zu sehen. Die Größe des Symbols richtet sich automatisch nach dem aktuellen Maßstab der Skizze; hineinzoomen für kleine Symbole, herauszoomen für größere.</p>
+<p>Die Symbole folgen den Zeichen der UIS (Internationale Union für Speläologie), in ihren Farben: Sinterbildungen und Sinter in Gelborange, Wasser in Blau, Sand, Ton und Guano in Braun, Luftzug in Grau, der Rest in Schwarz. Wählt man bei ausgewähltem Symbol eine andere Farbe, gilt sie für die danach gezeichneten Symbole.</p>
+
+<p>Das Werkzeug <strong>Fläche</strong> dient zum Zeichnen von Bereichen (z. B. der Ausdehnung eines Wasserbeckens). Zweimal tippen, um den Flächentyp zu wählen (wie oben), und den gewählten Typ erneut antippen (oder lang drücken), um seinen Namen zu sehen. Überlappen sich Flächen gleichen Typs beim Zeichnen, werden sie automatisch vereinigt; mit dem Löschwerkzeug können sie geteilt oder durchlöchert werden.</p>
+
+<p>Der Grundriss kann wahlweise einen <strong>Kompass</strong> in der Bildschirmecke anzeigen, der die Nordrichtung nach dem Lagesensor des Geräts zeigt. Er lässt sich in den Schnelleinstellungen ein- und ausschalten.</p>
+
+<p>Eine Legende unten rechts zeigt Maßstabsleiste, einfache Statistiken und den Namen der Vermessung.</p>
+
+<h3 id="quick-settings">Schnelleinstellungen</h3>
+<p>Die Schaltfläche Schnelleinstellungen in der Werkzeugleiste öffnet ein Menü mit Optionen, die sich beim Zeichnen schnell ändern lassen.</p>
+<ul>
+	<li><strong>Letzte Messung rückgängig</strong> entfernt den zuletzt hinzugefügten Messzug oder Splay.</li>
+	<li><strong>Auf aktive Station zentrieren</strong> verschiebt die Ansicht zur aktiven Station.</li>
+</ul>
+<p><strong>Modi</strong> ändern das Verhalten beim Zeichnen:</p>
+<ul>
+	<li><strong>Automatisch zentrieren</strong> verschiebt die Ansicht bei jedem neuen Messzug zur aktiven Station, sodass man der Vermessung folgen kann (standardmäßig aus).</li>
+	<li><strong>An Linien einrasten</strong> verbindet Linien automatisch, wenn sie nah genug beieinander gezeichnet werden (standardmäßig an)</li>
+	<li><strong>Auto-Blau Wasser</strong> zeichnet Wassermerkmale immer in Blau, unabhängig von der gewählten Farbe (standardmäßig an).</li>
+	<li><strong>Auto-Braun Schlamm</strong> zeichnet Sand- und Tonflächen und -symbole immer in Braun, unabhängig von der gewählten Farbe (standardmäßig an).</li>
+	<li><strong>An Wänden abschneiden</strong> beschneidet Flächen und typisierte Linien, die eine Wand kreuzen, bis zur Wand (standardmäßig an).</li>
+	<li><strong>Automatische Ausrichtung</strong> versucht, gerichtete Linien nach einigen Faustregeln richtig auszurichten (standardmäßig an; siehe <a href="#auto-orientation">Automatische Ausrichtung</a> unten).</li>
+	<li><strong>Zoom mit zwei Fingern</strong> erlaubt das Zoomen mit zwei Fingern; ausgeschaltet bleiben nur die Zoom-Schaltflächen (standardmäßig an). Ausschalten kann nützlich sein, wenn Wassertropfen oder Schlamm unerwünscht das Zoomen auslösen.</li>
+	<li><strong>Nicht aktive ausblenden</strong> blendet die Stationen und Messzüge aus, die nicht an der aktiven Station hängen, damit man sich in einer unübersichtlichen Vermessung leichter zurechtfindet (standardmäßig aus).</li>
+</ul>
+<p><strong>Anzeigen</strong> legt fest, was in der Ansicht gezeichnet wird; alles davon ist standardmäßig an:</p>
+<ul>
+	<li><strong>Splays</strong>, <strong>Skizze</strong>, <strong>Querschnitte</strong> und <strong>Stationsnamen</strong> blenden diese Teile der Ansicht ein oder aus.</li>
+	<li><strong>Verbundene Vermessungen</strong> zeichnet auch die mit dieser verbundenen Vermessungen.</li>
+	<li><strong>Millimeterpapier</strong> zeichnet ein Raster hinter die Vermessung.</li>
+	<li><strong>Kompass</strong> zeigt den Kompass im Grundriss. Ausschalten spart ein wenig Akku.</li>
+</ul>
+
+<p id="editing-sketch-details">Linien, Flächen, Symbole und Text lassen sich nach dem Zeichnen durch langes Drücken ändern. Das erscheinende Kontextmenü hängt davon ab, was gedrückt wurde:</p>
+<ul>
+	<li><strong>Linien</strong> können gespiegelt (bei Linien mit Richtung), umgeformt, auf einen anderen Linientyp gestellt, umgefärbt oder gelöscht werden. Das Spiegeln einer Linie kehrt ihre Richtung um (z. B. welche Seite einer Wand die Gangseite ist). Beim Umformen zieht man einen Teil der Linie an eine neue Stelle, um ihre Form leicht zu ändern.</li>
+	<li><strong>Flächen</strong> können auf einen anderen Flächentyp gestellt, umgefärbt oder gelöscht werden.</li>
+	<li><strong>Symbole</strong> können verschoben, in der Größe geändert, gegen ein anderes Symbol getauscht (mit Platz, Größe und Richtung), umgefärbt oder gelöscht werden.</li>
+	<li><strong>Text</strong> kann verschoben, in der Größe geändert, bearbeitet, umgefärbt oder gelöscht werden. Mit Bearbeiten ändert man die Zeichen des Textes.</li>
+</ul>
+
+<h2 id="cross-sections">Querschnitte</h2>
+<p>Ein Querschnitt zeigt die Form des Ganges an einer Station, gezeichnet aus den Splays dieser Station. Er erscheint in der Skizze als kleiner gerahmter Ausschnitt, mit seiner Station durch eine gestrichelte Linie verbunden, und eine Markierung quer über der Station zeigt, in welche Richtung der Schnitt blickt. Jede Station kann einen Querschnitt im Grundriss und einen im Aufriss haben; beide sind voneinander unabhängig.</p>
+
+<h3>Querschnitt hinzufügen</h3>
+<p>Eine Station auswählen, um das Kontextmenü zu öffnen, <strong>Querschnitt</strong> wählen, dann die gewünschte Art, und auf die Stelle in der Skizze tippen, wo er hin soll.</p>
+<ul>
+	<li>Im <strong>Grundriss</strong> fügt <strong>Neuer Querschnitt</strong> einen vertikalen Schnitt quer zum Gang hinzu, der in Gangrichtung blickt.</li>
+	<li>Im <strong>Aufriss</strong> gibt es zwei Arten. <strong>Neuer vertikaler Schnitt</strong> (&#8597;) ist eine Scheibe quer durch einen Gang, in Richtung der Vermessung blickend. <strong>Neuer horizontaler Schnitt</strong> (&#8596;) ist eine waagrechte Scheibe durch die Station, wie der Grundriss mit Norden oben gezeichnet, was sich für Schächte und Stufen eignet. Der Rahmen jedes Schnitts zeigt sein Symbol unten rechts, und horizontale Schnitte haben einen violetten Rahmen.</li>
+</ul>
+
+<h3>Mit Querschnitten arbeiten</h3>
+<ul>
+	<li>Einen Schnitt <strong>verschieben</strong>, indem man die Leiste am oberen Rand seines Rahmens zieht.</li>
+	<li>Die Gangwände <strong>skizzieren</strong>: in den Rahmen tippen (oder im Menü <strong>Skizze bearbeiten</strong> wählen), um den Schnitt in einer eigenen Ansicht zu öffnen. Splays, die in den Schnitt hinein oder aus ihm heraus zeigen, sind gestrichelt. Ein horizontaler Schnitt zeigt hier den Kompass wie der Grundriss. Mit Fertig behält man die Änderungen, mit Abbrechen verwirft man sie.</li>
+	<li><strong>Richtung festlegen</strong> ändert, wohin ein vertikaler Schnitt blickt: von der Station in die gewünschte Richtung ziehen. Im Grundriss sind alle Richtungen möglich; im Aufriss rastet sie auf vorwärts oder zurück entlang des Ganges ein.</li>
+	<li><strong>Querschnitt löschen</strong> entfernt ihn, ebenso das Löschwerkzeug.</li>
+</ul>
+<p>Wie groß Querschnitte im Verhältnis zur Vermessung gezeichnet werden, lässt sich für Grundriss und Aufriss getrennt unter Einstellungen &rarr; Vermessung festlegen.</p>
+
+<h2 id="galleries">Galerien</h2>
+<p>Ein Zweig der Vermessung, der an einer Gabelung beginnt, ist eine <strong>Galerie</strong>. Galerien sind getrennte Ebenen der Zeichnung: Eine Galerie lässt sich in der Zeichnung verschieben, damit ein überladener Grundriss lesbarer wird, ohne die Vermessung zu ändern. Die an sie gebundenen Linien, Flächen, Symbole und Texte wandern mit, und von jeder Station aus kann sie an ihren richtigen Platz zurückgebracht werden. Jede Galerie kann eine eigene Farbe, Transparenz und einen eigenen Linientyp erhalten, und im Menü Verwalten ist jede Galerie mit einem Ring in ihrer Farbe dargestellt.</p>
+<p>Wo eine Galerie unter einer höheren hindurchführt, etwa bei einer Gangkreuzung, werden ihre Wände so gezeichnet, wie es die UIS-Zeichen zeigen: durchgezogen bis zu den Wänden der höheren Galerie, <strong>gestrichelt</strong> dazwischen und danach wieder durchgezogen. Das wird aus den gezeichneten Wänden berechnet und folgt daher, wenn Galerien verschoben werden. Nur Galerien, die bereits gezeichnete Wände haben, werden so behandelt, und eine von Hand für die untere Galerie gesetzte Farbe behalten deren Striche. Wo eine Galerie verschoben wurde, bleibt eine Umrisslinie ihres ersten Abschnitts an der alten Stelle zurück.</p>
+
+<h2 id="loop-closure">Schleifenschluss</h2>
+<p>Kehrt eine Vermessung zu einer bereits gemessenen Station zurück, treffen sich die beiden Enden der Schleife selten genau. Der <strong>Schleifenschluss</strong> im Menü Verwalten verteilt diese Lücke auf die Schleife.</p>
+<ul>
+	<li>Das Menü Verwalten öffnen und das Werkzeug Schleifenschluss wählen, dann die beiden Stationen antippen, die derselbe Ort sein sollen. Ein Dialog zeigt die Lücke und die Länge der Schleife.</li>
+	<li>Bestätigen, um die Schleife zu schließen. Die gemessenen Messzüge werden nie verändert: Die Korrektur wird darübergelegt und auf den Weg zwischen den beiden Stationen verteilt. Wände, Flächen, Symbole und Texte der Zeichnung werden verbogen und folgen jeweils dem nächsten Abschnitt ihrer Galerie, im Grundriss und im Aufriss.</li>
+	<li>Eine geschlossene Schleife ist durch Ringe an ihren beiden Stationen markiert. Dieselben beiden Stationen erneut antippen, um sie wieder zu öffnen; Vermessung und Zeichnung sind dann wieder wie vorher. Rückgängig in einer der beiden Skizzen macht das Schließen in beiden rückgängig.</li>
+</ul>
+
+<h2 id="3d-view">3D-Ansicht</h2>
+<p>Die 3D-Ansicht zeigt das Gerüst der Vermessung interaktiv dreidimensional. Sie ist über das Menü Ansicht erreichbar.</p>
+
+<p>Die Ansicht zeigt Messzüge und Stationen im 3D-Raum. Bedienung:</p>
+<ul>
+	<li><strong>Ziehen mit einem Finger</strong> schwenkt die Ansicht</li>
+	<li><strong>Ziehen mit zwei Fingern</strong> dreht die Ansicht (die Kamera kreist um die Vermessung)</li>
+	<li><strong>Zusammen- und Auseinanderziehen</strong> zoomt hinein und heraus</li>
+</ul>
+
+<h2 id="menus">Menüs</h2>
+<p>SexyTopo bietet mehrere Menüs in der Aktionsleiste (Schaltfläche „Hamburger“ für erweiterte Menüs), um Vermessungen zu verwalten, das Verhalten einzustellen und auf Ansichten und Werkzeuge zuzugreifen.</p>
+
+  <h3>Aktionsleiste</h3>
+  <ul>
+    <li><strong>Speichern</strong> speichert die aktuelle Vermessung (an die Aktionsleiste geheftet, als Erinnerung, es oft zu tun)</li>
+    <li><strong>Tabellenansicht</strong> öffnet eine tabellarische Ansicht der Daten</li>
+    <li><strong>Grundriss</strong> öffnet eine Draufsicht auf Daten und Skizze</li>
+    <li><strong>Abgewickelter Aufriss</strong> öffnet ein abgewickeltes vertikales Profil von Daten und Skizze</li>
+  </ul>
+  <p>Zusätzlich bietet das Menü Ansicht Zugriff auf die <strong>3D</strong>-Ansicht (siehe unten).</p>
+
+  <h3>Menü Datei</h3>
+<ul>
+	<li><strong>Neu</strong> erstellt eine neue ungespeicherte Vermessung</li>
+	<li><strong>Öffnen</strong> öffnet den Dateiauswähler, um einen Vermessungsordner zu öffnen</li>
+	<li><strong>Speichern</strong> speichert die aktuelle Vermessung</li>
+	<li><strong>Speichern unter</strong> öffnet den Dateiauswähler, um einen Vermessungsordner zu erstellen oder zu wählen, in dem die aktuelle Vermessung gespeichert wird</li>
+	<li><strong>Löschen</strong> öffnet den Dateiauswähler, um einen Vermessungsordner zum Löschen zu wählen</li>
+	<li><strong>Automatische Sicherung wiederherstellen</strong> holt automatisch gespeicherte Daten der letzten Sitzung zurück</li>
+	<li><strong>Import</strong> importiert Vermessungsdaten aus anderen Formaten
+		<ul>
+			<li><strong>Datei importieren</strong> importiert eine einzelne Vermessungsdatei</li>
+			<li><strong>Ordner importieren</strong> importiert einen Vermessungsordner</li>
+		</ul>
+	</li>
+	<li><strong>Export</strong> exportiert die aktuelle Vermessung in verschiedene Formate, darunter Therion und SVG</li>
+	<li><strong>Teilen</strong> packt die Vermessung (Daten und Skizzen) in eine ZIP-Datei und öffnet den Android-Teilen-Dialog, um sie per E-Mail, Nachrichten-Apps, Cloud-Speicher oder auf anderem Weg zu senden</li>
+	<li><strong>Beenden</strong> schließt die Anwendung</li>
+</ul>
+
+<h3>Menü Bearbeiten</h3>
+<ul>
+	<li><strong>Skizze rückgängig</strong> macht die letzte Skizzenaktion rückgängig (nur Skizzenansichten)</li>
+	<li><strong>Skizze wiederholen</strong> führt die letzte rückgängig gemachte Skizzenaktion wieder aus (nur Skizzenansichten)</li>
+	<li><strong>Letzte Messung rückgängig</strong> entfernt den zuletzt hinzugefügten Messzug oder Splay (Tabellen-, Skizzen- und Geräteansicht)</li>
+	<li><strong>Korrektur rückgängig</strong> und <strong>Korrektur wiederholen</strong> nehmen eine in der Tabelle bearbeitete Messung zurück und führen sie wieder aus (nur Tabellenansicht)</li>
+	<li><strong>Messzug hinzufügen</strong> öffnet einen Dialog zur manuellen Eingabe einer Messung von der aktiven Station zu einer neuen Station</li>
+	<li><strong>Splay hinzufügen</strong> öffnet einen Dialog zur Eingabe einer Splay-Messung von der aktiven Station</li>
+</ul>
+
+<h3>Menü Ansicht</h3>
+<ul>
+	<li><strong>Tabelle</strong> zeigt die tabellarische Datenansicht</li>
+	<li><strong>Grundriss</strong> zeigt die Skizzenansicht des Grundrisses (Draufsicht)</li>
+	<li><strong>Aufriss</strong> zeigt die Skizzenansicht des abgewickelten Aufrisses</li>
+	<li><strong>3D</strong> zeigt eine 3D-Ansicht des Vermessungsgerüsts (siehe Abschnitt <a href="#3d-view">3D-Ansicht</a>)</li>
+	<li><strong>Tour</strong> zeigt Angaben zur Tour und Metadaten (siehe Abschnitt <a href="#trip">Tour</a>)</li>
+	<li><strong>Statistik</strong> zeigt Statistiken der Vermessung (Länge, Tiefe usw.)</li>
+	<li><strong>Vollbild</strong> schaltet den Vollbildmodus um</li>
+</ul>
+
+<h3>Menü Gerät</h3>
+<ul>
+  <li><strong>Verbinden</strong> öffnet die Verbindungsseite zum Koppeln und Verbinden von Geräten</li>
+  <li>[Je nach verbundenem Gerät können weitere Befehle verfügbar sein]
+</ul>
+
+<h3>Menü Eingabe</h3>
+<p>Steuert, wie Messungen des Geräts interpretiert werden:</p>
+<ul>
+	<li><strong>Vorwärts</strong> normale Vorwärtsmessungen</li>
+	<li><strong>Rückwärts</strong> kehrt Messungen um, als wären sie vom Ziel zum Ursprung aufgenommen</li>
+	<li><strong>Vor-/Rückblick</strong> kombiniert Vorwärts- und Rückwärtsmessungen</li>
+	<li><strong>Nur Splays</strong> macht keine Messzüge aus Schüssen</li>
+</ul>
+
+<h3>Menü Werkzeuge</h3>
+<ul>
+	<li><strong>Mit bestehender Vermessung verbinden</strong> verbindet die aktuelle Vermessung an einer gemeinsamen Station mit einer anderen</li>
+	<li><strong>Testvermessung erzeugen</strong> erstellt Beispieldaten zum Üben und Testen</li>
+	<li><strong>Systemprotokoll</strong> zeigt Systemmeldungen und Debug-Informationen</li>
+</ul>
+
+<h3>Einstellungen</h3>
+<p>Öffnet die Einstellungen für App-Optionen, Anzeige und Verhalten. Wichtige Einstellungen:</p>
+<ul>
+	<li><strong>App-Sprache</strong>: Ab Android 13 lässt sich die Sprache von SexyTopo in den Systemeinstellungen unter Sprachen nur für diese App wählen (Englisch, Deutsch, Französisch, Spanisch, Italienisch, Polnisch und Portugiesisch). Das Handbuch gibt es auf Englisch und Deutsch.</li>
+	<li><strong>Längeneinheiten</strong> (unter Allgemein) legt fest, ob Entfernungen in Metern (Standard) oder Fuß angezeigt und eingegeben werden. Das betrifft die Tabelle, manuell eingegebene Messzüge, Splays und LRUDs, die Statistik sowie Raster und Maßstabsleiste der Skizzenansichten. Es ist rein optisch; Vermessungen werden in Metern gespeichert</li>
+	<li><strong>LRUD-Richtung</strong> (unter Tabelle) steuert, wie Links-/Rechts-Splays bei der LRUD-Eingabe ausgerichtet werden. Im Modus <em>Vermessung</em> (Standard) stehen die Splays senkrecht zur Winkelhalbierenden zwischen ankommendem und abgehendem Messzug. Im Modus <em>Schuss</em> stehen sie senkrecht zur Richtung des jüngsten Messzugs. Der Schuss-Modus ist eine verbreitete alternative Konvention zur Messung von LRUDs</li>
+	<li><strong>Manuelle Dateneingabe</strong> blendet verschiedene Werkzeuge zur manuellen Dateneingabe ein oder aus, einschließlich der Eingabe in Grad, Minuten, Sekunden</li>
+	<li><strong>Methode der Messzug-Übereinstimmung</strong> (unter Geräte) legt fest, wie SexyTopo entscheidet, ob drei wiederholte Messungen nah genug beieinander liegen, um einen neuen Messzug zu bilden. <em>Winkeldifferenzen</em> (Standard) vergleicht Entfernung, Azimut und Neigung getrennt; das ist das ursprüngliche Verhalten, kann aber bei steilen Messzügen, wo eine kleine Positionsänderung eine große Änderung der Kompassrichtung bewirkt, tatsächlich wiederholte Messungen zu Unrecht ablehnen. <em>Endpunktabstand</em> prüft stattdessen, ob die Endpunkte der Messungen alle innerhalb eines festgelegten Abstands liegen (der Standardwert von 0,1&nbsp;m hält alle Messungen innerhalb von BCRA-Grad&nbsp;5), und <em>Paarweise Vektoren</em> (die Methode von TopoDroid) misst den Abstand zwischen den Endpunkten im Verhältnis zur Länge, sodass der erlaubte Unterschied mit der Länge des Messzugs wächst. <em>Neigungskorrigierte Winkeldifferenzen</em> vergleicht Entfernung, Neigung und Azimut wie <em>Winkeldifferenzen</em> getrennt und verwendet dieselben Toleranzen, skaliert aber die Azimutdifferenz mit der Steilheit des Messzugs und misst so, wie weit die Messungen tatsächlich seitlich ausschwenken. Bei einem waagrechten Messzug verhält sie sich genau wie <em>Winkeldifferenzen</em>; bei steilen Messzügen lehnt sie wiederholte Messungen nicht mehr zu Unrecht ab. Sie soll der Art entsprechen, wie BCRA-Grad&nbsp;5 die Genauigkeit festlegt, mit je einer Toleranz für horizontale und vertikale Winkel. Endpunkt-, Paar- und neigungskorrigierte Methoden kommen mit steilen Messzügen richtig zurecht. Jede Methode hat eine eigene Toleranzeinstellung.</li>
+	<li><strong>Alte Querschnitte</strong> (unter Skizzieren) zeichnet Querschnitte als einfache Projektion der Gangwände an der Station, ohne den bearbeitbaren Rahmen neuerer Versionen. Ist dies an, öffnet ein Tipp auf einen Querschnitt ihn nicht mehr zum Bearbeiten; man kann Querschnitte weiterhin über das Stationskontextmenü erstellen, löschen und ausrichten.</li>
+</ul>
+
+<h3>Menü Hilfe</h3>
+<ul>
+	<li><strong>Handbuch</strong> öffnet dieses Hilfedokument</li>
+	<li><strong>Info</strong> zeigt App-Version, Danksagungen und Lizenzinformationen</li>
+</ul>
+
+<h2 id="context-menu">Kontextmenü</h2>
+<p>Ein einheitliches Kontextmenü steht in der Tabellenansicht und in den Grafikansichten zur Verfügung. Eine Tabellenzeile oder eine Station in den Skizzenansichten lang drücken, um es zu öffnen. Das Menü ist in Untermenüs gegliedert, deren Optionen davon abhängen, was ausgewählt ist.</p>
+
+<h3>Stationsaktionen</h3>
+<ul>
+	<li><strong>Aktive Station festlegen</strong> macht diese Station zur aktuellen für neue Messungen</li>
+	<li><strong>Station umbenennen</strong> ändert den Namen der Station</li>
+	<li><strong>Neuer Querschnitt</strong> erstellt an dieser Station einen Querschnitt; im Aufriss kann er vertikal oder horizontal sein (siehe <a href="#cross-sections">Querschnitte</a>)</li>
+	<li><strong>Kommentar</strong> fügt einen Kommentar zu dieser Station hinzu oder bearbeitet ihn</li>
+	<li><strong>Station löschen</strong> entfernt die Station mit allen abhängigen Messzügen und Stationen</li>
+</ul>
+
+<h3>Messzugaktionen</h3>
+<ul>
+	<li><strong>Messzug bearbeiten</strong> öffnet den Bearbeitungsdialog, um die Parameter des Messzugs von Hand zu ändern</li>
+	<li><strong>An Wand</strong> (nur Splays) ist angehakt, wenn der Splay an eine Wand geht, was der Standard ist. Abhaken für einen Splay, der zu etwas anderem geht, etwa einem Stalagmiten.</li>
+	<li><strong>Aktiviert</strong> (nur Splays) ist standardmäßig angehakt. Abhaken, um einen Splay, etwa eine Kalibrierkontrolle, zu deaktivieren, ohne ihn zu löschen. Deaktivierte Splays sind in der Skizze ausgeblendet und werden in Dateiexporten deaktiviert.</li>
+	<li><strong>Umkehren</strong> kehrt die Messung um, als wäre sie vom Ziel zum Ursprung aufgenommen</li>
+	<li><strong>Splay aufwerten</strong> (nur Splays) wandelt einen Splay in einen vollständigen Messzug um und legt eine neue Station an</li>
+	<li><strong>Zum Messzug darüber hinzufügen</strong> (nur Splays) führt die Messwerte des Splays mit dem jüngsten vollständigen Messzug zusammen und mittelt sie. Das ist nützlich, wenn man einen weiteren Schuss entlang eines bestehenden Messzugs aufgenommen hat und ihn für mehr Genauigkeit einbeziehen möchte</li>
+	<li><strong>Messzug herabstufen</strong> (nur Messzüge) wandelt einen Messzug in einen Splay um</li>
+	<li><strong>Messzug löschen</strong> entfernt den ausgewählten Messzug oder Splay</li>
+</ul>
+
+<h3>Aufrissrichtung</h3>
+<p>Legt in der Aufrissansicht fest, in welche Richtung der Messzug gezeichnet wird:</p>
+<ul>
+	<li><strong>Nach links zeichnen</strong> zeichnet den Messzug nach links und setzt in diese Richtung fort</li>
+	<li><strong>Nach rechts zeichnen</strong> (Standard) zeichnet den Messzug nach rechts und setzt in diese Richtung fort</li>
+	<li><strong>Nur vertikal zeichnen</strong> zeichnet nur die vertikale Komponente des Messzugs (setzt sich nicht fort)</li>
+</ul>
+
+<h3>Navigieren</h3>
+<p>Zur gewählten Station in verschiedenen Ansichten springen:</p>
+<ul>
+	<li><strong>Zur Tabelle springen</strong> öffnet die Tabellenansicht an dieser Station</li>
+	<li><strong>Zum Grundriss springen</strong> öffnet den Grundriss, auf diese Station zentriert</li>
+	<li><strong>Zum Aufriss springen</strong> öffnet den Aufriss, auf diese Station zentriert</li>
+</ul>
+
+<h3>Vermessungsaktionen</h3>
+<ul>
+	<li><strong>Neue Vermessung starten</strong> beginnt an dieser Station eine neue Zweigvermessung</li>
+	<li><strong>Vermessung trennen</strong> löst die Verbindung zu einer verbundenen Vermessung</li>
+</ul>
+
+<h2 id="trip">Tour</h2>
+<p>Die Tourenansicht (erreichbar über Ansicht → Tour) hält Metadaten zur aktuellen Vermessungstour fest. Diese Angaben werden mit der Vermessung gespeichert und sind für die Dokumentation und den Export in andere Vermessungsformate nützlich.</p>
+
+<h3>Daten</h3>
+<p>Jede Tour hat ein <strong>Vermessungsdatum</strong> (wann die Daten erhoben wurden) und ein optionales <strong>Erkundungsdatum</strong> (wann der Gang erstmals erkundet wurde, falls abweichend). Auf die Datumsfelder oder Kalendersymbole tippen, um Daten mit einem Datumswähler zu wählen. Standardmäßig ist das Erkundungsdatum mit dem Vermessungsdatum verknüpft; das Kästchen „Verknüpft“ abwählen, um ein eigenes Erkundungsdatum zu setzen, oder mit der Schaltfläche Löschen entfernen.</p>
+
+<h3>Gerät</h3>
+<p>Hält fest, welches Gerät auf der Tour verwendet wurde. Ist gerade ein Gerät verbunden, kann SexyTopo dieses Feld mit der Schaltfläche „Gerät übernehmen“ automatisch ausfüllen.</p>
+
+<h3>Team</h3>
+<p>Man kann die Mitglieder des Vermessungsteams und ihre Rollen festhalten. Auf „Hinzufügen“ tippen, um ein Teammitglied mit Namen und einer oder mehreren Rollen hinzuzufügen.</p>
+<p>SexyTopo merkt sich früher eingegebene Namen und bietet sie beim Hinzufügen neuer Teammitglieder als Vorschläge an, damit man nicht auf jeder Tour dieselben Namen tippen muss. Auf ein Teammitglied tippen, um seine Angaben zu bearbeiten, oder mit der Löschen-Schaltfläche entfernen.</p>
+
+<h3>Kommentare</h3>
+<p>Ein Freitextfeld für beliebige Notizen zur Tour.</p>
+
+<h2 id="file-handling">Dateiverwaltung</h2>
+  <p>SexyTopo speichert Vermessungsdaten auf dem Gerät und bietet über das Menü Datei verschiedene Möglichkeiten zur Verwaltung der Vermessungsdateien.</p>
+
+  <p>Vermessungen werden in einem eigenen Ordner auf dem Gerät gespeichert. Eine Vermessung kann mehrere Dateien enthalten: Vermessungsdaten (Messungen, Stationen, Messzüge), Skizzendaten (Zeichnungen von Grundriss und Aufriss) und Metadaten (Tourangaben, Kommentare).</p>
+
+  <p>Nach dem Erstellen einer Vermessung (Datei -> Neue Vermessung) sollte man sie speichern. Frühere Versionen von SexyTopo erledigten das selbst, aber Android verlangt inzwischen, dass die Benutzerin oder der Benutzer die Dateiverwaltung übernimmt. Beim ersten Speichern öffnet SexyTopo einen Dateiauswähler, in dem man einen Speicherordner wählt. Wichtig: Man sollte fast immer einen neuen Ordner für die Vermessung anlegen und keinen bestehenden wählen (sonst geraten Sie und SexyTopo durcheinander, und Daten, die man behalten möchte, könnten überschrieben werden).</p>
+
+  <p>SexyTopo versucht, als Speicherort einen Ordner unter <code>Documents/SexyTopo/Surveys</code> vorzuschlagen, was nicht auf allen Geräten funktioniert; die Ordnerstruktur ist frei wählbar. Derzeit ist es SexyTopo egal, wo verbundene Vermessungen gespeichert sind, das kann sich aber in Zukunft ändern.</p>
+
+<h2 id="linked-surveys">Mit verbundenen Vermessungen arbeiten</h2>
+  <p>Um bei allem außer sehr kleinen Höhlen den Überblick zu behalten, wird man die Gesamtvermessung einer Höhle wahrscheinlich in kleinere Einzelvermessungen aufteilen müssen. Das hat mehrere Vorteile: Der Zusammenhang der Vermessung ist leichter zu überblicken, SexyTopo zeichnet schneller, und es entspricht dem üblichen Arbeitsablauf von Höhlenzeichenprogrammen wie Therion.</p>
+  <p>SexyTopo bietet Bedienelemente, mit denen sich die gerade nicht bearbeiteten Teile der Vermessung ausblenden oder abblenden lassen. Das hilft besonders bei ausgedehnten, sich überlagernden Gangabschnitten, und eine neue verbundene Vermessung zu beginnen ist der empfohlene Weg, eine solche Fortsetzung zu behandeln.</p>
+  <p>Um eine neue verbundene Vermessung zu beginnen, wählt man im Kontextmenü eine Station und dann Vermessung → Hier neue Vermessung starten. Es gibt auch die Möglichkeit, mit einer bestehenden Vermessung zu verbinden und eine Verbindung zu lösen.</p>
+  <p>Verbundene Vermessungen werden im Grundriss und im Aufriss abgeblendet gezeichnet. SexyTopo bietet an, die verbundene Vermessung zu öffnen, wenn man sie im Verschiebemodus antippt.</p>
+
+<h2 id="import-export">Import und Export</h2>
+  <p>SexyTopo kann über Import- und Exportfunktionen Daten mit anderer Höhlenvermessungssoftware austauschen.</p>
+
+  <h3>Vermessungen importieren</h3>
+    <p>Um Vermessungsdaten aus anderer Software zu importieren, wählt man im Menü eine Aktion unter Datei → Import.</p>
+    <ul>
+      <li><strong>Datei importieren</strong> - Importiert eine einzelne Vermessungsdatei (z. B. eine Survex-Datei oder eine PocketTopo-.top-Datei)</li>
+      <li><strong>Ordner importieren</strong> - Importiert eine Vermessung aus einem Ordner, der wahrscheinlich mehrere Dateien enthält (z. B. eine Therion-Vermessung)</li>
+    </ul>
+
+  <h3>Vermessungen exportieren</h3>
+    <p>Mit dem Export speichert man die Vermessung in verschiedenen Formaten zur Verwendung in anderer Software, zum Teilen oder Veröffentlichen. Datei → Export wählen und das gewünschte Format auswählen.</p>
+    <p>Die exportierte Datei oder der Ordner wird in einem Ordner <code>Exported</code> im Vermessungsordner angelegt, mit dem Namen des gewählten Exports (z. B. <code>Exported/therion</code>), sofern in den Einstellungen nichts anderes festgelegt ist.</p>
+  <h3 id="therion-export">Therion-Export</h3>
+    <p>Typisierte Linien (Wände, Schächte usw.) werden wahlweise als Therion-Linien (z. B. <i>line wall</i>) exportiert und erscheinen zudem im XVI-Hintergrund. Standardmäßig werden sie als Bézierkurven exportiert; <i>Linienform</i> auf <i>Gerade Segmente</i> stellen, um jeden gezeichneten Punkt zu exportieren.</p>
+    <p>Symbole werden wahlweise als Therion-Symbole exportiert. Die Größenumrechnung ist ungefähr.</p>
+    <p>Flächen werden wahlweise als Therion-Flächen (z. B. <i>area water</i>) exportiert, jeweils durch eine unsichtbare Randlinie begrenzt, und ihre Umrisse erscheinen auch im XVI-Hintergrund.</p>
+
+<h2 id="misc">Verschiedenes</h2>
+  <h3 id="auto-orientation">Automatische Ausrichtung</h3>
+  <p>Manche Linientypen haben eine Richtung (z. B. hat eine Wand eine Innenseite und eine Schachtkante eine Absturzseite). Ist die Schnelleinstellung <strong>Automatische Ausrichtung</strong> an (Standard), verwendet SexyTopo einige (hoffentlich kluge) Regeln, um manche Linientypen in manchen Situationen automatisch auszurichten.</p>
+  <ul>
+    <li>Die Innenseite von Wänden ist die Seite, die dem nächsten Messzug zugewandt ist</li>
+    <li>Schachtkanten oder Kamine haben eine angenommene Innenseite, wenn sie mit sich selbst oder mit einer Wand eine geschlossene Schleife bilden</li>
+  </ul>
+  <p>Eine Linie lang drücken und Spiegeln wählen, wenn die automatische Regel falsch liegt.</p>
+
+<h2 id="troubleshooting">Fehlerbehebung</h2>
+  <p>Wie unter Höhlenforschenden üblich, hat man wahrscheinlich jemanden überredet, einem sein glänzendes Messgerät zu leihen, es vorher nicht ausprobiert und gedacht, es werde schon gehen. Nun steckt man am Ende irgendeines elenden Lochs und merkt, dass man keine Ahnung hat, warum das Vermessungszeug nicht funktioniert. Zum Glück hat SexyTopo eine Hilfedatei, und man überfliegt sie verzweifelt auf der Suche nach Hoffnung. Zunächst einmal: keine Panik...</p>
+  <h3>Probleme beim Verbinden mit dem Gerät</h3>
+    <p>Folgendes prüfen: Bluetooth ist am Gerät eingeschaltet, das Gerät ist mit dem Messgerät gekoppelt und der Schalter Verbinden ist an. Die Konsole auf der Geräteseite prüfen: Sie zeigt vielleicht eine Fehlermeldung oder einen Hinweis darauf, was nicht stimmt.</p>
+    <p>Hilft das nicht, das Messgerät aus- und wieder einschalten. Entkoppeln und neu koppeln, oder Bluetooth aus- und wieder einschalten. Es sollte keinen Unterschied machen, aber man kann SexyTopo beenden und neu öffnen. Prüfen, ob man nicht mit dem falschen Gerät gekoppelt hat (der Dialog Entkoppeln zeigt, welche Geräte gekoppelt sind).</p>
+    <p>Bei DistoX-Geräten: Wenn nichts hilft, kann ein Zurücksetzen auf Werkseinstellungen nötig sein. CLEAR, FUNC und MEM (letztere mit Diskettensymbol oder Speichersymbol) fünf Sekunden lang drücken. Das ist die letzte Möglichkeit und erfordert, das Gerät neu zu kalibrieren.</p>
+  <h3>Seltsame Messwerte</h3>
+    <p>Das Gerät muss möglicherweise kalibriert werden. Die Kalibrieranleitung des Geräts beachten. Manche Geräte (wie die DistoX) lassen sich in SexyTopo kalibrieren; siehe <a href="#calibration">Kalibrierung</a>.</p>
+
+</body>
+</html>

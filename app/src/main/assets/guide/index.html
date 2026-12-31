@@ -143,12 +143,13 @@
 <p>This is a tabular view of the collected data. It can be accessed through the first icon on the Action Bar. SexyTopo is designed with the intention that most interaction should be through the sketch screens but it is occasionally useful to check the raw data.</p>
 <p>There are onscreen buttons for manually inputting data: there are two buttons for adding new stations and splays.</p>
 <p>Tapping on a table row opens the view/edit dialog for that row, where the data can be seen in detail and updated if necessary.</p>
+<p>When a reading is corrected, the sketches follow the stations that move: a wall drawn between two stations is bent so that it keeps following both of them, in the plan and in the elevation. <strong>Undo Correction</strong> and <strong>Redo Correction</strong> in the Edit menu take a correction back and make it again, with the drawing. They only apply to readings edited in the table, and are forgotten once a leg is deleted or the last reading is undone.</p>
 <p>Long-pressing on a table row or on a station in the sketch views activates a unified context menu.</p>
 
 
 <h2 id="sketch-views">Sketch Views</h2>
 <p>The sketch views (plan and extended elevation) can be accessed through buttons on the Action Bar at the top of the screen. These show a projection of the calculated survey on a canvas so that a sketch of the cave can be drawn on top. The plan view is an intuitive map of the cave whilst the extended elevation is an "unrolled" view of the vertical layout of the cave.</p>
-<p>A selection of sketching tools are provided via a toolbar at the bottom of the screen:</p>
+<p>On a tablet held upright, the sketch screens have controls made for quick use with little light: a <strong>side rail</strong> of buttons (Create, Modify, Erase, Move and Zoom), a <strong>central pill</strong> at the bottom that shows the active menu and its options (swipe it left or right to change menu), a <strong>round button</strong> opening Manage, Info, Settings and Standard, and floating <strong>Undo</strong> and <strong>Redo</strong> buttons. A rail button works while it is held, and stays on after a double tap. The rail can be folded away with its tab, and moved: drag its grip to the other edge of the screen or up and down. It remembers where it was put. The <strong>Info</strong> tool gives the length, area (in m&sup2;) and details of what is tapped. The tools are described below under the names of the classic toolbar:</p>
 <ul>
 	<li><strong>Colours</strong> set the current sketching colour</li>
 	<li><strong>Move</strong> enters view mode, which allows for panning and zooming without editing</li>
@@ -165,6 +166,7 @@
 <p>The <strong>Line</strong> tool defaults to a freehand line; this allows for drawing details of any type on the sketch. Tapping on the icon twice allows for the selection of a line type, including walls and other features. Tap the opened line selection icon to select it, and tap again (or long-press) to see the name of the type. Once selected, the line will be drawn with the appropriate pattern. Selecting a line type allows SexyTopo to understand what is being drawn and use that information intelligently. For example, lines can optionally be <a href="#therion-export">exported to Therion</a> as proper semantic lines (e.g. <i>line wall</i>), and the "clip to walls" quick setting (on by default) clips areas and other lines so that they don't overlap walls. Note that some line types have an orientation (see <a href="#auto-orientation">Auto-Orientation</a>): decorations on the line shows which side is which. Long-press a line to flip it, reshape it or change its type (see <a href="#editing-sketch-details">Editing Sketch Details</a> below).</p>
 
 <p>The <strong>Symbol</strong> tool is for drawing point symbols (e.g. to show the location of a stalactite). Tap the icon twice to select the symbol type as per the line tool, and tap the selected symbol again (or long-press) to see its name. The size of the symbol is set automatically according to the current scale of the sketch; zoom in to draw small symbols and zoom out to draw larger ones.</p>
+<p>The symbols follow the signs of the UIS (International Union of Speleology), in their colours: speleothems and flowstone in yellow-orange, water in blue, sand, clay and guano in brown, air draught in grey, the rest in black. Choosing another colour while a symbol is selected overrides this for the symbols drawn after.</p>
 
 <p>The <strong>Area</strong> tool is for drawing regions (e.g. to indicate the extent of a pool of water). Tap the icon twice to select the area type as above, and tap the selected type again (or long-press) to see its name. If areas of the same type overlap during sketching they are automatically joined, and they may be split or holed with the deletion tool.</p>
 
@@ -224,6 +226,18 @@
 </ul>
 <p>How large cross-sections are drawn relative to the survey can be set separately for the plan and the elevation under Settings &rarr; Survey.</p>
 
+<h2 id="galleries">Galleries</h2>
+<p>A branch of the survey that starts at a fork is a <strong>gallery</strong>. Galleries are separate layers of the drawing: a gallery can be moved on the drawing to make a crowded plan easier to read, without changing the survey. The lines, areas, symbols and texts tied to it move with it, and it can be brought back to where it belongs from any station. Each gallery can be given its own colour, transparency and line type, and in the Manage menu every gallery is shown ringed in its colour.</p>
+<p>Where a gallery passes under a higher one, as in a crossing of galleries, its walls are drawn the way the UIS signs show it: solid up to the walls of the higher gallery, <strong>dashed</strong> between them, and solid again beyond. This is worked out from the walls that are drawn, so it follows when galleries are moved. Only galleries that already have walls drawn are treated this way, and a colour given by hand to the lower gallery is kept for its dashes. Where a gallery was moved, an outline of its first stretch stays behind where it was.</p>
+
+<h2 id="loop-closure">Loop Closure</h2>
+<p>When a survey comes back to a station it has already measured, the two ends of the loop rarely meet exactly. <strong>Loop Closure</strong> in the Manage menu shares that gap along the loop.</p>
+<ul>
+	<li>Open the Manage menu and choose the loop closure tool, then tap the two stations that should be the same place. A dialog shows the gap and the length of the loop.</li>
+	<li>Confirm to close the loop. The measured legs are never changed: the correction is applied on top of them, spread along the path between the two stations. The walls, areas, symbols and texts of the drawing are bent to follow, each with the nearest stretch of its gallery, in the plan and in the elevation.</li>
+	<li>A closed loop is marked by rings on its two stations. Tap the same two stations again to open it again, which puts the survey and the drawing back as they were. Undo in either sketch undoes the closing in both.</li>
+</ul>
+
 <h2 id="3d-view">3D View</h2>
 <p>The 3D view provides an interactive three-dimensional view of the survey skeleton. It can be accessed from the View menu.</p>
 
@@ -270,6 +284,7 @@
 	<li><strong>Undo Sketch</strong> undoes the last sketch action (sketch views only)</li>
 	<li><strong>Redo Sketch</strong> redoes the last undone sketch action (sketch views only)</li>
 	<li><strong>Undo Last Reading</strong> removes the most recently added leg or splay (table, sketch and instrument views)</li>
+	<li><strong>Undo Correction</strong> and <strong>Redo Correction</strong> take back and make again a reading edited in the table (table view only)</li>
 	<li><strong>Add Leg</strong> opens a dialog for manually entering a measurement to a new station from the active station</li>
 	<li><strong>Add Splay</strong> opens a dialog for entering a splay measurement from the active station</li>
 </ul>
@@ -310,6 +325,7 @@
 <h3>Settings</h3>
 <p>Opens the settings screen for configuring app preferences, display options, and behaviour. Notable settings include:</p>
 <ul>
+	<li><strong>App language</strong>: from Android 13 the language of SexyTopo can be chosen in the system settings, under Languages, for this app only (English, German, French, Spanish, Italian, Polish and Portuguese). The manual is available in English and German.</li>
 	<li><strong>Length units</strong> (under General settings) chooses whether distances are shown and entered in metres (the default) or feet. This covers the table, manually entered legs, splays and LRUDs, the stats screen, and the grid and scale bar on the sketch views. This is purely visual; surveys are saved in metres</li>
 	<li><strong>LRUD Direction</strong> (under Table settings) controls how Left/Right splays are oriented when entering LRUD data. In <em>Survey</em> mode (default), splays are perpendicular to the bisected angle between the incoming and outgoing legs. In <em>Shot</em> mode, splays are perpendicular to the most recent leg direction. The shot mode is a common alternative convention for measuring LRUDs</li>
 	<li><strong>Manual Data Entry</strong> Show or hide various tools for manual data entry. Included entry using Degrees, Minutes,Seconds</li>

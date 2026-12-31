@@ -14,6 +14,12 @@
 - Private on-device tally of which controls are used (Statistics screen), to help improve the ergonomics
 - Development menu: it now also holds the former Dev & debug items, with only the debugging entries hidden when developer mode is off
 - Fictive galleries (Development menu): draw a leg and its station on the plan or an elevation instead of measuring it, by a drag from a station, or a tap for a random one (1 to 8 m, up to 30° off the gallery before, sideways and up or down); each new gallery also gets left, right, up and down splays and a few extra shots, and the end of a fictive gallery can be dragged to move it. The galleries are saved in the survey and drawn dashed, but they and their splays are not yet left out of exports and statistics
+- Loop closure (Manage menu): tap the two stations that should be the same place, and the gap is shared along the loop; the measured legs are kept, and the walls, areas, symbols and texts are bent to follow in the plan and the elevation; it can be opened again or undone
+- The side rail of the sketch screens can be moved: drag its grip to the other edge or up and down, and it remembers where it was put
+- UIS symbols: pit, chimney, too tight, clay, moonmilk and debris redrawn after the UIS signs, and each symbol takes its UIS colour (speleothems yellow-orange, water blue, sand, clay and guano brown, air draught grey), which can still be changed by hand
+- Underlying walls: a wall of a gallery crossing under another is solid up to the walls of the gallery above, dashed between them and solid beyond, worked out from the walls drawn and following when galleries are moved
+- Correcting a reading in the table moves the drawing with the stations, and Undo Correction and Redo Correction in the Edit menu of the table take the correction back and make it again
+- From Android 13 the app language can be set for SexyTopo alone in the system settings; the manual is also in German
 
 # 2026-12-14 1.16.4
 - Fix Therion .th2 export writing decimal commas on phones set to languages such as French, which Therion couldn't read

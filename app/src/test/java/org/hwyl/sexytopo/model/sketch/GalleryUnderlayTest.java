@@ -46,6 +46,14 @@ public class GalleryUnderlayTest {
         return found;
     }
 
+    private static String describe(GalleryUnderlay.Result result) {
+        StringBuilder text = new StringBuilder();
+        for (LineDetail line : result.lines) {
+            text.append(line.getLineType()).append(line.getPath()).append(" ");
+        }
+        return text.toString();
+    }
+
     @Test
     public void testAWallBeneathAGalleryIsSolidUpToItAndDashedAcrossIt() {
         Survey survey = crossingGalleries();
@@ -61,7 +69,7 @@ public class GalleryUnderlayTest {
 
         Assert.assertNotNull(result);
         List<LineDetail> dashed = linesOf(result, LineType.UNDERLYING_WALL);
-        Assert.assertEquals(1, dashed.size());
+        Assert.assertEquals(describe(result), 1, dashed.size());
         List<Coord2D> path = dashed.get(0).getPath();
         Coord2D start = path.get(0);
         Coord2D end = path.get(path.size() - 1);

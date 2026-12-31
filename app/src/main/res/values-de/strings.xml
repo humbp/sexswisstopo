@@ -253,7 +253,7 @@
     <string name="sketch_pill_colour">Farbe</string>
     <string name="sketch_pill_type">Typ</string>
     <string name="sketch_rail_erase">Radieren</string>
-    <string name="sketch_rail_pan">Verschieben</string>
+    <string name="sketch_rail_pan">Ansicht</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
     <string name="sketch_rail_cut">Schnitt</string>
@@ -283,6 +283,14 @@
     <string name="sketch_toolbar_gallery_reset">Galerien an den Ursprung zurücksetzen</string>
     <string name="sketch_gallery_nothing_to_put_back">Keine Galerie wurde verschoben</string>
     <string name="sketch_gallery_no_fork">Erste Station: davor gibt es nichts, ab hier lässt sich nichts verschieben</string>
+    <string name="sketch_mode_view">Ansicht</string>
+    <string name="sketch_view_rotate">Ansicht drehen</string>
+    <string name="sketch_view_global">Gesamte Höhle</string>
+    <string name="sketch_view_object">Aktive Galerie</string>
+    <string name="sketch_view_map">Hintergrundkarte</string>
+    <string name="view_turned_north">Norden ist oben</string>
+    <string name="view_turned_gallery">Die Hauptgalerie ist oben</string>
+    <string name="view_turned_degrees">Ansicht um %1$d° gedreht</string>
     <string name="sketch_mode_settings">Einstellungen</string>
     <string name="sketch_toolbar_colour_main">Standard</string>
     <string name="sketch_toolbar_colour_brown">Braun</string>

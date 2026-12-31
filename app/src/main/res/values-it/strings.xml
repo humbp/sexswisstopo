@@ -253,7 +253,7 @@
     <string name="sketch_pill_colour">Colore</string>
     <string name="sketch_pill_type">Tipo</string>
     <string name="sketch_rail_erase">Cancella</string>
-    <string name="sketch_rail_pan">Sposta</string>
+    <string name="sketch_rail_pan">Vista</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
     <string name="sketch_rail_cut">Sezione</string>
@@ -283,6 +283,14 @@
     <string name="sketch_toolbar_gallery_reset">Rimetti le gallerie all\'origine</string>
     <string name="sketch_gallery_nothing_to_put_back">Nessuna galleria è stata spostata</string>
     <string name="sketch_gallery_no_fork">Prima stazione: non c\'è nulla prima, niente da spostare da qui</string>
+    <string name="sketch_mode_view">Vista</string>
+    <string name="sketch_view_rotate">Ruota la vista</string>
+    <string name="sketch_view_global">Vista globale</string>
+    <string name="sketch_view_object">Galleria attiva</string>
+    <string name="sketch_view_map">Carta di sfondo</string>
+    <string name="view_turned_north">Il nord è in alto</string>
+    <string name="view_turned_gallery">La galleria principale è in alto</string>
+    <string name="view_turned_degrees">Vista ruotata di %1$d°</string>
     <string name="sketch_mode_settings">Impostazioni</string>
     <string name="sketch_toolbar_colour_main">Predefinito</string>
     <string name="sketch_toolbar_colour_brown">Marrone</string>

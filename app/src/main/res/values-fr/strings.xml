@@ -253,7 +253,7 @@
     <string name="sketch_pill_colour">Couleur</string>
     <string name="sketch_pill_type">Type</string>
     <string name="sketch_rail_erase">Effacer</string>
-    <string name="sketch_rail_pan">Déplacer</string>
+    <string name="sketch_rail_pan">Vue</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Infos</string>
     <string name="sketch_rail_cut">Coupe</string>
@@ -283,6 +283,14 @@
     <string name="sketch_toolbar_gallery_reset">Remettre les galeries à l\'origine</string>
     <string name="sketch_gallery_nothing_to_put_back">Aucune galerie n\'a été déplacée</string>
     <string name="sketch_gallery_no_fork">Première station : rien en amont, rien à déplacer d\'ici</string>
+    <string name="sketch_mode_view">Vue</string>
+    <string name="sketch_view_rotate">Tourner la vue</string>
+    <string name="sketch_view_global">Vue globale</string>
+    <string name="sketch_view_object">Galerie active</string>
+    <string name="sketch_view_map">Carte de fond</string>
+    <string name="view_turned_north">Le nord est en haut</string>
+    <string name="view_turned_gallery">La galerie principale est en haut</string>
+    <string name="view_turned_degrees">Vue tournée de %1$d°</string>
     <string name="sketch_mode_settings">Paramètres</string>
     <string name="sketch_toolbar_colour_main">Par défaut</string>
     <string name="sketch_toolbar_colour_brown">Marron</string>

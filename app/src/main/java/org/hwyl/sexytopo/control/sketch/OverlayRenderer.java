@@ -4,6 +4,7 @@ import static org.hwyl.sexytopo.control.sketch.ScreenUnits.dpToPixels;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import androidx.core.content.ContextCompat;
@@ -12,9 +13,11 @@ import org.hwyl.sexytopo.control.preferences.GeneralPreferences;
 import org.hwyl.sexytopo.control.preferences.LengthUnit;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
 import org.hwyl.sexytopo.control.util.TextTools;
+import org.hwyl.sexytopo.model.geometry.Coord2D;
 import org.hwyl.sexytopo.model.geometry.Projection2D;
 import org.hwyl.sexytopo.model.sketch.Colour;
 import org.hwyl.sexytopo.model.sketch.SketchTool;
+import org.hwyl.sexytopo.model.survey.Station;
 
 /**
  * Draws what sits on the screen rather than in the cave: the grid behind the survey, and in front
@@ -25,12 +28,19 @@ class OverlayRenderer {
     private static final int BOX_SIZE = 10; // every grid box is 10 units square
     private static final int LEGEND_SIZE = 18;
     private static final int LEGEND_TICK_SIZE_DP = 5;
+    private static final int ACTIVE_STATION_MARGIN_DP = 12;
+    private static final int ACTIVE_STATION_MINIMUM_DP = 56;
+    private static final int ACTIVE_STATION_TEXT_DP = 16;
 
     private final Viewport viewport;
     private final SketchState state;
 
     private final Paint legendPaint = new Paint();
     private final Paint gridPaint = new Paint();
+
+    private final Paint activeStationFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint activeStationText = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path activeStationTriangle = new Path();
 
     private float legendTickSizePx;
 
@@ -57,6 +67,12 @@ class OverlayRenderer {
 
         legendTickSizePx = dpToPixels(LEGEND_TICK_SIZE_DP);
 
+        activeStationFill.setStyle(Paint.Style.FILL);
+        activeStationFill.setColor(Color.RED);
+        activeStationText.setColor(Color.WHITE);
+        activeStationText.setTextAlign(Paint.Align.CENTER);
+        activeStationText.setFakeBoldText(true);
+
         lengthUnit = GeneralPreferences.getLengthUnit();
         lengthUnitSymbol = context.getString(lengthUnit.getSymbolStringId());
     }
@@ -75,30 +91,27 @@ class OverlayRenderer {
         float viewOffsetX = viewport.getOffsetX();
         float viewOffsetY = viewport.getOffsetY();
         float viewScale = viewport.getScale();
+        Coord2D topLeft = viewport.getTopLeftOnSurvey();
+        Coord2D bottomRight = viewport.getBottomRightOnSurvey();
 
+        // the lines reach well beyond the view, so that they still cover it when it is turned
+        float reach = Math.max(width, height) * 2f;
         float tickSizeInMetres = lengthUnit.toMetres(getMinorGridBoxSize());
-        int numberTicksJustBeforeViewpointOffsetX = (int) (viewOffsetX / tickSizeInMetres);
 
-        for (int n = numberTicksJustBeforeViewpointOffsetX; true; n++) {
-            float xSurvey = n * tickSizeInMetres;
-            int xView = (int) ((xSurvey - viewOffsetX) * viewScale);
+        int firstX = (int) Math.floor(topLeft.x / tickSizeInMetres);
+        int lastX = (int) Math.ceil(bottomRight.x / tickSizeInMetres);
+        for (int n = firstX; n <= lastX; n++) {
+            int xView = (int) ((n * tickSizeInMetres - viewOffsetX) * viewScale);
             gridPaint.setStrokeWidth(n % BOX_SIZE == 0 ? 3 : 1);
-            canvas.drawLine(xView, 0, xView, height, gridPaint);
-            if (xView >= width) {
-                break;
-            }
+            canvas.drawLine(xView, -reach, xView, reach, gridPaint);
         }
 
-        int numberTicksJustBeforeViewpointOffsetY = (int) (viewOffsetY / tickSizeInMetres);
-
-        for (int n = numberTicksJustBeforeViewpointOffsetY; true; n++) {
-            float ySurvey = n * tickSizeInMetres;
-            int yView = (int) ((ySurvey - viewOffsetY) * viewScale);
+        int firstY = (int) Math.floor(topLeft.y / tickSizeInMetres);
+        int lastY = (int) Math.ceil(bottomRight.y / tickSizeInMetres);
+        for (int n = firstY; n <= lastY; n++) {
+            int yView = (int) ((n * tickSizeInMetres - viewOffsetY) * viewScale);
             gridPaint.setStrokeWidth(n % BOX_SIZE == 0 ? 3 : 1);
-            canvas.drawLine(0, yView, width, yView, gridPaint);
-            if (yView >= height) {
-                break;
-            }
+            canvas.drawLine(-reach, yView, reach, yView, gridPaint);
         }
     }
 
@@ -145,6 +158,39 @@ class OverlayRenderer {
         legendPaint.setStyle(Paint.Style.FILL);
         String scaleLabel = minorGridSize + lengthUnitSymbol;
         canvas.drawText(scaleLabel, x + scaleWidth + 0.3f * legendSize, scaleY, legendPaint);
+    }
+
+    /**
+     * Draw the active station at the top left, in a red triangle, with its number or name. It is
+     * the station that new legs are added to, so it is what the person needs to see in the dark.
+     */
+    void drawActiveStation(Canvas canvas) {
+        Station active = state.getSurvey() == null ? null : state.getSurvey().getActiveStation();
+        if (active == null) {
+            return;
+        }
+        String name = active.getName();
+
+        float margin = dpToPixels(ACTIVE_STATION_MARGIN_DP);
+        float minimumBase = dpToPixels(ACTIVE_STATION_MINIMUM_DP);
+        activeStationText.setTextSize(dpToPixels(ACTIVE_STATION_TEXT_DP));
+        float textWidth = activeStationText.measureText(name);
+
+        // the text sits in the wide part of the triangle, so the triangle is wider than the text
+        float base = Math.max(minimumBase, textWidth * 1.7f);
+        float height = base * 0.87f;
+        float left = margin;
+        float top = margin;
+
+        activeStationTriangle.rewind();
+        activeStationTriangle.moveTo(left + base / 2, top);
+        activeStationTriangle.lineTo(left + base, top + height);
+        activeStationTriangle.lineTo(left, top + height);
+        activeStationTriangle.close();
+        canvas.drawPath(activeStationTriangle, activeStationFill);
+
+        float textBaseline = top + height - height * 0.18f;
+        canvas.drawText(name, left + base / 2, textBaseline, activeStationText);
     }
 
     /**

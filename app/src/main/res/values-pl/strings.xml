@@ -253,7 +253,7 @@
     <string name="sketch_pill_colour">Kolor</string>
     <string name="sketch_pill_type">Typ</string>
     <string name="sketch_rail_erase">Gumka</string>
-    <string name="sketch_rail_pan">Przesuń</string>
+    <string name="sketch_rail_pan">Widok</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
     <string name="sketch_rail_cut">Przekrój</string>
@@ -283,6 +283,14 @@
     <string name="sketch_toolbar_gallery_reset">Przywróć galerie na miejsce</string>
     <string name="sketch_gallery_nothing_to_put_back">Żadna galeria nie została przesunięta</string>
     <string name="sketch_gallery_no_fork">Pierwszy punkt: przed nim nic nie ma, nie można stąd przesuwać</string>
+    <string name="sketch_mode_view">Widok</string>
+    <string name="sketch_view_rotate">Obróć widok</string>
+    <string name="sketch_view_global">Cały rejon</string>
+    <string name="sketch_view_object">Aktywna galeria</string>
+    <string name="sketch_view_map">Mapa w tle</string>
+    <string name="view_turned_north">Północ jest u góry</string>
+    <string name="view_turned_gallery">Główna galeria jest u góry</string>
+    <string name="view_turned_degrees">Widok obrócony o %1$d°</string>
     <string name="sketch_mode_settings">Ustawienia</string>
     <string name="sketch_toolbar_colour_main">Domyślny</string>
     <string name="sketch_toolbar_colour_brown">Brązowy</string>

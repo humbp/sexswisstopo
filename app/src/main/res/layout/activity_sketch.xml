@@ -702,6 +702,66 @@
 
             <ImageButton
                 style="@style/ToolbarImageButton"
+                android:id="@+id/buttonViewRotate"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_view_rotate"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/transform_rotate"
+                android:tooltipText="@string/sketch_view_rotate"
+                android:visibility="gone" />
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonViewGlobal"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_view_global"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/view_global"
+                android:tooltipText="@string/sketch_view_global"
+                android:visibility="gone" />
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonViewObject"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_view_object"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/view_object"
+                android:tooltipText="@string/sketch_view_object"
+                android:visibility="gone" />
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
+                android:id="@+id/buttonViewMap"
+                android:layout_width="@dimen/sketch_tool_button_width"
+                android:layout_height="@dimen/toolbar_button_height"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/sketch_view_map"
+                android:cropToPadding="false"
+                android:hapticFeedbackEnabled="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/view_map"
+                android:tooltipText="@string/sketch_view_map"
+                android:visibility="gone" />
+
+            <ImageButton
+                style="@style/ToolbarImageButton"
                 android:id="@+id/buttonEdit"
                 android:layout_width="@dimen/sketch_tool_button_width"
                 android:layout_height="@dimen/toolbar_button_height"

@@ -6,6 +6,7 @@ import static org.hwyl.sexytopo.control.sketch.SketchPaints.SOLID_ALPHA;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.view.GestureDetector;
@@ -114,7 +115,15 @@ public class SketchView extends View {
 
     private final OverlayRenderer overlays = new OverlayRenderer(viewport, state);
 
+    private static final double FIT_MINIMUM_METRES = 4;
+    private static final double FIT_FILL = 0.85;
+
     private MapLayer mapLayer;
+
+    // how far the view is turned, in degrees clockwise about its centre, and whether it was
+    // turned to put the main gallery at the top
+    private float viewRotation = 0;
+    private boolean viewOnMainGallery = false;
     private TerrainLayer terrainLayer;
 
     private final HotCorners hotCorners = new HotCorners();
@@ -593,6 +602,164 @@ public class SketchView extends View {
         }
     }
 
+    // ********** Turning and fitting the view **********
+
+    public float getViewRotation() {
+        return viewRotation;
+    }
+
+    public boolean isViewOnMainGallery() {
+        return viewOnMainGallery;
+    }
+
+    /**
+     * Turns the view to the next of its positions: north up, then a quarter turn at a time, then
+     * the main gallery up if the plan is shown, and back to north up.
+     */
+    public void turnView() {
+        if (viewOnMainGallery) {
+            setViewRotation(0, false);
+        } else if (viewRotation < 270 && viewRotation % 90 == 0) {
+            setViewRotation(viewRotation + 90, false);
+        } else {
+            Float mainGalleryUp = getRotationPuttingMainGalleryUp();
+            if (mainGalleryUp == null) {
+                setViewRotation(0, false);
+            } else {
+                setViewRotation(mainGalleryUp, true);
+            }
+        }
+    }
+
+    private void setViewRotation(float degrees, boolean onMainGallery) {
+        viewRotation = degrees;
+        viewOnMainGallery = onMainGallery;
+        invalidate();
+    }
+
+    /** The turn that puts the way from the first station to the farthest one at the top. */
+    private Float getRotationPuttingMainGalleryUp() {
+        Survey survey = state.getSurvey();
+        Space<Coord2D> shown = state.getProjection();
+        if (survey == null
+                || shown == null
+                || state.getProjectionType() != Projection2D.PLAN
+                || shown.getStationMap().get(survey.getOrigin()) == null) {
+            return null;
+        }
+        Coord2D origin = shown.getStationMap().get(survey.getOrigin());
+        Coord2D farthest = origin;
+        double farthestDistance = 0;
+        for (Coord2D point : shown.getStationMap().values()) {
+            double distance = Math.hypot(point.x - origin.x, point.y - origin.y);
+            if (distance > farthestDistance) {
+                farthestDistance = distance;
+                farthest = point;
+            }
+        }
+        if (farthestDistance < 1) {
+            return null;
+        }
+        double angle = Math.toDegrees(Math.atan2(farthest.y - origin.y, farthest.x - origin.x));
+        double turn = -90 - angle;
+        while (turn <= -180) {
+            turn += 360;
+        }
+        while (turn > 180) {
+            turn -= 360;
+        }
+        return (float) turn;
+    }
+
+    /** Zooms and moves the view to show the whole survey. */
+    public void showWholeSurvey() {
+        if (state.getProjection() == null) {
+            return;
+        }
+        fitTo(new ArrayList<>(state.getProjection().getStationMap().values()));
+    }
+
+    /** Zooms and moves the view to show the gallery being drawn on. */
+    public void showActiveGallery() {
+        Survey survey = state.getSurvey();
+        Space<Coord2D> shown = state.getProjection();
+        if (survey == null || shown == null) {
+            return;
+        }
+        ActiveGallery gallery = getActiveGallery();
+        List<Coord2D> points = new ArrayList<>();
+        if (gallery != null && gallery.exists()) {
+            Set<String> names = gallery.getStationNames();
+            for (Map.Entry<Station, Coord2D> entry : shown.getStationMap().entrySet()) {
+                if (names.contains(entry.getKey().getName())) {
+                    points.add(entry.getValue());
+                }
+            }
+        }
+        if (points.isEmpty()) {
+            Coord2D active = shown.getStationMap().get(survey.getActiveStation());
+            if (active != null) {
+                points.add(active);
+            }
+        }
+        fitTo(points);
+    }
+
+    private void fitTo(List<Coord2D> points) {
+        if (points.isEmpty() || getWidth() == 0 || getHeight() == 0) {
+            return;
+        }
+        double radians = Math.toRadians(viewRotation);
+        double cos = Math.cos(radians);
+        double sin = Math.sin(radians);
+        double minX = Double.MAX_VALUE;
+        double minY = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE;
+        double maxY = -Double.MAX_VALUE;
+        for (Coord2D point : points) {
+            double turnedX = point.x * cos - point.y * sin;
+            double turnedY = point.x * sin + point.y * cos;
+            minX = Math.min(minX, turnedX);
+            maxX = Math.max(maxX, turnedX);
+            minY = Math.min(minY, turnedY);
+            maxY = Math.max(maxY, turnedY);
+        }
+        // a lone station, or a straight gallery, still gets some room
+        double width = Math.max(maxX - minX, FIT_MINIMUM_METRES);
+        double height = Math.max(maxY - minY, FIT_MINIMUM_METRES);
+        double fitted = Math.min(getWidth() * FIT_FILL / width, getHeight() * FIT_FILL / height);
+        float newScale =
+                (float)
+                        Math.max(
+                                Viewport.MIN_ZOOM * 1.01,
+                                Math.min(Viewport.MAX_ZOOM * 0.99, fitted));
+        viewport.setZoom(newScale, new Coord2D(getWidth() / 2f, getHeight() / 2f));
+
+        double centreX = (minX + maxX) / 2;
+        double centreY = (minY + maxY) / 2;
+        Coord2D centre =
+                new Coord2D(
+                        (float) (centreX * cos + centreY * sin),
+                        (float) (-centreX * sin + centreY * cos));
+        viewport.centreOn(centre, getWidth(), getHeight());
+        invalidate();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (viewRotation == 0) {
+            return super.dispatchTouchEvent(event);
+        }
+        // the tools work in the frame of the drawing, so a touch is turned back into it
+        Matrix turnBack = new Matrix();
+        turnBack.setRotate(-viewRotation, getWidth() / 2f, getHeight() / 2f);
+        MotionEvent turned = MotionEvent.obtain(event);
+        turned.transform(turnBack);
+        boolean handled = super.dispatchTouchEvent(turned);
+        turned.recycle();
+        return handled;
+    }
+
     // ********** Touch **********
 
     @SuppressLint("ClickableViewAccessibility")
@@ -743,7 +910,7 @@ public class SketchView extends View {
     // ********** Drawing **********
 
     protected void updateViewBounds() {
-        viewport.updateBounds(getWidth(), getHeight());
+        viewport.updateBounds(getWidth(), getHeight(), viewRotation);
     }
 
     @SuppressLint("DrawAllocation")
@@ -756,13 +923,18 @@ public class SketchView extends View {
 
         updateViewBounds();
 
+        // the drawing is turned about the centre of the view, the legend and the rest are not
+        canvas.save();
+        canvas.rotate(viewRotation, getWidth() / 2f, getHeight() / 2f);
         drawMap(canvas);
         drawGrid(canvas);
         drawConnectedSurveys(canvas);
         drawSurvey(canvas);
         drawTerrain(canvas);
         drawToolFeedback(canvas);
+        canvas.restore();
         drawLegend(canvas);
+        drawActiveStation(canvas);
         drawHotCorners(canvas);
         drawDebuggingInfo(canvas);
 
@@ -1039,6 +1211,11 @@ public class SketchView extends View {
      */
     protected boolean isLegInPlane(Leg leg) {
         return state.getProjectionType().isLegInPlane(leg);
+    }
+
+    /** The active station, at the top left, in a red triangle. */
+    protected void drawActiveStation(Canvas canvas) {
+        overlays.drawActiveStation(canvas);
     }
 
     protected void drawLegend(Canvas canvas) {

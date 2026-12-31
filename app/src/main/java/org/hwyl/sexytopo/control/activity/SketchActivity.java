@@ -576,6 +576,30 @@ public abstract class SketchActivity extends SurveyEditorActivity
         showSimpleToast(getString(R.string.map_failed, reason));
     }
 
+    /** Shows or hides the map under the plan. It needs the coordinates of the first station. */
+    private void setMapShown(boolean turningOn) {
+        if (turningOn && !MapLayer.canShow(getSurvey())) {
+            showSimpleToast(R.string.map_needs_coordinates);
+            return;
+        }
+        SketchPreferences.Toggle.SHOW_MAP.set(turningOn);
+        sketchView.reloadMap();
+    }
+
+    private void turnView() {
+        sketchView.turnView();
+        if (sketchView.isViewOnMainGallery()) {
+            showSimpleToast(R.string.view_turned_gallery);
+        } else if (sketchView.getViewRotation() == 0) {
+            showSimpleToast(R.string.view_turned_north);
+        } else {
+            showSimpleToast(
+                    getString(
+                            R.string.view_turned_degrees,
+                            Math.round(sketchView.getViewRotation())));
+        }
+    }
+
     /** The map is not on the tablet: the internet is used only if the person agrees. */
     public void onMapNeedsInternet(MapExtent extent) {
         InternetNotice.ask(
@@ -619,13 +643,7 @@ public abstract class SketchActivity extends SurveyEditorActivity
             SketchPreferences.Toggle.SNAP_TO_LINES.set(!item.isChecked());
             return true;
         } else if (itemId == R.id.buttonShowMap) {
-            boolean turningOn = !item.isChecked();
-            if (turningOn && !MapLayer.canShow(getSurvey())) {
-                showSimpleToast(R.string.map_needs_coordinates);
-                return true;
-            }
-            SketchPreferences.Toggle.SHOW_MAP.set(turningOn);
-            sketchView.reloadMap();
+            setMapShown(!item.isChecked());
             return true;
         } else if (itemId == R.id.buttonShowTerrain) {
             boolean turningOn = !item.isChecked();
@@ -792,6 +810,18 @@ public abstract class SketchActivity extends SurveyEditorActivity
             return true;
         } else if (itemId == R.id.buttonDeleteDrawing) {
             confirmDeleteDrawing();
+            return true;
+        } else if (itemId == R.id.buttonViewRotate) {
+            turnView();
+            return true;
+        } else if (itemId == R.id.buttonViewGlobal) {
+            sketchView.showWholeSurvey();
+            return true;
+        } else if (itemId == R.id.buttonViewObject) {
+            sketchView.showActiveGallery();
+            return true;
+        } else if (itemId == R.id.buttonViewMap) {
+            setMapShown(!SketchPreferences.Toggle.SHOW_MAP.isOn());
             return true;
         } else if (itemId == R.id.buttonCentreView) {
             sketchView.centreViewOnActiveStation();
@@ -1687,6 +1717,10 @@ public abstract class SketchActivity extends SurveyEditorActivity
                     // be lost by letting go of the button
                     if (!sketchView.getSketchTool().isOneUse()) {
                         goBackTo(railBaseMode, railBaseTool);
+                    }
+                    if (wasTap && railId == R.id.railPan) {
+                        // a tap on the view button opens its menu; holding it only moves
+                        selectMode(SketchMode.VIEW);
                     }
                     if (wasTap && !railHintShown) {
                         railHintShown = true;

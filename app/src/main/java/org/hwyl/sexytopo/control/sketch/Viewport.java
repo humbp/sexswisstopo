@@ -31,6 +31,9 @@ public class Viewport {
     private Coord2D topLeftOnSurvey = Coord2D.ORIGIN;
     private Coord2D bottomRightOnSurvey = Coord2D.ORIGIN;
 
+    // whether the view is turned, which makes the screen a tilted box in the drawing's frame
+    private boolean isTurned = false;
+
     // whether this is an inset in another view; if so, it keeps the pattern scale of the view it's
     // in, so its ornamentation and fills match what's around it
     private boolean isInset = false;
@@ -50,6 +53,16 @@ public class Viewport {
 
     public void setOffset(Coord2D offset) {
         this.offset = offset;
+    }
+
+    /** The top left of the visible area in the survey, or of the box around it if turned. */
+    public Coord2D getTopLeftOnSurvey() {
+        return topLeftOnSurvey;
+    }
+
+    /** The bottom right of the visible area in the survey, or of the box around it if turned. */
+    public Coord2D getBottomRightOnSurvey() {
+        return bottomRightOnSurvey;
     }
 
     /** Pixels per metre. */
@@ -130,9 +143,49 @@ public class Viewport {
 
     /** Recompute the visible area for a view of the given size, at the current offset and zoom. */
     public void updateBounds(int viewWidth, int viewHeight) {
+        isTurned = false;
         canvasBottomRight = new Coord2D(viewWidth, viewHeight);
         topLeftOnSurvey = toSurvey(Coord2D.ORIGIN);
         bottomRightOnSurvey = toSurvey(canvasBottomRight);
+    }
+
+    /**
+     * Recompute the visible area for a view that is drawn turned by some degrees, clockwise, about
+     * its centre. The area is then the box around the four corners of the view, so nothing that can
+     * be seen is left out.
+     */
+    public void updateBounds(int viewWidth, int viewHeight, float degrees) {
+        if (degrees == 0) {
+            updateBounds(viewWidth, viewHeight);
+            return;
+        }
+        double radians = Math.toRadians(-degrees);
+        double cos = Math.cos(radians);
+        double sin = Math.sin(radians);
+        float centreX = viewWidth / 2f;
+        float centreY = viewHeight / 2f;
+        float[][] corners = {{0, 0}, {viewWidth, 0}, {0, viewHeight}, {viewWidth, viewHeight}};
+        float minX = Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        float maxY = -Float.MAX_VALUE;
+        for (float[] corner : corners) {
+            double dx = corner[0] - centreX;
+            double dy = corner[1] - centreY;
+            Coord2D onSurvey =
+                    toSurvey(
+                            new Coord2D(
+                                    (float) (centreX + dx * cos - dy * sin),
+                                    (float) (centreY + dx * sin + dy * cos)));
+            minX = Math.min(minX, onSurvey.x);
+            minY = Math.min(minY, onSurvey.y);
+            maxX = Math.max(maxX, onSurvey.x);
+            maxY = Math.max(maxY, onSurvey.y);
+        }
+        isTurned = true;
+        canvasBottomRight = new Coord2D(viewWidth, viewHeight);
+        topLeftOnSurvey = new Coord2D(minX, minY);
+        bottomRightOnSurvey = new Coord2D(maxX, maxY);
     }
 
     /**
@@ -155,6 +208,9 @@ public class Viewport {
 
     /** Whether a rectangle in view coordinates overlaps the visible area. */
     public boolean isRectOnCanvas(float left, float top, float right, float bottom) {
+        if (isTurned) {
+            return true;
+        }
         return right >= 0
                 && left <= canvasBottomRight.x
                 && bottom >= 0

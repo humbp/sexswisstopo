@@ -278,7 +278,7 @@
     <string name="sketch_pill_colour">Colour</string>
     <string name="sketch_pill_type">Type</string>
     <string name="sketch_rail_erase">Erase</string>
-    <string name="sketch_rail_pan">Pan</string>
+    <string name="sketch_rail_pan">View</string>
     <string name="sketch_rail_zoom">Zoom</string>
     <string name="sketch_rail_info">Info</string>
     <string name="sketch_rail_cut">Cut</string>
@@ -308,6 +308,14 @@
     <string name="sketch_toolbar_gallery_reset">Put galleries back at their origin</string>
     <string name="sketch_gallery_nothing_to_put_back">No gallery has been moved</string>
     <string name="sketch_gallery_no_fork">First station: nothing comes before it, so nothing to move from here</string>
+    <string name="sketch_mode_view">View</string>
+    <string name="sketch_view_rotate">Turn the view</string>
+    <string name="sketch_view_global">Whole survey</string>
+    <string name="sketch_view_object">Active gallery</string>
+    <string name="sketch_view_map">Background map</string>
+    <string name="view_turned_north">North is up</string>
+    <string name="view_turned_gallery">Main gallery is up</string>
+    <string name="view_turned_degrees">View turned by %1$d°</string>
     <string name="sketch_mode_settings">Settings</string>
     <string name="sketch_toolbar_colour_main">Default</string>
     <string name="sketch_toolbar_colour_brown">Brown</string>

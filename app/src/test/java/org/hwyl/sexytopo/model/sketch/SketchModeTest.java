@@ -31,4 +31,10 @@ public class SketchModeTest {
     public void testModifyMenuStartsWithReshape() {
         Assert.assertEquals(SketchTool.RESHAPE, SketchMode.MODIFY.getDefaultTool());
     }
+
+    @Test
+    public void testMoveBelongsToTheViewMenu() {
+        Assert.assertEquals(SketchMode.VIEW, SketchMode.forTool(SketchTool.MOVE));
+        Assert.assertEquals(SketchTool.MOVE, SketchMode.VIEW.getDefaultTool());
+    }
 }

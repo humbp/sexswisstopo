@@ -47,6 +47,17 @@ public enum SketchMode {
                 R.id.buttonGalleryStyle,
                 R.id.buttonLoopClosure
             }),
+    VIEW(
+            R.string.sketch_mode_view,
+            R.drawable.move,
+            SketchTool.MOVE,
+            new int[] {
+                R.id.buttonMove,
+                R.id.buttonViewRotate,
+                R.id.buttonViewGlobal,
+                R.id.buttonViewObject,
+                R.id.buttonViewMap
+            }),
     SETTINGS(
             R.string.sketch_mode_settings,
             R.drawable.settings,
@@ -111,7 +122,6 @@ public enum SketchMode {
             case TEXT:
             case CROSS_SECTION:
                 return CREATE;
-            case MOVE:
             case RESHAPE:
             case EDIT:
             case SELECT:
@@ -119,6 +129,8 @@ public enum SketchMode {
             case TRANSFORM_RESIZE:
             case TRANSFORM_ROTATE:
                 return MODIFY;
+            case MOVE:
+                return VIEW;
             case ERASE:
             case DELETE_INSTANCE:
                 return DELETE;

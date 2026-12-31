@@ -299,6 +299,15 @@ public class SketchView extends View {
                             }
 
                             @Override
+                            public void terrainLoaded() {
+                                // the ground is often far above the survey, out of the view
+                                if (state.getProjectionType() != Projection2D.PLAN) {
+                                    showWholeSurvey();
+                                }
+                                invalidate();
+                            }
+
+                            @Override
                             public void terrainFailed(String reason) {
                                 activity.onTerrainFailed(reason);
                             }
@@ -680,7 +689,13 @@ public class SketchView extends View {
         if (state.getProjection() == null) {
             return;
         }
-        fitTo(new ArrayList<>(state.getProjection().getStationMap().values()));
+        List<Coord2D> points = new ArrayList<>(state.getProjection().getStationMap().values());
+        if (terrainLayer != null
+                && state.getProjectionType() != Projection2D.PLAN
+                && SketchPreferences.Toggle.SHOW_TERRAIN.isOn()) {
+            points.addAll(terrainLayer.curve(state.getSurvey(), state.getProjection()));
+        }
+        fitTo(points);
     }
 
     /** Zooms and moves the view to show the gallery being drawn on. */

@@ -32,6 +32,9 @@ public class TerrainLayer {
     public interface Host {
         void redraw();
 
+        /** The ground has just been got, so the view can be made to show it. */
+        void terrainLoaded();
+
         void terrainFailed(String reason);
 
         /** The ground is not on the device: ask whether to use the internet to get it. */
@@ -102,30 +105,14 @@ public class TerrainLayer {
             return;
         }
 
-        CaveCoordinates cave = survey.getCoordinates();
-        double entrance = cave.hasAltitude() ? cave.getAltitude() : shownHeights[0];
-        List<float[]> line = new ArrayList<>();
-        for (int i = 0; i < shownPoints.size(); i++) {
-            Coord2D at = projection.getStationMap().get(shownPoints.get(i).station);
-            if (at != null) {
-                line.add(new float[] {at.x, (float) -(shownHeights[i] - entrance)});
-            }
-        }
+        List<Coord2D> line = curve(survey, projection);
         if (line.size() < 2) {
             return;
         }
-        Collections.sort(
-                line,
-                new Comparator<float[]>() {
-                    @Override
-                    public int compare(float[] first, float[] second) {
-                        return Float.compare(first[0], second[0]);
-                    }
-                });
 
         path.rewind();
         for (int i = 0; i < line.size(); i++) {
-            Coord2D onView = viewport.toView(new Coord2D(line.get(i)[0], line.get(i)[1]));
+            Coord2D onView = viewport.toView(line.get(i));
             if (i == 0) {
                 path.moveTo(onView.x, onView.y);
             } else {
@@ -133,6 +120,38 @@ public class TerrainLayer {
             }
         }
         canvas.drawPath(path, paint);
+    }
+
+    /**
+     * The ground as points of the view, from left to right, once it has been got: empty before
+     * that. The height is measured up from the first station.
+     */
+    public List<Coord2D> curve(Survey survey, Space<Coord2D> projection) {
+        List<Coord2D> line = new ArrayList<>();
+        if (survey == null
+                || projection == null
+                || !survey.hasCoordinates()
+                || shownPoints == null
+                || shownHeights == null) {
+            return line;
+        }
+        CaveCoordinates cave = survey.getCoordinates();
+        double entrance = cave.hasAltitude() ? cave.getAltitude() : shownHeights[0];
+        for (int i = 0; i < shownPoints.size(); i++) {
+            Coord2D at = projection.getStationMap().get(shownPoints.get(i).station);
+            if (at != null) {
+                line.add(new Coord2D(at.x, (float) -(shownHeights[i] - entrance)));
+            }
+        }
+        Collections.sort(
+                line,
+                new Comparator<Coord2D>() {
+                    @Override
+                    public int compare(Coord2D first, Coord2D second) {
+                        return Float.compare(first.x, second.x);
+                    }
+                });
+        return line;
     }
 
     private void prepare(Survey survey) {
@@ -178,7 +197,7 @@ public class TerrainLayer {
                                     () -> {
                                         shownPoints = askedFor;
                                         shownHeights = heights;
-                                        host.redraw();
+                                        host.terrainLoaded();
                                     });
                         } catch (JSONException exception) {
                             mainThread.post(() -> host.terrainFailed(exception.getMessage()));

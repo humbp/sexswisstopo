@@ -25,6 +25,8 @@ public class SketchPreferences {
     private static final String AREA_TYPE_PREFERENCE_KEY = "pref_sketch_area_type";
     private static final String TOOLBAR_FOLDED_PREFERENCE_KEY = "pref_sketch_toolbar_folded";
     private static final String RAIL_FOLDED_PREFERENCE_KEY = "pref_sketch_rail_folded";
+    private static final String RAIL_ON_RIGHT_PREFERENCE_KEY = "pref_sketch_rail_on_right";
+    private static final String RAIL_BOTTOM_MARGIN_PREFERENCE_KEY = "pref_sketch_rail_bottom_dp";
     private static final String ERASER_SIZE_PREFERENCE_KEY = "pref_sketch_eraser_size";
     private static final String CUSTOM_SYMBOLS_PREFERENCE_KEY = "pref_sketch_custom_symbols";
     private static final String TEXT_BOLD_PREFERENCE_KEY = "pref_sketch_text_bold";
@@ -364,6 +366,21 @@ public class SketchPreferences {
 
     public static void setRailFolded(boolean folded) {
         setBoolean(RAIL_FOLDED_PREFERENCE_KEY, folded);
+    }
+
+    public static void setRailPlacement(boolean onRight, int bottomMarginDp) {
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putBoolean(RAIL_ON_RIGHT_PREFERENCE_KEY, onRight);
+        editor.putInt(RAIL_BOTTOM_MARGIN_PREFERENCE_KEY, bottomMarginDp);
+        editor.apply();
+    }
+
+    public static boolean isRailOnRight() {
+        return prefs.getBoolean(RAIL_ON_RIGHT_PREFERENCE_KEY, false);
+    }
+
+    public static int getRailBottomMarginDp(int defaultDp) {
+        return prefs.getInt(RAIL_BOTTOM_MARGIN_PREFERENCE_KEY, defaultDp);
     }
 
     public static boolean isRailFolded() {

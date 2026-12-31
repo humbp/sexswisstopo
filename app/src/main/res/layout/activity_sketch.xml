@@ -282,6 +282,19 @@
                 android:layout_marginStart="8dp"
                 android:orientation="vertical">
 
+                <ImageButton
+                    android:id="@+id/railGrip"
+                    android:layout_width="72dp"
+                    android:layout_height="28dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="@drawable/rail_button_background"
+                    android:contentDescription="@string/sketch_rail_move"
+                    android:elevation="4dp"
+                    android:padding="2dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/drag_handle"
+                    android:tooltipText="@string/sketch_rail_move" />
+
                 <LinearLayout
                     android:id="@+id/railCreate"
                     android:layout_width="72dp"
@@ -474,6 +487,7 @@
                     android:scaleType="fitCenter" />
 
                 <ImageView
+                    android:id="@+id/railTabChevron"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:importantForAccessibility="no"

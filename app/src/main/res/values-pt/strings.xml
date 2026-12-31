@@ -892,6 +892,7 @@
     <string name="sketch_attach_instruction">Toque agora na estação a que o associar</string>
     <string name="sketch_attach_pick_first">Toque primeiro num desenho e depois na estação</string>
     <string name="sketch_attach_done">Associado à estação %1$s</string>
+    <string name="sketch_rail_move">Arraste para mover estes botões</string>
     <string name="sketch_toolbar_loop_closure">Fechar um circuito</string>
     <string name="sketch_loop_pick_second">Estação %1$s: toque agora na estação que deve encontrá-la</string>
     <string name="sketch_loop_pick_two">Escolha duas estações do levantamento</string>

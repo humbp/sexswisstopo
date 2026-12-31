@@ -892,6 +892,7 @@
     <string name="sketch_attach_instruction">Dotknij teraz stanowiska, z którym ma być powiązany</string>
     <string name="sketch_attach_pick_first">Najpierw dotknij rysunku, potem stanowiska</string>
     <string name="sketch_attach_done">Powiązano ze stanowiskiem %1$s</string>
+    <string name="sketch_rail_move">Przeciągnij, aby przesunąć te przyciski</string>
     <string name="sketch_toolbar_loop_closure">Zamknij pętlę</string>
     <string name="sketch_loop_pick_second">Stanowisko %1$s: dotknij teraz stanowiska, które ma się z nim spotkać</string>
     <string name="sketch_loop_pick_two">Wybierz dwa stanowiska pomiaru</string>

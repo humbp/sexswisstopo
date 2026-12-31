@@ -892,6 +892,7 @@
     <string name="sketch_attach_instruction">Tocca ora la stazione a cui collegarlo</string>
     <string name="sketch_attach_pick_first">Tocca prima un disegno, poi la stazione</string>
     <string name="sketch_attach_done">Collegato alla stazione %1$s</string>
+    <string name="sketch_rail_move">Trascina per spostare questi pulsanti</string>
     <string name="sketch_toolbar_loop_closure">Chiudi un anello</string>
     <string name="sketch_loop_pick_second">Stazione %1$s: tocca ora la stazione che deve incontrarla</string>
     <string name="sketch_loop_pick_two">Scegli due stazioni del rilievo</string>

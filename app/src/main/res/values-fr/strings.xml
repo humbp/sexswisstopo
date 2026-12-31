@@ -894,6 +894,7 @@
     <string name="sketch_attach_instruction">Touchez maintenant la station où la rattacher</string>
     <string name="sketch_attach_pick_first">Touchez d\'abord un dessin, puis la station</string>
     <string name="sketch_attach_done">Rattaché à la station %1$s</string>
+    <string name="sketch_rail_move">Glisser pour déplacer ces boutons</string>
     <string name="sketch_toolbar_loop_closure">Fermer une boucle</string>
     <string name="sketch_loop_pick_second">Station %1$s : touche maintenant la station qui doit la rejoindre</string>
     <string name="sketch_loop_pick_two">Choisis deux stations du relevé</string>

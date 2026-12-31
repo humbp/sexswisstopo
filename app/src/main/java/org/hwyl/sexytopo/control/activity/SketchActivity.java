@@ -52,6 +52,7 @@ import java.util.Map;
 import org.apache.commons.lang3.ArrayUtils;
 import org.hwyl.sexytopo.R;
 import org.hwyl.sexytopo.SexyTopoConstants;
+import org.hwyl.sexytopo.control.components.RailMover;
 import org.hwyl.sexytopo.control.components.SwipeModeBar;
 import org.hwyl.sexytopo.control.components.ToolWheelView;
 import org.hwyl.sexytopo.control.preferences.SketchPreferences;
@@ -1337,6 +1338,14 @@ public abstract class SketchActivity extends SurveyEditorActivity
         findViewById(R.id.railFold).setOnClickListener(view -> setRailFolded(true));
         findViewById(R.id.railTab).setOnClickListener(view -> setRailFolded(false));
         railFolded = SketchPreferences.isRailFolded();
+        RailMover railMover =
+                new RailMover(
+                        findViewById(R.id.rail),
+                        findViewById(R.id.railTab),
+                        findViewById(R.id.railFold),
+                        findViewById(R.id.railTabChevron));
+        railMover.addHandle(findViewById(R.id.railGrip));
+        railMover.addHandle(findViewById(R.id.railTab));
         findViewById(R.id.pillColour)
                 .setOnClickListener(
                         view -> {

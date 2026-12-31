@@ -892,6 +892,7 @@
     <string name="sketch_attach_instruction">Toca ahora la estación a la que vincularlo</string>
     <string name="sketch_attach_pick_first">Toca primero un dibujo y luego la estación</string>
     <string name="sketch_attach_done">Vinculado a la estación %1$s</string>
+    <string name="sketch_rail_move">Arrastra para mover estos botones</string>
     <string name="sketch_toolbar_loop_closure">Cerrar un bucle</string>
     <string name="sketch_loop_pick_second">Estación %1$s: toca ahora la estación que debe unirse a ella</string>
     <string name="sketch_loop_pick_two">Elige dos estaciones de la topografía</string>

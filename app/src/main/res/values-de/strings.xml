@@ -892,6 +892,7 @@
     <string name="sketch_attach_instruction">Tippe jetzt auf die Station, an die sie gebunden wird</string>
     <string name="sketch_attach_pick_first">Tippe zuerst auf eine Zeichnung, dann auf die Station</string>
     <string name="sketch_attach_done">An Station %1$s gebunden</string>
+    <string name="sketch_rail_move">Ziehen, um diese Tasten zu verschieben</string>
     <string name="sketch_toolbar_loop_closure">Schleife schließen</string>
     <string name="sketch_loop_pick_second">Station %1$s: tippe jetzt auf die Station, die sie treffen soll</string>
     <string name="sketch_loop_pick_two">Wähle zwei Stationen der Vermessung</string>

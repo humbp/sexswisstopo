@@ -33,6 +33,7 @@ import org.hwyl.sexytopo.model.sketch.SketchTool;
 import org.hwyl.sexytopo.model.survey.Station;
 import org.hwyl.sexytopo.model.survey.Survey;
 import org.hwyl.sexytopo.testutils.BasicTestSurveyCreator;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -51,6 +52,29 @@ public class GalleryScenarioTest {
 
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private final Context context = instrumentation.getTargetContext();
+
+    /**
+     * The app asks for Bluetooth the first time it starts, and the question would hide the screen
+     * in every screenshot. Those the device does not know, or the app does not ask for, are left.
+     */
+    @Before
+    public void allowWhatTheAppAsksFor() {
+        String[] permissions = {
+            "android.permission.BLUETOOTH_CONNECT",
+            "android.permission.BLUETOOTH_SCAN",
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION"
+        };
+        for (String permission : permissions) {
+            try {
+                instrumentation
+                        .getUiAutomation()
+                        .grantRuntimePermission(context.getPackageName(), permission);
+            } catch (SecurityException | IllegalArgumentException e) {
+                // not something this app asks for on this version of Android
+            }
+        }
+    }
 
     @Test
     public void movingPartOfAGalleryCutsItsWallAndUndoPutsItBack() throws Exception {

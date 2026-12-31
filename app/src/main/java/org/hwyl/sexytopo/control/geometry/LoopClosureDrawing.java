@@ -46,6 +46,34 @@ public final class LoopClosureDrawing {
         change(survey, closure, false);
     }
 
+    /**
+     * Makes a change to the survey, such as correcting a reading, and moves the drawing along with
+     * the stations that moved, as one undoable step in each drawing. The drawing is bent in the
+     * same way as for a loop closure, so a wall between two stations follows both of them.
+     */
+    public static void followEdit(Survey survey, Runnable edit) {
+        Map<Projection2D, Space<Coord2D>> before = new EnumMap<>(Projection2D.class);
+        for (Projection2D projection : PROJECTIONS) {
+            before.put(projection, shown(survey, projection));
+        }
+
+        edit.run();
+
+        for (Projection2D projection : PROJECTIONS) {
+            Sketch sketch = survey.getSketch(projection);
+            if (sketch == null) {
+                continue;
+            }
+            Space<Coord2D> after = shown(survey, projection);
+            Map<SketchDetail, SketchDetail> bent =
+                    bend(survey, sketch, before.get(projection), after);
+            if (!bent.isEmpty()) {
+                sketch.deleteDetails(
+                        new ArrayList<>(bent.keySet()), new ArrayList<>(bent.values()));
+            }
+        }
+    }
+
     private static void change(Survey survey, LoopClosure closure, boolean closes) {
         Map<Projection2D, Space<Coord2D>> before = new EnumMap<>(Projection2D.class);
         for (Projection2D projection : PROJECTIONS) {

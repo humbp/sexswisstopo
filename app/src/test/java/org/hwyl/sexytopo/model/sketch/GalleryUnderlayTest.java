@@ -54,7 +54,7 @@ public class GalleryUnderlayTest {
         draw(sketch, 4, -1.5, 40, -1.5);
         draw(sketch, 4, 1.5, 40, 1.5);
         // a wall of the passage below, which crosses the first one from south to north
-        draw(sketch, 9, 10, 11, 8, 13, 6, 15, 4, 23, -4);
+        draw(sketch, 4, 8, 14, -2);
         Space<Coord2D> shown = Projection2D.PLAN.project(survey);
 
         GalleryUnderlay.Result result = GalleryUnderlay.compute(survey, shown, sketch);
@@ -65,9 +65,9 @@ public class GalleryUnderlayTest {
         List<Coord2D> path = dashed.get(0).getPath();
         Coord2D start = path.get(0);
         Coord2D end = path.get(path.size() - 1);
-        Assert.assertEquals(17.5f, start.x, TOLERANCE);
+        Assert.assertEquals(10.5f, start.x, TOLERANCE);
         Assert.assertEquals(1.5f, start.y, TOLERANCE);
-        Assert.assertEquals(20.5f, end.x, TOLERANCE);
+        Assert.assertEquals(13.5f, end.x, TOLERANCE);
         Assert.assertEquals(-1.5f, end.y, TOLERANCE);
     }
 
@@ -77,7 +77,7 @@ public class GalleryUnderlayTest {
         Sketch sketch = survey.getSketch(Projection2D.PLAN);
         draw(sketch, 4, -1.5, 40, -1.5);
         draw(sketch, 4, 1.5, 40, 1.5);
-        draw(sketch, 9, 10, 11, 8, 13, 6, 15, 4);
+        draw(sketch, 4, 8, 8, 4);
         Space<Coord2D> shown = Projection2D.PLAN.project(survey);
 
         GalleryUnderlay.Result result = GalleryUnderlay.compute(survey, shown, sketch);
